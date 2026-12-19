@@ -1,0 +1,27 @@
+# Covers AC-2 (valid sign-in with email or username enters tabs), AC-12
+# (default mock repository, deterministic demo account), AC-13 (sign out
+# clears session and returns to login). AC-1 login screen affordances are
+# exercised implicitly on launch.
+appId: app.hesabak
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Sign in|ورود"
+- tapOn:
+    id: "login-identifier-input"
+- inputText: "demo@hesabak.app"
+- tapOn:
+    id: "login-password-input"
+- inputText: "password123"
+- hideKeyboard
+- tapOn:
+    id: "login-submit-button"
+- assertVisible:
+    text: "Welcome to Hesabak|به حسابک خوش آمدید"
+- assertVisible:
+    text: "Signed in as @demo|وارد شده با @demo"
+- tapOn:
+    text: "Sign out|خروج"
+- assertVisible:
+    text: "Sign in|ورود"

@@ -1,0 +1,33 @@
+# Covers AC-1 (login screen links to sign-up), AC-5 (invalid sign-up submit
+# shows inline field errors and retains input / stays on sign-up), and
+# AC-10 (all messages localized in English and Persian).
+appId: app.hesabak
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Sign in|ورود"
+- tapOn:
+    id: "login-signup-link"
+- assertVisible:
+    text: "Create your account|ساخت حساب"
+- tapOn:
+    id: "signup-username-input"
+- inputText: "ab"
+- tapOn:
+    id: "signup-email-input"
+- inputText: "not-an-email"
+- tapOn:
+    id: "signup-password-input"
+- inputText: "short"
+- hideKeyboard
+- tapOn:
+    id: "signup-submit-button"
+- assertVisible:
+    text: "Use 3-20 letters, numbers or underscores.|از ۳ تا ۲۰ حرف، عدد یا زیرخط استفاده کنید."
+- assertVisible:
+    text: "Enter a valid email address.|یک نشانی ایمیل معتبر وارد کنید."
+- assertVisible:
+    text: "Use at least 8 characters.|حداقل ۸ نویسه وارد کنید."
+- assertVisible:
+    text: "Create your account|ساخت حساب"
