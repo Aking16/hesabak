@@ -3,7 +3,7 @@
 The single source of truth for how work moves through this repo. Every agent and
 human follows the same four phases and stops at the same gates.
 
-**Project:** `hesabak` — Expo SDK 58 / React Native 0.88 / React 19.3 / NativeWind 5 / gluestack-ui.
+**Project:** `hesabak` — Expo SDK 58 / React Native 0.88 / React 19.3 / NativeWind 5 / `@expo/ui` / own primitives.
 **Package manager:** `pnpm`. Never `npm install`, never `yarn`.
 **Architecture:** feature-based (see [`ARCHITECTURE.md`](./ARCHITECTURE.md)).
 **Mock data:** typed fixtures behind a repository interface (see [`MOCK_DATA.md`](./MOCK_DATA.md)).

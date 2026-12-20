@@ -12,13 +12,15 @@ and the settings read/write path early.
 ### In scope
 
 - **Theme:** `system | light | dark` (default `system`), applied app-wide:
-  gluestack provider mode, Expo Router navigation theme, status bar, and
-  semantic color tokens. `system` follows the OS appearance live.
-- **Font:** one bundled Persian/Latin font (Vazirmatn, SIL OFL; asset + license
-  committed in `assets/fonts/`) applied app-wide; **font size** setting
-  `small | medium | large` (default `medium`), implemented as a typography scale
-  multiplier (proposed 0.9 / 1.0 / 1.15) composed with OS font scaling, so 200%
-  system scale still works.
+  forced Light/Dark calls `Appearance.setColorScheme()` at the root and drives
+  `useColorScheme()`; Expo Router navigation theme, status bar, native
+  headers/tabs, and semantic color tokens follow. `system` follows the OS
+  appearance live.
+- **Font:** one bundled Persian/Latin family (Vazirmatn UI Regular/Medium/
+  SemiBold/Bold, SIL OFL; TTF files + `OFL.txt` committed in `assets/fonts/`)
+  applied app-wide; **font size** setting `small | medium | large` (default
+  `medium`), implemented as a typography scale multiplier (proposed 0.9 / 1.0 /
+  1.15) composed with OS font scaling, so 200% system scale still works.
 - **Language:** `fa` (RTL) / `en` (LTR), switchable from Settings. Labels and
   digits update immediately; persistence to settings.
 - **Direction restart prompt:** if switching language flips layout direction,
@@ -84,11 +86,13 @@ type AppearancePatch = Partial<Pick<Settings,
   - Currency display: Toman / Rial toggle with helper line "Display only —
     amounts are entered in Toman".
 - **Restart prompt** (modal dialog): title, one-sentence reason, actions
-  **Restart now** and **Later**. Native: if `expo-updates` is available call
-  `reloadAsync()`, otherwise explain "Close and reopen the app to finish" with
-  an OK action. Web: `window.location.reload()` (best-effort). Dismissing
-  ("Later") keeps the new language strings in the old direction until the next
-  launch; direction is always derived at launch from the stored language.
+  **Restart now** and **Later**. Native: **Restart now** calls
+  `Expo.reloadAppAsync()` from `expo` (works in debug and release; no
+  `expo-updates` dependency, D50). If the restart does not flip native layout
+  direction, fall back to "Close and reopen the app" copy. Web:
+  `window.location.reload()` or apply `dir` directly. Dismissing ("Later")
+  keeps the new language strings in the old direction until the next launch;
+  direction is always derived at launch from the stored language.
 - **Root providers:** appearance context provides `theme`, `fontScale`, `t`,
   `locale`, `isRtl`, `currencyDisplay`, and formatters bound to
   `ledger.calendar` (once finance core lands). Screens consume hooks only.
@@ -105,12 +109,14 @@ type AppearancePatch = Partial<Pick<Settings,
 - On launch: set `I18nManager.forceRTL/allowRTL` from stored language before
   rendering; do not call forceRTL during a live session.
 - Theme `system` listens to OS scheme changes; forced themes ignore OS changes.
-- All colors come from semantic tokens in `src/global.css` / theme constants;
-  no hardcoded hex in components (existing theme colors extended as needed for
-  light/dark AA contrast).
-- Font: root loads Vazirmatn via `expo-font`; until loaded, hold the splash (no
-  flash of fallback). If loading fails, fall back to system font and continue
-  (log-free, no crash).
+- All colors come from semantic tokens in `src/global.css` (canonical CSS
+  variables, light + dark) mirrored by `src/theme/native-colors.ts` for APIs
+  that need hex values (D48). No hardcoded hex in components or features; Jest
+  tests enforce CSS↔TS parity and AA contrast. `src/constants/theme.ts` holds
+  only non-colour constants.
+- Font: root loads Vazirmatn UI via `expo-font`; until loaded, hold the splash
+  (no flash of fallback). If loading fails, fall back to system font and
+  continue (log-free, no crash).
 - Font scale affects typography tokens; layout uses wrap/flexible heights so
   200% OS scale plus `large` does not clip.
 - Rial display: every amount uses `formatCurrency(value, locale, display)` (or
@@ -127,8 +133,9 @@ type AppearancePatch = Partial<Pick<Settings,
 - **AC-1** *(unit/component)* — Defaults are `theme: system`, `fontScale:
   medium`, `currencyDisplay: toman`; language follows stored settings, else
   device detection `fa` → `fa` else `en`.
-- **AC-2** *(component)* — Changing theme updates gluestack mode, router theme,
-  and status bar; `system` follows `useColorScheme()` changes.
+- **AC-2** *(component)* — Changing theme updates `Appearance.setColorScheme()`,
+  router theme, status bar, native tabs/headers, and semantic tokens; `system`
+  follows `useColorScheme()` changes.
 - **AC-3** *(component/manual)* — Font scale changes typography across screens;
   at OS 200% plus `large`, labels and buttons wrap without clipping on a 320 pt
   screen.
@@ -144,8 +151,10 @@ type AppearancePatch = Partial<Pick<Settings,
   fields remain Toman; disabling restores exact Toman display.
 - **AC-8** *(unit)* — Setting write failure reverts the optimistic value and
   surfaces a translated error.
-- **AC-9** *(unit)* — New keys exist in both `en.ts` and `fa.ts`; Vazirmatn
-  font asset and its OFL license are present and loaded via `expo-font`.
+- **AC-9** *(unit)* — New keys exist in both `en.ts` and `fa.ts`; Vazirmatn UI
+  font assets (4 weights) and `OFL.txt` are present and loaded via `expo-font`.
+- **AC-10** *(unit)* — Restart prompt "Restart now" calls
+  `Expo.reloadAppAsync()` and no source file imports `expo-updates`.
 
 ---
 
@@ -191,16 +200,18 @@ Fixtures: settings subsets for each combination (light/dark, fa/en, toman/rial).
 
 - [ ] Install `@react-native-async-storage/async-storage`; settings repository
       load/update with defaults and error result.
-- [ ] Settings/appearance context provider at root; remove direct
-      `useColorScheme` wiring in `_layout.tsx`; bind navigation + gluestack
-      theme.
-- [ ] Bundle Vazirmatn + license; load with `expo-font`; typography scale tokens.
-- [ ] Language switch + direction launch logic + restart prompt.
+- [ ] Settings/appearance context provider at root; drive theme through
+      `Appearance.setColorScheme()` + router `ThemeProvider` + `native-colors.ts`.
+- [ ] Bundle Vazirmatn UI weights + `OFL.txt`; load with `expo-font`; typography
+      scale tokens.
+- [ ] Language switch + direction launch logic + restart prompt
+      (`Expo.reloadAppAsync()`).
 - [ ] Rial display formatter wiring + toggle setting.
 - [ ] Translation keys; tests per mapping.
 
 ## References
 
-- [`LOCALIZATION.md`](../LOCALIZATION.md), [`DATA_MODEL.md`](../DATA_MODEL.md),
-  [`DECISIONS.md`](../DECISIONS.md) (D04, D10, D12, D23, D37, D39e),
-  `specs/10-SETTINGS.md`.
+- [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md), [`LOCALIZATION.md`](../LOCALIZATION.md),
+  [`DATA_MODEL.md`](../DATA_MODEL.md),
+  [`DECISIONS.md`](../DECISIONS.md) (D04, D10, D12, D23, D37, D39e, D48, D49,
+  D50), `specs/10-SETTINGS.md`.

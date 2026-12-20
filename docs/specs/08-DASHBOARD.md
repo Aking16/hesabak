@@ -39,8 +39,12 @@ The Home screen shows, **in this top-to-bottom order** (D22):
    rows show type/icon, title/category, account, formatted amount with sign
    cue; tapping opens transaction detail/edit. "See all" goes to the matching
    tab (expense/income lists).
-9. **Quick add:** actions to add Expense, Income, Transfer (opens
-   `/transactions/new?kind=…`); adjustment is only on account detail.
+9. **Quick add:** the platform add trigger — iOS header `+` toolbar button,
+   Android extended FAB — opens the **Quick add** sheet with three 64-pt rows:
+   Expense (first/default), Income, Transfer. Choosing a row opens
+   `/transactions/new?kind=…&source=quick-add` (a native form sheet) with the
+   three-way Expense | Income | Transfer type switch so a mis-tap is one tap to
+   fix. Adjustment is only on account detail (D45).
 
 Also: loading, empty, and error states; pull-to-refresh or focus refresh from
 repository; no charts; no upcoming salary hint (lives on Incomes tab).
@@ -93,23 +97,30 @@ settlement sheet (`settleRecurringOccurrence`).
 
 ## Layout notes
 
-- Scrollable screen; sections as cards with clear headings; sticky is not
-  required.
-- Top card: total balance large, prominent; maybe account count.
-- Account list can be horizontal chips or compact rows; must stay readable at
-  200% font scale (wrap to vertical rows when needed).
+- **Four bands, same D22 order** (`DESIGN_SYSTEM.md` §6.2):
+  1. **Hero** — total balance large, prominent, plus active account rows.
+  2. **Period** — Day/Week/Month switcher and income / expense / net.
+  3. **Plan & due** — budget progress, due in next 7 days, debt summary.
+  4. **Recent** — last 5 transactions + See all.
+- Scrollable; only the hero and chart-style containers use `Card` surfaces —
+  rows inside bands are grouped by hairlines and spacing, never card-in-card.
+- Home's native large title is the greeting «سلام، {name}» (or «حسابک» with no
+  profile name) and collapses on scroll (D44).
+- Account rows stay readable at 200% font scale (wrap to vertical rows).
 - Period totals show three labeled figures (income positive cue, expense
   negative cue, net signed); translated labels.
-- Budget cards show status text (`ok`, `at-limit`, `over-budget`) plus icon/shape
-  and colour (never colour-only).
+- Budget progress rows show status text (`ok`, `at-limit`, `over-budget`) plus
+  icon and colour (never colour-only).
 - Due rows have a 44 pt target Mark paid button; if overdue, label "Overdue
   (N days)" localized with Persian digits.
 - Last 5 rows match transaction row component from spec 04.
-- Quick-add is a visible button/FAB; presents choices Expense, Income, Transfer
-  (translated). Ensure FAB doesn't cover the last row (bottom padding).
+- Quick-add lives in the native header (iOS `+`) or FAB (Android extended FAB,
+  bottom-trailing 16 pt above the tab bar). Scroll content bottom padding ≥ 96
+  so the FAB never covers the last row.
 - All numbers formatted through shared formatters (locale digits, currency
   display toggle Toman/Rial).
-- Direction and layout via locale; RTL mirrors rows and alignment.
+- Direction and layout via locale; RTL mirrors rows and alignment (FAB moves to
+  bottom-left).
 - Safe areas top/bottom accounted for; tab bar does not overlap content.
 
 ---
@@ -141,9 +152,10 @@ settlement sheet (`settleRecurringOccurrence`).
 
 ## Acceptance criteria
 
-- **AC-1** *(component)* — Home renders sections in the exact order:
-  total balance, accounts, period switcher, period totals, budget cards,
-  dues next 7 days, debts summary, last 5 transactions, quick add.
+- **AC-1** *(component)* — Home renders the four bands in the exact D22 order:
+  hero (total balance, accounts), period (switcher, totals), plan & due (budget
+  progress, dues next 7 days, debt summary), recent (last 5 transactions, See
+  all); quick-add is the header/FAB trigger.
 - **AC-2** *(unit/component)* — Total balance shows sum of active accounts only
   and negative balance is visually distinct with sign and non-colour cue.
 - **AC-3** *(unit/component)* — Period switcher Day/Week/Month updates income,
@@ -160,8 +172,10 @@ settlement sheet (`settleRecurringOccurrence`).
 - **AC-7** *(unit/component)* — Last 5 transactions are all types ordered date
   desc then createdAt desc and open transaction detail; "See all" navigates to
   the matching list.
-- **AC-8** *(component)* — Quick add offers Expense, Income, Transfer and opens
-  the create route with the right kind; adjustment is not offered here.
+- **AC-8** *(component)* — Quick add trigger is the iOS header `+` / Android
+  extended FAB; it opens the three-row sheet (Expense first/default, Income,
+  Transfer) and each row opens the create form with the matching kind and the
+  three-way type switch; adjustment is not offered here.
 - **AC-9** *(component)* — Loading, empty (no transactions / no dues), and error
   (repository failure) states render translated messages with retry.
 - **AC-10** *(component/manual)* — RTL/LTR, light/dark, 200% font scale, 320 pt
@@ -205,10 +219,11 @@ Persian names, large amounts, non-monthly budget only.
 - [ ] Replace `(tabs)/index.tsx` starter home screen contents; remove starter
       demo UI.
 - [ ] Translation keys; fixtures; tests per mapping.
-- [ ] Skin/tab icon wiring per spec 00 (step 8).
+- [ ] Native header `+` (iOS) / extended FAB (Android) + Quick add sheet per
+      `DESIGN_SYSTEM.md` §5.
 
 ## References
 
-- [`DATA_MODEL.md`](../DATA_MODEL.md), [`DECISIONS.md`](../DECISIONS.md)
-  (D07, D14, D16, D22, D23, D29, D36), `specs/04`, `specs/06`, `specs/07`,
-  `specs/00-SCREEN-MAP.md`.
+- [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md), [`DATA_MODEL.md`](../DATA_MODEL.md),
+  [`DECISIONS.md`](../DECISIONS.md) (D07, D14, D16, D22, D23, D29, D36, D44,
+  D45), `specs/04`, `specs/06`, `specs/07`, `specs/00-SCREEN-MAP.md`.
