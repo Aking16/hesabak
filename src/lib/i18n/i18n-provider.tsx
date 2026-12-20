@@ -43,7 +43,7 @@ type I18nProviderProps = PropsWithChildren<{
 
 export function I18nProvider({ children, initialLocale, locale: controlledLocale }: I18nProviderProps) {
   const [uncontrolledLocale, setUncontrolledLocale] = useState<Locale>(
-    () => initialLocale ?? detectDeviceLanguage()
+    () => initialLocale ?? controlledLocale ?? detectDeviceLanguage()
   );
   const locale = controlledLocale ?? uncontrolledLocale;
 

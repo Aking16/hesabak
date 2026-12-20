@@ -1,5 +1,8 @@
 import { Modal, Pressable, View } from 'react-native';
 
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { nativeColors, resolveScheme } from '@/theme/native-colors';
+
 import { AppText } from './app-text';
 import { Button } from './button';
 
@@ -31,6 +34,8 @@ export function RestartPrompt({
   onLater,
   testID = 'restart-prompt',
 }: RestartPromptProps) {
+  const colors = nativeColors[resolveScheme(useColorScheme())];
+
   return (
     <Modal
       visible={visible}
@@ -38,11 +43,12 @@ export function RestartPrompt({
       animationType="fade"
       statusBarTranslucent
       onRequestClose={onLater}>
-      <View className="flex-1 items-center justify-center bg-black/50 px-4 py-6">
+      <View className="flex-1 items-center justify-center px-4 py-6">
         <Pressable
           accessible={false}
           importantForAccessibility="no"
           onPress={onLater}
+          style={{ backgroundColor: colors.text, opacity: 0.5 }}
           className="absolute inset-0"
         />
         <View

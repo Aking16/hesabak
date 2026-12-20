@@ -162,8 +162,14 @@ export function AppearanceProvider({
 
     const current = settingsRef.current;
     const resolved = resolveAppearanceSettings(result.data, current.language);
+    const flipsDirection =
+      current.language !== resolved.language &&
+      resolveLaunchIsRtl(current.language) !== resolveLaunchIsRtl(resolved.language);
     if (hasChanged(current, resolved)) {
       commit(resolved);
+    }
+    if (flipsDirection) {
+      setRestartPromptVisible(true);
     }
   }, [commit, repository]);
 
