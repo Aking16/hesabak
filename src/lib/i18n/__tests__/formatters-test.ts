@@ -33,6 +33,7 @@ describe('Rial display (AC-7)', () => {
     expect(toDisplayAmount(12500, 'toman')).toBe(12500);
     expect(toDisplayAmount(12500)).toBe(12500);
     expect(toDisplayAmount(-8500, 'rial')).toBe(-85000);
+    expect(toDisplayAmount(0, 'rial')).toBe(0);
   });
 
   it('keeps integer precision for large Rial amounts', () => {
@@ -54,6 +55,22 @@ describe('Rial display (AC-7)', () => {
     );
   });
 
+  it('covers both locales x both displays including zero and negatives', () => {
+    const locales = ['fa', 'en'] as const;
+    const displays = ['toman', 'rial'] as const;
+
+    for (const locale of locales) {
+      for (const display of displays) {
+        const label = getCurrencyLabel(locale, display);
+        for (const amount of [0, 12500, -8500]) {
+          expect(formatCurrency(amount, locale, display)).toBe(
+            `${formatNumber(toDisplayAmount(amount, display), locale)} ${label}`
+          );
+        }
+      }
+    }
+  });
+
   it('returns unit labels per locale and display unit', () => {
     expect(getCurrencyLabel('en', 'toman')).toBe('Toman');
     expect(getCurrencyLabel('fa', 'toman')).toBe('تومان');
@@ -66,19 +83,59 @@ describe('Rial display (AC-7)', () => {
 describe('formatDate', () => {
   const farvardinFirst = new Date(2026, 2, 21, 12);
 
-  it('renders the Jalali calendar in Persian', () => {
-    const formatted = formatDate(farvardinFirst, 'fa');
+  it('uses the passed calendar, not the locale (fa + jalali)', () => {
+    const formatted = formatDate(farvardinFirst, 'fa', 'jalali');
     expect(formatted).toContain('فروردین');
     expect(formatted).toContain('۱۴۰۵');
   });
 
-  it('renders the Gregorian calendar in English', () => {
-    const formatted = formatDate(farvardinFirst, 'en');
+  it('uses the passed calendar, not the locale (en + jalali)', () => {
+    const formatted = formatDate(farvardinFirst, 'en', 'jalali');
+    expect(formatted).toContain('Farvardin');
+    expect(formatted).toContain('1405');
+    expect(formatted).not.toContain('2026');
+    expect(formatted).not.toMatch(/[۰-۹]/);
+  });
+
+  it('uses the passed calendar, not the locale (fa + gregorian)', () => {
+    const formatted = formatDate(farvardinFirst, 'fa', 'gregorian');
+    expect(formatted).toContain('مارس');
+    expect(formatted).toContain('۲۰۲۶');
+    expect(formatted).not.toContain('فروردین');
+    expect(formatted).not.toMatch(/[0-9]/);
+  });
+
+  it('uses the passed calendar, not the locale (en + gregorian)', () => {
+    const formatted = formatDate(farvardinFirst, 'en', 'gregorian');
     expect(formatted).toContain('2026');
     expect(formatted).toContain('Mar');
   });
 
-  it('accepts an ISO string', () => {
-    expect(formatDate(farvardinFirst.toISOString(), 'en')).toContain('2026');
+  it('accepts an ISO string and explicit dateStyle', () => {
+    expect(formatDate(farvardinFirst.toISOString(), 'en', 'gregorian')).toContain(
+      '2026'
+    );
+    expect(
+      formatDate(farvardinFirst.toISOString(), 'en', 'gregorian', {
+        dateStyle: 'long',
+      })
+    ).toContain('March');
+  });
+
+  it('treats a DateString as a civil day without UTC drift', () => {
+    const formatted = formatDate('2026-03-21', 'en', 'gregorian', {
+      dateStyle: 'short',
+    });
+    expect(formatted).toBe('3/21/26');
+  });
+
+  it('formats the same day in both calendars for every locale', () => {
+    for (const locale of ['fa', 'en'] as const) {
+      const jalali = formatDate('2026-03-21', locale, 'jalali');
+      const gregorian = formatDate('2026-03-21', locale, 'gregorian');
+      expect(jalali).not.toBe(gregorian);
+      expect(jalali).toContain(locale === 'fa' ? '۱۴۰۵' : '1405');
+      expect(gregorian).toContain(locale === 'fa' ? '۲۰۲۶' : '2026');
+    }
   });
 });

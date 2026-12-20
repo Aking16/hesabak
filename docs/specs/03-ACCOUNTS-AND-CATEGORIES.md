@@ -219,11 +219,11 @@ archived), long Persian/Arabic names, big balances.
 
 ## Tasks
 
-- [ ] Account/category types and validators in `src/lib/finance`.
-- [ ] Repository mutations + invariants + selectors.
-- [ ] Accounts screens/routes + forms + archive warning dialog.
-- [ ] Categories screen/route + custom form + archive/unarchive.
-- [ ] Translation keys; fixtures; tests per mapping.
+- [x] Account/category types and validators in `src/lib/finance`.
+- [x] Repository mutations + invariants + selectors.
+- [x] Accounts screens/routes + forms + archive warning dialog.
+- [x] Categories screen/route + custom form + archive/unarchive.
+- [x] Translation keys; fixtures; tests per mapping.
 
 ## References
 

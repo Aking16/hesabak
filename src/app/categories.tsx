@@ -1,5 +1,5 @@
-import { RoutePlaceholderScreen } from '@/features/shell/screens/route-placeholder-screen';
+import { CategoriesScreen } from '@/features/categories/screens/categories-screen';
 
 export default function CategoriesRoute() {
-  return <RoutePlaceholderScreen titleKey="routes.categories" />;
+  return <CategoriesScreen />;
 }

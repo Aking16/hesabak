@@ -21,9 +21,9 @@ export type KeyValueStorage = {
 };
 
 /**
- * AsyncStorage-backed appearance repository. Writes go through one promise
- * queue so concurrent updates persist in call order; a failed write never
- * mutates the in-memory snapshot (the caller rolls back optimistically).
+ * Legacy pre-ledger appearance slice. Preserved for existing appearance tests
+ * and as the fallback used by `createLedgerAppearanceRepository` before a
+ * ledger exists; the ledger adapter is the app-wide default.
  */
 export function createAsyncStorageAppearanceRepository(
   storage: KeyValueStorage = AsyncStorage
@@ -81,6 +81,4 @@ export function createAsyncStorageAppearanceRepository(
   };
 }
 
-/** App-wide default instance. */
-export const appearanceRepository: AppearanceRepository =
-  createAsyncStorageAppearanceRepository();
+/** @deprecated App default lives in `ledger-appearance-repository.ts`. */

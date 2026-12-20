@@ -1,5 +1,5 @@
-import { RoutePlaceholderScreen } from '@/features/shell/screens/route-placeholder-screen';
+import { AccountsScreen } from '@/features/accounts/screens/accounts-screen';
 
 export default function AccountsRoute() {
-  return <RoutePlaceholderScreen titleKey="routes.accounts" />;
+  return <AccountsScreen />;
 }

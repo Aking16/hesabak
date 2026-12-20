@@ -14,9 +14,10 @@ import {
   useAppearance,
 } from '@/lib/appearance/appearance-context';
 import { applyDirectionPreference, applyThemeMode } from '@/lib/appearance/platform';
+import { LedgerProvider } from '@/lib/finance/ledger-context';
 import { I18nProvider, detectDeviceLanguage, useT } from '@/lib/i18n';
 import { resolveAppearanceSettings } from '@/lib/settings/appearance-schema';
-import { appearanceRepository } from '@/lib/settings/async-storage-appearance-repository';
+import { appearanceRepository } from '@/lib/settings/ledger-appearance-repository';
 import type { AppearanceSettings, SettingsErrorCode } from '@/lib/settings/types';
 import { nativeColors, resolveScheme } from '@/theme/native-colors';
 
@@ -101,8 +102,10 @@ function RootProviders() {
   return (
     <I18nProvider locale={language}>
       <ToastProvider>
-        <RootNavigator />
-        <AppearanceRestartPrompt />
+        <LedgerProvider>
+          <RootNavigator />
+          <AppearanceRestartPrompt />
+        </LedgerProvider>
       </ToastProvider>
     </I18nProvider>
   );

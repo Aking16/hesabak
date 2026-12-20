@@ -22,7 +22,7 @@ import {
   parseAppearancePatch,
   resolveAppearanceSettings,
 } from '@/lib/settings/appearance-schema';
-import { appearanceRepository as defaultRepository } from '@/lib/settings/async-storage-appearance-repository';
+import { appearanceRepository as defaultRepository } from '@/lib/settings/ledger-appearance-repository';
 import type {
   AppearancePatch,
   AppearanceSettings,

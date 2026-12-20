@@ -1,3 +1,4 @@
+import type { Calendar } from '@/lib/finance/types';
 import type { CurrencyDisplay } from '@/lib/settings/types';
 
 import type { Locale } from './types';
@@ -7,7 +8,10 @@ const INTL_LOCALE: Record<Locale, string> = {
   en: 'en-US',
 };
 
-const PERSIAN_INTL_LOCALE = 'fa-IR-u-ca-persian';
+const CALENDAR_EXTENSION: Record<Calendar, string> = {
+  jalali: 'persian',
+  gregorian: 'gregory',
+};
 
 const CURRENCY_LABEL: Record<CurrencyDisplay, Record<Locale, string>> = {
   toman: {
@@ -55,19 +59,35 @@ export type DateFormatOptions = {
   dateStyle?: 'short' | 'medium' | 'long';
 };
 
+const DATE_STRING_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function toDate(value: Date | string): Date {
+  if (typeof value !== 'string') return value;
+  // A calendar-neutral `DateString` is a civil day, not a UTC instant; parse
+  // it at local noon so a negative UTC offset never rolls it to the day before.
+  const match = DATE_STRING_PATTERN.exec(value);
+  if (match) {
+    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
+  }
+  return new Date(value);
+}
+
 /**
- * Persian locale renders the Jalali calendar; English renders Gregorian.
+ * Formats a date using the ledger's canonical `calendar` and the UI `locale`.
+ * The calendar is never derived from the locale:
+ * - `jalali` + `fa` → Persian labels and digits; `jalali` + `en` → Latin
+ *   transliteration (`1405/08/29` style).
+ * - `gregorian` + `en` → English labels and Latin digits; `gregorian` + `fa`
+ *   → Persian labels/digits over the Gregorian date.
  */
 export function formatDate(
   value: Date | string,
   locale: Locale,
+  calendar: Calendar,
   options: DateFormatOptions = {}
 ): string {
-  const date = typeof value === 'string' ? new Date(value) : value;
+  const date = toDate(value);
   const dateStyle = options.dateStyle ?? 'medium';
-
-  if (locale === 'fa') {
-    return new Intl.DateTimeFormat(PERSIAN_INTL_LOCALE, { dateStyle }).format(date);
-  }
-  return new Intl.DateTimeFormat(INTL_LOCALE.en, { dateStyle }).format(date);
+  const intlLocale = `${INTL_LOCALE[locale]}-u-ca-${CALENDAR_EXTENSION[calendar]}`;
+  return new Intl.DateTimeFormat(intlLocale, { dateStyle }).format(date);
 }

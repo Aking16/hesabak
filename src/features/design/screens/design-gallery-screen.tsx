@@ -125,7 +125,8 @@ export function DesignGalleryScreen() {
             ))}
             <View className="gap-1">
               <AppText role="caption" tone="muted">
-                {formatDate(dateValue, locale)} · {formatNumber(12500000, locale)}
+                {formatDate(dateValue, locale, locale === 'fa' ? 'jalali' : 'gregorian')} ·{' '}
+                {formatNumber(12500000, locale)}
               </AppText>
               <AmountText amount={1250000} kind="income" showUnit />
             </View>
@@ -350,7 +351,7 @@ export function DesignGalleryScreen() {
             </View>
             <View className="flex-row items-center gap-2">
               <AppText role="caption" tone="muted">
-                {formatDate(dateValue, locale)}
+                {formatDate(dateValue, locale, locale === 'fa' ? 'jalali' : 'gregorian')}
               </AppText>
               <AppIcon name={icon('calendar', 'calendar_today')} size={16} tone="muted" />
               <AppText role="caption" tone="muted">
