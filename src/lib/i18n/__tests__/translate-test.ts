@@ -9,9 +9,9 @@ describe('translate', () => {
   });
 
   it('interpolates string params', () => {
-    expect(translate(en, 'en', 'home.hello', { name: 'Sara' })).toBe('Hello, Sara!');
-    expect(translate(fa, 'fa', 'home.signedInAs', { username: 'sara' })).toBe(
-      'وارد شده با @sara'
+    expect(translate(en, 'en', 'home.greetingName', { name: 'Sara' })).toBe('Hi, Sara');
+    expect(translate(fa, 'fa', 'home.greetingName', { name: 'سارا' })).toBe(
+      'سلام، سارا'
     );
   });
 

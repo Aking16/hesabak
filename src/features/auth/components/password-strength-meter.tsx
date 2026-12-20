@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { tv } from 'tailwind-variants';
 
-import { Text } from '@/components/ui/text';
+import { AppText } from '@/components/ui/app-text';
 import type { PasswordStrength, PasswordStrengthRule } from '@/lib/auth/password-strength';
 import { useT, type TranslationKey } from '@/lib/i18n';
 
@@ -34,7 +34,7 @@ const RULE_POP_SCALE = 1.35;
 const INACTIVE_SEGMENT_OPACITY = 0.4;
 const INACTIVE_SEGMENT_SCALE = 0.92;
 
-type StrengthTone = 'destructive' | 'warning' | 'success';
+type StrengthTone = 'expense' | 'warning' | 'income';
 type SegmentTone = StrengthTone | 'inactive';
 type RuleState = 'met' | 'unmet';
 
@@ -42,21 +42,20 @@ const strengthSegment = tv({
   base: 'h-1.5 flex-1 rounded-full',
   variants: {
     tone: {
-      destructive: 'bg-destructive',
+      expense: 'bg-expense',
       warning: 'bg-warning',
-      success: 'bg-success',
-      inactive: 'bg-muted',
+      income: 'bg-income',
+      inactive: 'bg-surface-sunken',
     },
   },
 });
 
 const strengthVerdict = tv({
-  base: 'font-bold',
   variants: {
     tone: {
-      destructive: 'text-destructive',
+      expense: 'text-expense',
       warning: 'text-warning',
-      success: 'text-success',
+      income: 'text-income',
     },
   },
 });
@@ -64,26 +63,25 @@ const strengthVerdict = tv({
 const strengthRuleLabel = tv({
   variants: {
     state: {
-      met: 'text-foreground',
-      unmet: 'text-muted-foreground',
+      met: 'text-text',
+      unmet: 'text-text-muted',
     },
   },
 });
 
 const strengthRuleSymbol = tv({
-  base: 'font-bold',
   variants: {
     state: {
-      met: 'text-success',
-      unmet: 'text-muted-foreground',
+      met: 'text-income',
+      unmet: 'text-text-muted',
     },
   },
 });
 
 function resolveStrengthTone(score: PasswordStrength['score']): StrengthTone {
-  if (score <= 1) return 'destructive';
+  if (score <= 1) return 'expense';
   if (score === 2) return 'warning';
-  return 'success';
+  return 'income';
 }
 
 function resolveRuleState(isMet: boolean): RuleState {
@@ -169,9 +167,9 @@ function StrengthVerdict({ verdictKey, tone }: StrengthVerdictProps) {
 
   return (
     <AnimatedView style={animatedStyle}>
-      <Text size="xs" className={strengthVerdict({ tone })}>
+      <AppText role="caption" className={strengthVerdict({ tone })}>
         {t(verdictKey)}
-      </Text>
+      </AppText>
     </AnimatedView>
   );
 }
@@ -211,9 +209,9 @@ function StrengthRuleSymbol({ isMet }: StrengthRuleSymbolProps) {
 
   return (
     <AnimatedView style={animatedStyle}>
-      <Text size="xs" className={strengthRuleSymbol({ state: resolveRuleState(isMet) })}>
+      <AppText role="caption" className={strengthRuleSymbol({ state: resolveRuleState(isMet) })}>
         {isMet ? SYMBOL_MET : SYMBOL_NOT_MET}
-      </Text>
+      </AppText>
     </AnimatedView>
   );
 }
@@ -233,9 +231,9 @@ function StrengthRuleRow({ rule }: StrengthRuleRowProps) {
       accessibilityLabel={`${ruleLabel}: ${stateText}`}
       className="flex-row items-center gap-2">
       <StrengthRuleSymbol isMet={rule.isMet} />
-      <Text size="xs" className={strengthRuleLabel({ state: resolveRuleState(rule.isMet) })}>
+      <AppText role="caption" className={strengthRuleLabel({ state: resolveRuleState(rule.isMet) })}>
         {ruleLabel}
-      </Text>
+      </AppText>
     </View>
   );
 }
@@ -253,9 +251,9 @@ export function PasswordStrengthMeter({ strength }: PasswordStrengthMeterProps) 
     <View testID="password-strength-meter" className="gap-2">
       <View className="gap-1">
         <View className="flex-row items-center justify-between gap-2">
-          <Text size="xs" className="text-muted-foreground">
+          <AppText role="caption" tone="muted">
             {t('auth.strength.label')}
-          </Text>
+          </AppText>
           <StrengthVerdict verdictKey={strength.verdictKey} tone={tone} />
         </View>
         <View

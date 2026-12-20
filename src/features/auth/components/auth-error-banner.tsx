@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Text } from '@/components/ui/text';
+import { AppText } from '@/components/ui/app-text';
 
 const AnimatedView = styled(Animated.View);
 
@@ -54,11 +54,11 @@ export function AuthErrorBanner({ message }: AuthErrorBannerProps) {
       accessible
       accessibilityRole="alert"
       accessibilityLiveRegion="assertive"
-      className="rounded-md border border-destructive/40 bg-destructive/10 p-3"
+      className="rounded-control border border-expense bg-expense-soft p-3"
       style={animatedStyle}>
-      <Text size="sm" className="text-destructive">
+      <AppText role="label" tone="expense">
         {message}
-      </Text>
+      </AppText>
     </AnimatedView>
   );
 }
