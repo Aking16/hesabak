@@ -68,3 +68,12 @@ export function useI18n(): I18nContextValue {
 export function useT(): I18nContextValue['t'] {
   return useI18n().t;
 }
+
+/**
+ * Returns the i18n context when rendered inside an `<I18nProvider />`, or
+ * `null` otherwise. Used by leaf primitives that must render in isolated
+ * component tests without pulling in the provider.
+ */
+export function useOptionalI18n(): I18nContextValue | null {
+  return useContext(I18nContext);
+}

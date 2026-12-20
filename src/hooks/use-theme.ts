@@ -1,14 +1,13 @@
 /**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
+ * Palette for the active colour scheme, sourced from the TS token mirror.
+ * Prefer semantic NativeWind classes in components; use this for APIs that
+ * need raw colour values.
  */
 
-import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { nativeColors } from '@/theme/native-colors';
 
 export function useTheme() {
   const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? 'dark' : 'light';
-
-  return Colors[theme];
+  return nativeColors[scheme === 'dark' ? 'dark' : 'light'];
 }

@@ -2,8 +2,11 @@
 
 **Rule:** build for Persian and RTL first. Left-to-right is the special case.
 
-NativeWind 5 (with `react-native-css`) plus gluestack-ui components. Styles are
-`className`, not inline objects, unless a value is genuinely dynamic.
+NativeWind 5 (with `react-native-css`) plus the shared primitives in
+`src/components/ui/` and `@expo/ui` universal controls. Styles are `className`,
+not inline objects, unless a value is genuinely dynamic. Tokens and component
+rules live in [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md); gluestack-ui was
+removed (D47).
 
 ---
 
@@ -11,8 +14,10 @@ NativeWind 5 (with `react-native-css`) plus gluestack-ui components. Styles are
 
 - `className` for everything expressible in a class. `style` only for computed values
   (`transform: [{ scale }]`, animated values).
-- No hardcoded hex colours in feature code. Use the theme tokens from
-  `src/constants/theme.ts` and the Tailwind config.
+- No hardcoded hex colours in feature code or `src/components/ui/`. Use semantic
+  Tailwind tokens from `src/global.css` (mirrored in `src/theme/native-colors.ts`
+  for APIs that need hex). `src/constants/theme.ts` holds non-colour constants
+  only.
 - No magic numbers for spacing. Use the scale (`p-4`, `gap-2`).
 - Variants go through `tailwind-variants`, already a dependency, not through ad hoc
   ternaries in `className`.

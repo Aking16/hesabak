@@ -8,7 +8,7 @@ monthly — on the phone, with no account and no network required.
 | Fact | Value |
 | --- | --- |
 | Platform | Expo SDK 58, React Native 0.88, React 19.3 (iOS, Android; web builds untested) |
-| Styling | NativeWind 5 (RC), gluestack-ui, semantic tokens in `src/global.css` |
+| Styling | NativeWind 5 (RC), own primitives in `src/components/ui/`, `@expo/ui` universal controls, semantic tokens in `src/global.css` (mirrored in `src/theme/native-colors.ts`) |
 | Routing | Expo Router, file-based, thin routes |
 | Backend | none in v1 — AsyncStorage local ledger behind a repository interface |
 | Languages | Persian (`fa`, RTL) and English (`en`, LTR) |

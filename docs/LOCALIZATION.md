@@ -131,17 +131,20 @@ One shared calendar-aware modal component (see
 - Native layout direction requires `I18nManager.forceRTL(true/false)` plus
   `allowRTL(true)`; React Native cannot flip an already-running layout.
 - Switching language that flips direction shows a blocking prompt: "Restart to
-  apply right-to-left layout" with a **Restart** action (uses
-  `expo-updates.reloadAsync()` if available, otherwise asks the user to close and
-  reopen the app; `expo-updates` is not installed yet — decided in appearance
-  step). Until restart, strings update in the current direction; layout flips
-  after relaunch.
+  apply right-to-left layout" with **Restart now** and **Later** actions.
+  **Restart now** calls `Expo.reloadAppAsync()` from `expo` (works in debug and
+  release; no `expo-updates` dependency, D50); if the layout does not flip,
+  fall back to "Close and reopen the app" copy. Web may reload via
+  `window.location.reload()` or apply `dir` directly. Until restart, strings
+  update in the current direction; layout flips after relaunch.
 - Switching `fa` ↔ `en` always updates labels/digits immediately; only the
   direction change needs the restart prompt. Persian text inside LTR is wrapped
   with appropriate direction where mixed content appears.
-- Charts (chart-kit) stay LTR internally; axis labels use the locale formatter;
-  the chart container respects the screen direction (RTL chart order handled by
-  reversing data at the presentation layer if needed).
+- Charts stay LTR internally; axis labels use the locale formatter and never
+  reverse numerals. In RTL the chart container mirrors presentation order:
+  chronological series start at the reading-start side (the right in RTL) and
+  bars grow from the start; the presentation layer reverses the series data
+  when needed (`DESIGN_SYSTEM.md` §7).
 
 ---
 
