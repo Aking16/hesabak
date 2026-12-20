@@ -2,13 +2,22 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 
+import { AppearanceRestartPrompt } from '@/components/appearance-restart-prompt';
 import { ToastProvider } from '@/components/ui/toast';
 import { Fonts } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { I18nProvider, useT } from '@/lib/i18n';
+import {
+  AppearanceProvider,
+  useAppearance,
+} from '@/lib/appearance/appearance-context';
+import { applyLaunchDirection, applyThemeMode } from '@/lib/appearance/platform';
+import { I18nProvider, detectDeviceLanguage, useT } from '@/lib/i18n';
+import { resolveAppearanceSettings } from '@/lib/settings/appearance-schema';
+import { appearanceRepository } from '@/lib/settings/async-storage-appearance-repository';
+import type { AppearanceSettings, SettingsErrorCode } from '@/lib/settings/types';
 import { nativeColors, resolveScheme } from '@/theme/native-colors';
 
 import '@/global.css';
@@ -26,9 +35,43 @@ void SplashScreen.preventAutoHideAsync().catch(() => {
 
 const FORM_PRESENTATION = Platform.OS === 'web' ? 'modal' : 'formSheet';
 
+type BootState = {
+  settings: AppearanceSettings;
+  loadError: SettingsErrorCode | null;
+};
+
+/** Layout direction is applied once per JS runtime, before the first app render. */
+let launchDirectionApplied = false;
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(FONT_MAP);
-  const ready = fontsLoaded || fontError != null;
+  const [boot, setBoot] = useState<BootState | null>(null);
+  const fontsReady = fontsLoaded || fontError != null;
+  const ready = fontsReady && boot != null;
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const result = await appearanceRepository.load();
+      const settings = resolveAppearanceSettings(
+        result.ok ? result.data : null,
+        detectDeviceLanguage()
+      );
+
+      if (!launchDirectionApplied) {
+        launchDirectionApplied = true;
+        applyLaunchDirection(settings.language);
+      }
+      applyThemeMode(settings.theme);
+
+      if (!cancelled) {
+        setBoot({ settings, loadError: result.ok ? null : result.error });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (ready) {
@@ -36,12 +79,26 @@ export default function RootLayout() {
     }
   }, [ready]);
 
-  if (!ready) return null;
+  if (!ready || !boot) return null;
 
   return (
-    <I18nProvider>
+    <AppearanceProvider
+      initialSettings={boot.settings}
+      initialLoadError={boot.loadError}
+      repository={appearanceRepository}>
+      <RootProviders />
+    </AppearanceProvider>
+  );
+}
+
+function RootProviders() {
+  const { language } = useAppearance();
+
+  return (
+    <I18nProvider locale={language}>
       <ToastProvider>
         <RootNavigator />
+        <AppearanceRestartPrompt />
       </ToastProvider>
     </I18nProvider>
   );
