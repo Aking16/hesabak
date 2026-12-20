@@ -1,17 +1,21 @@
-import { Platform, KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { useT } from '@/lib/i18n';
 
 type AuthShellProps = {
   title: string;
   subtitle: string;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
 };
 
 export function AuthShell({ title, subtitle, children, footer }: AuthShellProps) {
+  const t = useT();
+
   return (
     <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
@@ -23,7 +27,7 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
           <View className="w-full max-w-md self-center gap-6">
             <View className="items-center gap-1">
               <Text size="3xl" bold className="text-foreground">
-                Hesabak
+                {t('common.appName')}
               </Text>
               <Text size="sm" className="text-center text-muted-foreground">
                 {subtitle}
@@ -31,7 +35,11 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
             </View>
 
             <Card className="gap-5 p-5">
-              <Text size="xl" bold className="text-foreground">
+              <Text
+                size="xl"
+                bold
+                className="text-foreground"
+                accessibilityRole="header">
                 {title}
               </Text>
               {children}

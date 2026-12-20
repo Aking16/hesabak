@@ -134,6 +134,9 @@ Rules:
 ## Mocking
 
 - **Mock the repository, not the network.** Tests import `mockWalletRepository` or a local fake that satisfies `WalletRepository`.
+- For v1 finance, the AsyncStorage-backed `FinanceRepository` is the real data
+  source and typed fixtures in `src/lib/finance/mock/` are used by tests and
+  dev previews (see [`DATA_MODEL.md`](./DATA_MODEL.md)).
 - Never mock `fetch` to test a screen. That couples the test to transport.
 - Never mock the module under test.
 - Timers: use `jest.useFakeTimers()` for latency and debounce tests, and restore in `afterEach`.
@@ -186,6 +189,26 @@ maestro test .maestro/auth-sign-in.yaml   # single flow
 
 CI runs `test:ci` and the critical Maestro flows. Screenshots on failure go to
 `.maestro/screenshots/` and are never committed.
+
+---
+
+## Finance v1 testing notes
+
+- Domain types, calendar/period math, validators, selectors, salary
+  materialization, and export serializers live in `src/lib/finance/` and carry
+  the bulk of the unit tests (≥ 80% logic coverage). Call selectors with explicit
+  `today` dates — no wall-clock dependency in tests.
+- Fixtures are typed against `src/lib/finance/types.ts` and cover populated,
+  empty, negative balance, large amounts, long Persian text, RTL strings, and
+  archived entities.
+- Charts: after installing `react-native-chart-kit@7`, add
+  `react-native-chart-kit` (and `paths-js` if needed) to Jest
+  `transformIgnorePatterns`. Test the series builders and the props our chart
+  wrapper passes; never assert SVG output or third-party internals.
+- Maestro v1 flows (authored after `feature/transactions` lands):
+  `.maestro/add-expense.yaml`, `.maestro/switch-language.yaml`,
+  `.maestro/post-salary.yaml`. Run on a development build with `appId:
+  app.hesabak`; see [`specs/12-ACCESSIBILITY-AND-TESTS.md`](./specs/12-ACCESSIBILITY-AND-TESTS.md).
 
 ---
 

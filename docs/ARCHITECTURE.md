@@ -19,7 +19,7 @@ src/
     (auth)/login.tsx          → re-exports features/auth/screens/login-screen
     (tabs)/index.tsx          → re-exports features/<x>/screens/<x>-screen
   features/
-    auth/
+    auth/                     # existing auth screens — unmounted in v1 (D08)
       README.md               # spec: scope, AC, field list
       types.ts                # domain model, single source of truth
       schemas/                # runtime validation at the boundary
@@ -29,11 +29,41 @@ src/
       components/             # feature-private UI
       screens/                # composition, one per route
       __tests__/              # unit + component tests
-  components/                 # cross-feature UI (ui/, auth/)
+    onboarding/               # first-run flow (docs/specs/01)
+    appearance/               # theme/font/language/currency display (02)
+    accounts/                 # account screens (03) — data in src/lib/finance
+    categories/               # category screens (03)
+    transactions/             # tx screens/forms/date picker (04)
+    jobs/                     # jobs, hour logs, projects (05)
+    recurring/                # bills, subscriptions, debts (06)
+    budgets/                  # budgets (07)
+    dashboard/                # home screen (08)
+    analysis/                 # charts (09)
+    settings/                 # settings, app lock, export entry (10, 11)
+    export/                   # export UI wrappers (11)
+  components/                 # cross-feature UI (ui/, auth/, app-lock-gate)
   hooks/                      # cross-feature hooks
-  lib/                        # cross-feature non-UI logic
+  lib/
+    auth/                     # existing mock auth (dev stub, unmounted)
+    i18n/                     # dictionaries, provider, formatters
+    finance/                  # v1 domain shared by all finance features:
+      types.ts                #   LedgerData & entities (docs/DATA_MODEL.md)
+      schemas/                #   boundary validators (pure functions)
+      calendar/               #   Jalali/Gregorian conversion + period math
+      selectors/              #   balances, totals, budgets, due, series
+      export/                 #   JSON + CSV serializers
+      api/                    #   FinanceRepository interface
+      data/                   #   AsyncStorage implementation + migrations
+      mock/                   #   typed fixtures for tests/dev previews
+      __tests__/
+    id/                       # id generation helper (planned)
   constants/                  # theme, config, static values
 ```
+
+Cross-feature domain types live in `src/lib/finance/` because feature folders
+must not import each other (architecture rule below). Feature folders hold
+screens, components, hooks, and their specs (`README.md` links
+`docs/specs/NN-*.md` and records the final mock field list).
 
 A route file looks like this and nothing more:
 
@@ -174,7 +204,12 @@ Rules:
 
 ## Adding a dependency
 
-1. `pnpm expo install <pkg>` — resolves the SDK-compatible version. Never `pnpm add`.
+1. For Expo SDK modules: `pnpm expo install <pkg>` — resolves the
+   SDK-compatible version. Never `pnpm add` for an Expo-managed module.
+   For a pure-JS npm package with no SDK entry (e.g.
+   `react-native-chart-kit@7`): pin an exact version with
+   `pnpm add <pkg>@<version>` after checking peers and vulnerabilities. See
+   [`security/07-DEPENDENCIES-AND-SUPPLY-CHAIN.md`](./security/07-DEPENDENCIES-AND-SUPPLY-CHAIN.md).
 2. If it has native code, Expo Go will not run it. A development build is required.
 3. Read the SDK 58 docs for the package before use.
 4. Add it in its own `📦 NEW:` commit.

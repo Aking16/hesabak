@@ -70,6 +70,31 @@ to sign-in. Store policy requires the in-app path to exist.
 
 ---
 
+## Accepted exception — local-only ledger (v1)
+
+Decision D12 and D37: the v1 ledger (profile name, balances, transactions, debts,
+jobs/salary, budgets) is stored by design as a **plaintext JSON document in
+AsyncStorage** under `hesabak:v1:data`. This is a deliberate, accepted risk for
+an offline app with no backend:
+
+- No passwords, tokens, OTPs, IBANs, or card numbers are stored on device.
+- **App lock** (biometric or device passcode, cold start plus ≥ 60 s background
+  grace) is a deterrence layer, not encryption. Content behind the lock is
+  hidden in the UI; there is no cryptographic protection of the file.
+- Set `android.allowBackup: false` in `app.json` so the ledger is not copied to
+  Android cloud backups.
+- Encryption at rest is deferred until a backend provides a key story and
+  recovery path.
+- No in-app "erase all data" flow exists in v1; uninstalling or clearing app
+  data is the reset path (documented).
+- Export files (JSON/CSV) are unencrypted by design and contain the whole
+  ledger; they go only to the app cache, through the OS share sheet initiated by
+  the user, and are deleted immediately after sharing.
+- Screenshot/screen-capture blocking (`expo-screen-capture`) is not installed in
+  v1; residual risk accepted and recorded here.
+
+---
+
 ## Backups and screenshots
 
 - iOS backs up the app container. Secrets in SecureStore are included in encrypted
