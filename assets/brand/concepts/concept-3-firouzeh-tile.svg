@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Firouzeh tile concept">
+  <rect width="1024" height="1024" fill="#F5F2EC"/>
+  <!-- Layered Persian tile diamonds, centred -->
+  <rect x="229.16" y="229.16" width="565.69" height="565.69" rx="72" transform="rotate(45 512 512)" fill="#0B6E75"/>
+  <rect x="335.22" y="335.22" width="353.55" height="353.55" rx="52" transform="rotate(45 512 512)" fill="#F5F2EC"/>
+  <rect x="432.80" y="432.80" width="158.39" height="158.39" rx="30" transform="rotate(45 512 512)" fill="#0B6E75"/>
+  <!-- Saffron micro-accent: tile centre -->
+  <circle cx="512" cy="512" r="26" fill="#C2740C"/>
+</svg>

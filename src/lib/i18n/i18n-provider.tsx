@@ -15,7 +15,11 @@ import type { Dictionary, Locale, TranslationKey, TranslationParams } from './ty
 
 const DICTIONARIES: Record<Locale, Dictionary> = { en, fa };
 
-function detectLocale(): Locale {
+/**
+ * Default language rule (D39i): a Persian device starts in `fa`, everything
+ * else in `en`. Stored settings always win once the user has chosen.
+ */
+export function detectDeviceLanguage(): Locale {
   const [primary] = getLocales();
   return primary?.languageCode === 'fa' ? 'fa' : 'en';
 }
@@ -31,11 +35,17 @@ type I18nContextValue = {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 type I18nProviderProps = PropsWithChildren<{
+  /** Initial locale when the provider owns the state (tests, auth screens). */
   initialLocale?: Locale;
+  /** Controlled locale supplied by `AppearanceProvider` at the app root. */
+  locale?: Locale;
 }>;
 
-export function I18nProvider({ children, initialLocale }: I18nProviderProps) {
-  const [locale, setLocale] = useState<Locale>(() => initialLocale ?? detectLocale());
+export function I18nProvider({ children, initialLocale, locale: controlledLocale }: I18nProviderProps) {
+  const [uncontrolledLocale, setUncontrolledLocale] = useState<Locale>(
+    () => initialLocale ?? controlledLocale ?? detectDeviceLanguage()
+  );
+  const locale = controlledLocale ?? uncontrolledLocale;
 
   const t = useCallback(
     (key: TranslationKey, params?: TranslationParams) =>
@@ -48,7 +58,7 @@ export function I18nProvider({ children, initialLocale }: I18nProviderProps) {
       locale,
       direction: locale === 'fa' ? 'rtl' : 'ltr',
       isRtl: locale === 'fa',
-      setLocale,
+      setLocale: setUncontrolledLocale,
       t,
     }),
     [locale, t]
@@ -67,4 +77,13 @@ export function useI18n(): I18nContextValue {
 
 export function useT(): I18nContextValue['t'] {
   return useI18n().t;
+}
+
+/**
+ * Returns the i18n context when rendered inside an `<I18nProvider />`, or
+ * `null` otherwise. Used by leaf primitives that must render in isolated
+ * component tests without pulling in the provider.
+ */
+export function useOptionalI18n(): I18nContextValue | null {
+  return useContext(I18nContext);
 }

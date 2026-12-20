@@ -12,6 +12,7 @@ Order of work, branch names, prerequisites, and known risks. Specs live in
 | --- | --- | --- |
 | 0 | Tooling: Jest 30, `jest-expo` 58, RNTL 14, `expo-doctor`, scripts, `.gitignore`, `allowBuilds` | done |
 | 1 | i18n foundation: `src/lib/i18n/*` (fa/en, provider, formatters), wired into routes/auth; 26 tests green | done |
+| 2 | Appearance + Settings appearance section: theme override, font size, language switch + launch direction/restart prompt, Rial display, AsyncStorage settings slice; 29 suites / 217 tests green | done |
 | — | Architecture, mock data, testing, git, security, clean-code docs | done |
 | — | Product docs: overview, glossary, decisions, data model, localization, specs | done (this set) |
 
@@ -27,7 +28,7 @@ after the gate passes. No row starts before the previous one is merged.
 | 0 | `chore/bootstrap` (on `main`? no — see note) | — | Initial commit of the existing tree, then `dev` bootstrapped | `pnpm typecheck`, `pnpm lint`, `pnpm test`, `expo-doctor` |
 | 1 | `feature/appearance` | `02-APPEARANCE`, `10-SETTINGS` (appearance section) | settings persistence, theme override, font asset + size, language switch, restart prompt, Rial display toggle | unit + component tests, 200% font check |
 | 2 | `feature/finance-core` | `03-ACCOUNTS-AND-CATEGORIES`, `DATA_MODEL`, `LOCALIZATION` | `src/lib/finance/*`: types, calendar (Jalali + Gregorian + periods), validators, selectors, AsyncStorage repository, migrations, fixtures; accounts + categories screens & routes; fix `formatDate` calendar bug | unit tests for every aggregate, calendar, validator, repository contract |
-| 3 | `feature/onboarding` | `01-ONBOARDING` | 4-step flow, root gating (`onboardingComplete`), seed categories, first account | component tests; route gating |
+| 3 | `feature/onboarding` | `01-ONBOARDING` | 2-screen flow (Preferences, First account), root gating (`onboardingComplete`), seed categories, first account | component tests; route gating |
 | 4 | `feature/transactions` | `04-TRANSACTIONS` | expense / income / transfer / adjustment CRUD, lists, shared date picker, edit/delete | unit + component; then author Maestro flows |
 | 5 | `feature/jobs` | `05-JOBS-AND-INCOME` | jobs CRUD, payday auto-post + idempotency, hour logs, project postings, upcoming hint | unit tests for materialization & deletion memory |
 | 6 | `feature/recurring` | `06-RECURRING-AND-DEBTS` | bills/subscriptions/debts, due list, mark-paid, pause, archive-account pause warning | unit + component |
@@ -60,14 +61,14 @@ Notes:
 
 | Need | Where used | Action | Notes |
 | --- | --- | --- | --- |
-| `@react-native-async-storage/async-storage` | all persistence | `pnpm expo install @react-native-async-storage/async-storage` | SDK 58 bundles `2.2.0` (verified in `bundledNativeModules.json`). Not installed yet. |
+| `@react-native-async-storage/async-storage` | all persistence | installed (`2.2.0`, SDK 58-compatible) | First persistence dependency, added in `feature/appearance` for the pre-ledger settings key. |
 | `react-native-chart-kit` | analysis | `pnpm add react-native-chart-kit@7` (exact) and add to Jest `transformIgnorePatterns` | `7.0.4` MIT; peers `react ≥19.1`, `react-native ≥0.81`, `react-native-svg 15.12–16` all satisfied by 19.3.0 / 0.88.2 / 15.16.0. Transitive `paths-js@0.4.11` (pure JS). No native module → Expo Go still runs. |
 | chart-kit skill | agent guidance | `npx skills add chart-kit/react-native-chart-kit` (project-local, committed) | Repo contains `skills/react-native-chart-kit/SKILL.md`; approved to commit. |
 | `expo-sharing` | export share sheet | `pnpm expo install expo-sharing` | Bundled `~58.0.24`. |
 | `expo-file-system` | export temp file | `pnpm expo install expo-file-system` | Bundled `~58.0.18`. Write to cache, delete after share. |
 | `expo-local-authentication` | app lock | `pnpm expo install expo-local-authentication` | Verify in bundled list at install time; adds Face ID permission text to `app.json`. |
-| Vazirmatn font | appearance | download OFL font file(s), add `assets/fonts/`, load via existing `expo-font` | No font assets currently in `assets/`. |
-| `expo-updates` (optional) | RTL restart action | not required; if absent use manual close/reopen prompt | Do not add unless the restart UX demands it; adding it changes native build config. |
+| Vazirmatn font | appearance | bundled `assets/fonts/` (4 UI weights + `OFL.txt`), loaded via `expo-font` | Done in `feature/appearance`; keep the license file with the fonts. |
+| ~~`expo-updates`~~ | RTL restart action | not needed | Direction restart uses `Expo.reloadAppAsync()` (D50); do not add `expo-updates`. |
 
 Install rules: Expo SDK modules via `pnpm expo install`; each dependency in its
 own `📦 NEW:` commit; run `pnpm exec expo-doctor` and `pnpm audit --prod`
@@ -77,9 +78,9 @@ afterwards (see [`security/07-DEPENDENCIES-AND-SUPPLY-CHAIN.md`](./security/07-D
 
 | Asset | State | Needed |
 | --- | --- | --- |
-| Tab icons | only `assets/images/tabIcons/home.png` and `explore.png` (± @2x/@3x) exist | Add `expenses`, `incomes`, `analysis`, `settings` sets (1x/2x/3x PNG template icons), keep `home`, delete `explore` |
-| Persian font | none in `assets/` | Bundle Vazirmatn (SIL OFL) + license file |
-| App icon / splash | Expo template defaults | Not in scope for v1; fine for dev |
+| Tab icons | none after Phase 0 | Native `sf` + `md` symbol pairs via `NativeTabs.Trigger.Icon` (D46); no PNG sets |
+| Persian font | none in `assets/` | Bundle Vazirmatn UI 4 weights (tag `v33.003`) + `OFL.txt` under `assets/fonts/` (D49) |
+| App icon / splash | Hesabak brand | Phase 0: 1024 icon, adaptive fg/bg/mono, splash mark, favicon (D41); concepts approved by user first |
 
 ### Existing gaps to fix in early steps
 

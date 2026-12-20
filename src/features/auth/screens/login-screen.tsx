@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
-import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
+import { AppText } from '@/components/ui/app-text';
+import { Button } from '@/components/ui/button';
 import { AuthErrorBanner } from '@/features/auth/components/auth-error-banner';
 import { AuthShell } from '@/features/auth/components/auth-shell';
 import { FormField } from '@/features/auth/components/form-field';
@@ -30,18 +30,18 @@ export function LoginScreen() {
       subtitle={t('auth.signIn.subtitle')}
       footer={
         <View className="flex-row items-center justify-center gap-1">
-          <Text size="sm" className="text-muted-foreground">
+          <AppText role="label" tone="muted">
             {t('auth.signIn.noAccount')}
-          </Text>
+          </AppText>
           <Pressable
             onPress={() => router.push('/signup')}
             accessibilityRole="link"
             hitSlop={8}
             testID="login-signup-link"
             className="min-h-11 justify-center px-1">
-            <Text size="sm" bold className="text-primary">
+            <AppText role="label" tone="primary" className="font-vazir-bold">
               {t('auth.signIn.signUpLink')}
-            </Text>
+            </AppText>
           </Pressable>
         </View>
       }>
@@ -89,14 +89,12 @@ export function LoginScreen() {
           onPress={() => {
             void handleSubmit();
           }}
-          isDisabled={isSubmitting}
+          disabled={isSubmitting}
+          loading={isSubmitting}
           accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
           testID="login-submit-button"
-          className="w-full min-h-11">
-          {isSubmitting ? <ButtonSpinner /> : null}
-          <ButtonText>
-            {isSubmitting ? t('auth.signIn.submitting') : t('auth.signIn.submit')}
-          </ButtonText>
+          fullWidth>
+          {isSubmitting ? t('auth.signIn.submitting') : t('auth.signIn.submit')}
         </Button>
       </View>
     </AuthShell>

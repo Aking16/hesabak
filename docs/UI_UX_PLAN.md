@@ -420,8 +420,9 @@ Toast component instead of custom snackbars per screen.
   labels use locale digits.
 - Mixed Latin tokens (brand "Hesabak", URLs) isolated in bidi text; no Latin
   punctuation in Persian sentences.
-- Direction restart: applied at launch only (`I18nManager.forceRTL` +
-  `allowRTL`); prompt with explanation, draft preserved. Never flip live.
+- Direction restart: preference (`I18nManager.forceRTL` + `allowRTL`) written
+  on language flip and at launch; prompt with explanation, draft preserved.
+  Never flip live. Web applies `dir` immediately.
 
 ---
 

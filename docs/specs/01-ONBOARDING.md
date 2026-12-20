@@ -10,19 +10,25 @@ selectors) and `feature/appearance` (theme/font/language switching).
 
 ### In scope
 
-- Four short steps in order:
-  1. **Language** — `fa` (default when device language is Persian) or `en`.
-  2. **Calendar** — confirm canonical calendar: Jalali (default for `fa`) or
-     Gregorian (default for `en`). Meaning is explained in one line
-     ("Determines what 'this month' and 'this week' mean").
-  3. **Currency** — confirm Toman (`تومان`), the only currency in v1. Shown so
-     the user knows all amounts are in Toman; no alternative currency offered.
-  4. **Profile + first account** — display name (optional, trimmed, max 40) and
-     first account: name (required), type `cash | bank | card`, opening balance
-     (required integer Toman, may be 0 or negative).
+- **Two screens** in order (D43, `DESIGN_SYSTEM.md` §3):
+  1. **Preferences** — one screen covering:
+     - **Language** — `fa` (فارسی, listed first) or `en`, default from device
+       detection (`fa` device → `fa`, else `en`, D39i).
+     - **Calendar** — confirm canonical calendar: Jalali (default for `fa`) or
+       Gregorian (default for `en`). Meaning is explained in one line
+       ("Determines what 'this month' and 'this week' mean").
+     - **Currency** — a Toman note (`تومان`), the only currency in v1, with the
+       line that Rial display can be enabled later in Settings. No alternative
+       currency is offered.
+  2. **First account** — display name (optional, trimmed, max 40), account name
+     (required), type `cash | bank | card`, opening balance (required integer
+     Toman, may be 0 or negative). Primary action starts the ledger.
 - Completion writes the ledger with seeded categories and `onboardingComplete:
   true`, then enters the app.
-- Resume at first incomplete step after an app kill.
+- Resume at the first incomplete screen after an app kill (draft persistence).
+- Direction change during onboarding: if the language choice flips RTL-ness,
+  show the restart prompt from `specs/02-APPEARANCE.md` (D50,
+  `Expo.reloadAppAsync()`); the draft survives the restart.
 
 ### Out of scope
 
@@ -30,19 +36,18 @@ selectors) and `feature/appearance` (theme/font/language switching).
 - Demo or sample transactions (ledger starts with zero transactions).
 - Multiple accounts during onboarding (second account via Settings → Accounts).
 - Choosing Rial, another currency, or encryption.
-- Skipping steps. Only the currency step is a confirmation with no alternative
-  (D18); all steps must be visited.
+- A separate welcome/carousel screen (branding lives in the splash/icon, D41).
+- Skipping the account screen: the ledger needs one account; every field on
+  the Preferences screen has a sensible default (D18).
 
 ---
 
 ## User stories
 
-- As a first-time user, I want to choose Persian or English immediately so the
-  rest of the setup reads in my language and direction.
-- As a user, I want to confirm which calendar defines my months and weeks so
-  budgets and reports match my life.
-- As a user, I want to confirm my currency and create my main account with its
-  real starting balance so the first total is trustworthy.
+- As a first-time user, I want to choose Persian or English, confirm my
+  calendar, and see that amounts are in Toman on one short screen.
+- As a user, I want to create my main account with its real starting balance so
+  the first total is trustworthy.
 - As a user interrupted mid-setup, I want to resume where I left off.
 
 ---
@@ -50,7 +55,7 @@ selectors) and `feature/appearance` (theme/font/language switching).
 ## Data touched
 
 Writes `LedgerData` via repository `completeOnboarding(input)` plus partial
-settings updates per step where needed for language/theme:
+settings updates per screen where needed for language/theme:
 
 ```ts
 type OnboardingInput = {
@@ -77,39 +82,40 @@ Created on completion:
 - `transactions: []` — no demo data.
 
 Mock fields consumed: none beyond the above; fixtures cover completed ledger and
-each intermediate step preview.
+each intermediate screen preview.
 
 ---
 
 ## Screens and flow
 
-- `(onboarding)/language` — two large language options (فارسی / English) with a
-  Continue button; current selection highlighted with a check (not colour-only).
-  Selecting a language applies it live for labels/digits; if it flips direction,
-  show the restart prompt from `specs/02-APPEARANCE.md` (onboarding may continue
-  in current direction until relaunch; content direction is web-safe).
-- `(onboarding)/calendar` — two options Jalali / Gregorian with a sample
-  formatted date in the current language (e.g. `۱۴۰۵/۰۸/۲۹` / `2026-11-20`);
-  preselected from language at first visit, user may change; persists the choice
-  in onboarding draft state.
-- `(onboarding)/currency` — explains Toman as canonical currency and that Rial
-  display can be enabled later in Settings; Continue only.
-- `(onboarding)/account` — display name (optional), account name, account type
+- `(onboarding)/preferences` — one scrollable screen with three groups:
+  - **Language:** two large options (فارسی first / English) with a check on the
+    selected option (not colour-only). Selecting a language applies labels and
+    digits live; if it flips direction, show the restart prompt (onboarding may
+    continue in the current direction until restart; content is web-safe).
+  - **Calendar:** two options Jalali / Gregorian with a sample formatted date in
+    the current language (e.g. `۱۴۰۵/۰۸/۲۹` / `2026-11-20`); preselected from
+    language at first visit, user may change.
+  - **Currency:** Toman note with the Rial-later helper line; no alternative.
+  - Primary action **Continue** goes to the account screen.
+- `(onboarding)/account` — optional display name, account name, account type
   segmented control (cash/bank/card), opening balance numeric input with Toman
-  affordance. Inline validation; submit button "Start using Hesabak" disabled or
-  errors shown on invalid submit.
-- Progress indicator (step 1/4…4/4); back button returns to prior step without
-  losing entered values.
-- Draft persistence: each step stores its partial draft (in memory at minimum;
-  AsyncStorage draft key `hesabak:v1:onboarding-draft` preferred so an app kill
-  resumes). Draft is deleted on completion and contains no sensitive data.
+  affordance. Inline validation; primary action ("Start using Hesabak") is
+  disabled while saving and shows errors on invalid submit. Back returns to
+  Preferences without losing entered values.
+- Progress indicator (`1/2`, `2/2`); native stack header with back.
+- Draft persistence: each screen stores its partial draft under
+  `hesabak:v1:onboarding-draft` (in-memory at minimum, AsyncStorage preferred)
+  so an app kill resumes at the first incomplete screen with values prefilled.
+  Draft is deleted on completion and contains no sensitive data.
 
 ---
 
 ## Rules and validations
 
-- All numeric input accepts Persian or Latin digits, strips separators, and must
-  produce a safe integer; decimals/letters rejected with translated error.
+- All numeric input accepts Persian, Arabic-Indic, or Latin digits, strips
+  separators, and must produce a safe integer; decimals/letters rejected with a
+  translated error.
 - Account name required, trimmed 1–60; type one of the three; opening balance
   required (empty string is invalid), integer, can be negative or zero, within
   safe integer.
@@ -117,32 +123,34 @@ each intermediate step preview.
 - Categories seeded exactly once; completing onboarding twice is idempotent
   (if ledger already complete, route directly to app).
 - `onboardingComplete` is only set after a valid account is created; if the
-  write fails, show error and remain on step 4 (no partial completion).
+  write fails, show error and remain on the account screen (no partial
+  completion).
 - Back navigation never leaves onboarding into the app.
-- Currency step has no Rial/other option; default Toman, display toggle only
-  later (D11, D23).
+- Currency has no Rial/other option; default Toman, display toggle only later
+  (D11, D23).
 
 ---
 
 ## Acceptance criteria
 
-- **AC-1** *(component)* — Fresh install with no ledger key lands on step 1;
-  root never flashes the tab app.
-- **AC-2** *(component)* — Language step offers fa/en, applies labels and digits
-  immediately; default follows device detection (`fa` device → `fa`, else `en`).
-- **AC-3** *(unit/component)* — Calendar step defaults to Jalali for `fa` and
+- **AC-1** *(component)* — Fresh install with no ledger key lands on
+  `(onboarding)/preferences`; root never flashes the tab app.
+- **AC-2** *(component)* — Language options list فارسی first; default follows
+  device detection (`fa` device → `fa`, else `en`); selection applies labels and
+  digits immediately and triggers the restart prompt only when direction flips.
+- **AC-3** *(unit/component)* — Calendar defaults to Jalali for `fa` and
   Gregorian for `en`, lets the user override before continuing, and the choice
   is written to `ledger.calendar`.
-- **AC-4** *(component)* — Currency step confirms Toman and continues with no
-  alternative currency; onboarding does not expose Rial as an input currency.
-- **AC-5** *(unit/component)* — Account step validates name, type, and opening
-  balance with localized inline errors; invalid submit keeps input and does not
-  create a ledger.
+- **AC-4** *(component)* — Preferences shows the Toman note with the Rial-later
+  helper and offers no alternative currency; Rial is never an input currency.
+- **AC-5** *(unit/component)* — Account screen validates account name, type, and
+  opening balance with localized inline errors; invalid submit keeps input and
+  does not create a ledger.
 - **AC-6** *(unit)* — Completing onboarding writes a ledger with
   `onboardingComplete: true`, one account, all seeded categories, and zero
   transactions.
 - **AC-7** *(component)* — Killing the app mid-flow resumes at the first
-  incomplete step with prior selections prefilled; completed onboarding never
+  incomplete screen with prior selections prefilled; completed onboarding never
   routes back to onboarding.
 - **AC-8** *(unit/component)* — 320 pt width, 200% font scale, RTL and LTR, light
   and dark: all labels/buttons visible without clipping; touch targets ≥ 44 pt.
@@ -154,7 +162,7 @@ each intermediate step preview.
 
 ## Mock fields consumed
 
-Onboarding draft fields: `step`, `language`, `calendar`, `profileName`,
+Onboarding draft fields: `screen`, `language`, `calendar`, `profileName`,
 `accountName`, `accountType`, `openingBalance` (as typed strings for inputs).
 Fixtures: `emptyLedgerState`, `seededCategories`, `completedLedgerFixture`.
 
@@ -167,13 +175,15 @@ Fixtures: `emptyLedgerState`, `seededCategories`, `completedLedgerFixture`.
 - Double-tap Continue / Start: disabled while saving, one write.
 - Negative zero, leading zeros, spaces, huge values beyond safe integer.
 - Persian digit input (`۱۲۳`) and Arabic-Indic digits normalized.
-- Empty display name allowed (screen shows neutral greeting); account name is not.
-- Back to language after changing it in step 4: direction restart prompt may
-  appear; draft retains all values.
-- App killed after step 3: resume at step 4; app killed after step 4 submit
+- Empty display name allowed (screen shows neutral greeting «حسابک»); account
+  name is not.
+- Changing language back on Preferences after a restart prompt was dismissed:
+  draft retains all values; restart prompt shown again only if direction flips
+  again.
+- App killed on the account screen: resume there; app killed after submit
   succeeded: resume in app, not onboarding.
 - Locale switch while onboarding: strings update; canonical calendar already
-  chosen stays unchanged unless user changes it in calendar step.
+  chosen stays unchanged unless the user changes it in Preferences.
 - Zero opening balance is valid (new/empty account).
 
 ---
@@ -199,13 +209,14 @@ Fixtures: `emptyLedgerState`, `seededCategories`, `completedLedgerFixture`.
 ## Tasks
 
 - [ ] Onboarding draft state + persistence hook.
-- [ ] 4 step screens + step indicator + validation messages.
+- [ ] 2 screens (Preferences, First account) + step indicator + validation messages.
 - [ ] `completeOnboarding` repository mutation + seed categories.
 - [ ] Root gate wiring (`onboardingComplete`) and resume behavior.
 - [ ] Tests per mapping.
 
 ## References
 
-- [`DATA_MODEL.md`](../DATA_MODEL.md), [`LOCALIZATION.md`](../LOCALIZATION.md),
-  [`DECISIONS.md`](../DECISIONS.md) (D08, D10, D11, D18, D39b, D39i),
+- [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md), [`DATA_MODEL.md`](../DATA_MODEL.md),
+  [`LOCALIZATION.md`](../LOCALIZATION.md),
+  [`DECISIONS.md`](../DECISIONS.md) (D08, D10, D11, D18, D39b, D39i, D43, D50),
   `specs/02-APPEARANCE.md`.

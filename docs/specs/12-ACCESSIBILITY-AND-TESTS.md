@@ -14,7 +14,7 @@ Required for every UI feature before merge (D30):
 | State | Toggles/switches expose `accessibilityState` (`checked`, `disabled`, `selected`); selected tab/segment exposes selected state; errors announced via `accessibilityLiveRegion` / `role="alert"`. |
 | Touch targets | ≥ 44 × 44 pt interactive area, including icon buttons and tab bar items. |
 | Text scaling | Layout survives OS font scale 200% plus app `fontScale: large` without clipped labels, overlapping controls, or hidden actions; no fixed heights on text containers; scroll where content grows. |
-| Contrast | Text and essential UI pass WCAG AA: 4.5:1 normal text, 3:1 large text and UI components, in light and dark themes using semantic tokens — no hardcoded colors in components. |
+| Contrast | Text and essential UI pass WCAG AA: 4.5:1 normal text, 3:1 large text and UI components, in light and dark themes using semantic tokens — no hardcoded colors in components. Functional borders (inputs, `border-strong`, focus ring) are ≥ 3:1; decorative hairlines (`border`, separators) are exempt. Enforced by Jest against `src/global.css` / `src/theme/native-colors.ts`. |
 | Not colour-only | Status (income/expense, negative balance, budget status, overdue, archived, strength, validation) always carries text/sign/icon/shape in addition to colour. |
 | Direction | Full RTL (`fa`) and LTR (`en`) layouts; focus/reading order follows visual order; icons/arrows mirrored where directional. |
 | Charts | Each chart has an `accessibilityLabel` summary; a textual alternative (list/summary numbers) is visible or reachable. |
@@ -24,8 +24,9 @@ Required for every UI feature before merge (D30):
 Formal WCAG audit is deferred. Per-feature acceptance criteria include an
 accessibility AC and the PR checklist includes the screen-reader pass.
 
-Helpers: use gluestack/RNTL queries by role/label in tests; centralized
-formatters prevent digit/direction mistakes. See
+Helpers: use the shared primitives in `src/components/ui/` and RNTL queries by
+role/label in tests; centralized formatters prevent digit/direction mistakes.
+See [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md) §8,
 [`clean-code/07-ACCESSIBILITY.md`](../clean-code/07-ACCESSIBILITY.md) and
 [`06-STYLING-RTL-I18N.md`](../clean-code/06-STYLING-RTL-I18N.md).
 
@@ -89,9 +90,12 @@ component), Maestro (native E2E). Details in [`TESTING.md`](../TESTING.md).
 
 ### Manual device matrix (Phase 4)
 
-- iOS simulator/device, Android emulator/device, web build compiles.
+- Android device (primary hardware), iOS simulator/device, web build compiles.
+  **Phase 0 exception:** verification hardware is an Android phone (TalkBack);
+  iOS is verified by construction until an iOS device/simulator is available.
 - Light/dark, RTL/LTR, 320 pt width, 200% font scale.
-- Screen-reader pass per feature (one platform minimum, note which).
+- Screen-reader pass per feature (one platform minimum, note which — TalkBack on
+  Android for Phase 0).
 - App lock: enable, background <60 s, background >60 s, kill and relaunch,
   cancelled prompt.
 - Export: share sheet opens, temp file cleanup checked.
@@ -127,7 +131,8 @@ component), Maestro (native E2E). Details in [`TESTING.md`](../TESTING.md).
 
 ## References
 
-- [`TESTING.md`](../TESTING.md), [`DEVELOPMENT_PIPELINE.md`](../DEVELOPMENT_PIPELINE.md),
+- [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md), [`TESTING.md`](../TESTING.md),
+  [`DEVELOPMENT_PIPELINE.md`](../DEVELOPMENT_PIPELINE.md),
   [`clean-code/07-ACCESSIBILITY.md`](../clean-code/07-ACCESSIBILITY.md),
   [`clean-code/08-REVIEW-CHECKLIST.md`](../clean-code/08-REVIEW-CHECKLIST.md),
   [`security/`](../security/).
