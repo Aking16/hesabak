@@ -1,6 +1,12 @@
 import { View } from 'react-native';
 
-import { formatNumber, useI18n } from '@/lib/i18n';
+import { useOptionalAppearance } from '@/lib/appearance/appearance-context';
+import {
+  formatNumber,
+  getCurrencyLabel,
+  toDisplayAmount,
+  useI18n,
+} from '@/lib/i18n';
 
 import { AppIcon, icon, type AppIconName } from './app-icon';
 import { AppText, type AppTextRole, type AppTextTone } from './app-text';
@@ -56,10 +62,11 @@ export function AmountText({
   accessibilityLabel,
 }: AmountTextProps) {
   const { locale, t } = useI18n();
+  const display = useOptionalAppearance()?.currencyDisplay ?? 'toman';
   const meta = KIND_META[kind];
   const absolute = Math.abs(amount);
-  const formatted = formattedValue ?? formatNumber(absolute, locale);
-  const unit = showUnit ? ` ${t('common.toman')}` : '';
+  const formatted = formattedValue ?? formatNumber(toDisplayAmount(absolute, display), locale);
+  const unit = showUnit ? ` ${getCurrencyLabel(locale, display)}` : '';
   const visible = `${meta.sign}${formatted}`;
   const a11yLabel =
     accessibilityLabel ??

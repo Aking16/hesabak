@@ -1,12 +1,17 @@
-import { I18nManager, Text as RNText, type TextProps } from 'react-native';
+import { Text as RNText, type TextProps } from 'react-native';
 import { tv, type VariantProps } from 'tailwind-variants';
 
+import { useOptionalAppearance } from '@/lib/appearance/appearance-context';
 import { useOptionalI18n } from '@/lib/i18n';
+import { typographyMetrics, type TypographyRole } from '@/theme/typography';
 
 /**
  * Typography roles from DESIGN_SYSTEM.md §2.3.
  * `display 34/44`, `title 24/34`, `heading 18/28`, `body 16/26 fa · 16/24 en`,
  * `label 14/22`, `caption 12/18`, `money-row 16/24 semibold tabular`.
+ *
+ * Numeric metrics come from `src/theme/typography.ts`, multiplied by the app
+ * font-size setting and composed with the OS font scale by React Native.
  */
 export const appTextStyles = tv({
   base: 'font-vazir text-text',
@@ -44,7 +49,7 @@ export const appTextStyles = tv({
   },
 });
 
-export type AppTextRole = NonNullable<VariantProps<typeof appTextStyles>['role']>;
+export type AppTextRole = TypographyRole;
 export type AppTextTone = NonNullable<VariantProps<typeof appTextStyles>['tone']>;
 
 export type AppTextProps = Omit<TextProps, 'role'> &
@@ -61,11 +66,14 @@ export function AppText({
   ...rest
 }: AppTextProps) {
   const i18n = useOptionalI18n();
-  const isRtl = i18n?.isRtl ?? I18nManager.isRTL;
-  const roleClass =
-    role === 'body' && isRtl ? 'leading-[1.625rem]' : undefined;
+  const appearance = useOptionalAppearance();
+  const metrics = typographyMetrics(
+    role,
+    appearance?.fontScale ?? 'medium',
+    i18n?.locale ?? 'en'
+  );
   const tabular = role === 'money-row' ? { fontVariant: ['tabular-nums' as const] } : null;
-  const classes = appTextStyles({ role, tone, align, class: [className, roleClass] });
+  const classes = appTextStyles({ role, tone, align, class: className });
 
-  return <RNText {...rest} className={classes} style={[tabular, style]} />;
+  return <RNText {...rest} className={classes} style={[metrics, tabular, style]} />;
 }

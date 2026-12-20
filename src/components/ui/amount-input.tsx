@@ -26,6 +26,7 @@ export const AmountInput = forwardRef<TextInputInstance, AmountInputProps>(funct
       keyboardType="number-pad"
       inputMode="numeric"
       autoComplete="off"
+      textRole="title"
       suffix={unitLabel ?? t('common.toman')}
       inputClassName={['font-vazir-semibold text-title', rest.inputClassName]
         .filter(Boolean)

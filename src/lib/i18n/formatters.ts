@@ -1,3 +1,5 @@
+import type { CurrencyDisplay } from '@/lib/settings/types';
+
 import type { Locale } from './types';
 
 const INTL_LOCALE: Record<Locale, string> = {
@@ -7,9 +9,15 @@ const INTL_LOCALE: Record<Locale, string> = {
 
 const PERSIAN_INTL_LOCALE = 'fa-IR-u-ca-persian';
 
-const CURRENCY_LABEL: Record<Locale, string> = {
-  fa: 'تومان',
-  en: 'Toman',
+const CURRENCY_LABEL: Record<CurrencyDisplay, Record<Locale, string>> = {
+  toman: {
+    fa: 'تومان',
+    en: 'Toman',
+  },
+  rial: {
+    fa: 'ریال',
+    en: 'Rial',
+  },
 };
 
 /**
@@ -20,10 +28,27 @@ export function formatNumber(value: number, locale: Locale): string {
 }
 
 /**
- * Formats an amount stored in Toman. Display only; never parse the result back.
+ * Converts a value stored in Toman into the unit shown on screen. Display
+ * only — inputs, storage, and exports always stay in Toman (D23).
  */
-export function formatCurrency(value: number, locale: Locale): string {
-  return `${formatNumber(value, locale)} ${CURRENCY_LABEL[locale]}`;
+export function toDisplayAmount(value: number, display: CurrencyDisplay = 'toman'): number {
+  return display === 'rial' ? value * 10 : value;
+}
+
+export function getCurrencyLabel(locale: Locale, display: CurrencyDisplay = 'toman'): string {
+  return CURRENCY_LABEL[display][locale];
+}
+
+/**
+ * Formats a value stored in Toman in the active display unit (Toman or
+ * Rial). Display only; never parse the result back.
+ */
+export function formatCurrency(
+  value: number,
+  locale: Locale,
+  display: CurrencyDisplay = 'toman'
+): string {
+  return `${formatNumber(toDisplayAmount(value, display), locale)} ${getCurrencyLabel(locale, display)}`;
 }
 
 export type DateFormatOptions = {

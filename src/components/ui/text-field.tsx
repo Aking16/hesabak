@@ -9,9 +9,11 @@ import {
 import { tv } from 'tailwind-variants';
 
 import { useTheme } from '@/hooks/use-theme';
-import { useT } from '@/lib/i18n';
+import { useOptionalAppearance } from '@/lib/appearance/appearance-context';
+import { useOptionalI18n, useT } from '@/lib/i18n';
+import { typographyMetrics } from '@/theme/typography';
 
-import { AppText } from './app-text';
+import { AppText, type AppTextRole } from './app-text';
 
 const fieldContainerStyles = tv({
   base: 'w-full flex-row items-center gap-2 rounded-control border bg-surface-sunken px-3 min-h-11 android:min-h-12',
@@ -36,6 +38,8 @@ export type TextFieldProps = Omit<TextInputProps, 'style' | 'placeholderTextColo
   suffix?: string;
   className?: string;
   inputClassName?: string;
+  /** Typography role for the input text; follows the app font-size setting. */
+  textRole?: AppTextRole;
   /** Content rendered inside the field frame after the input (e.g. reveal button). */
   trailing?: React.ReactNode;
 };
@@ -49,6 +53,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
     suffix,
     className,
     inputClassName,
+    textRole = 'body',
     trailing,
     editable = true,
     onFocus,
@@ -59,10 +64,17 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
 ) {
   const t = useT();
   const colors = useTheme();
+  const appearance = useOptionalAppearance();
+  const i18n = useOptionalI18n();
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const invalid = Boolean(error);
   const state = !editable ? 'disabled' : invalid ? 'invalid' : focused ? 'focused' : 'default';
+  const metrics = typographyMetrics(
+    textRole,
+    appearance?.fontScale ?? 'medium',
+    i18n?.locale ?? 'en'
+  );
 
   return (
     <View className={['gap-2', className].filter(Boolean).join(' ')}>
@@ -95,6 +107,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
           ]
             .filter(Boolean)
             .join(' ')}
+          style={metrics}
         />
         {suffix ? (
           <AppText role="label" tone="muted">

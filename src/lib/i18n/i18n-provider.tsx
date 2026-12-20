@@ -15,7 +15,11 @@ import type { Dictionary, Locale, TranslationKey, TranslationParams } from './ty
 
 const DICTIONARIES: Record<Locale, Dictionary> = { en, fa };
 
-function detectLocale(): Locale {
+/**
+ * Default language rule (D39i): a Persian device starts in `fa`, everything
+ * else in `en`. Stored settings always win once the user has chosen.
+ */
+export function detectDeviceLanguage(): Locale {
   const [primary] = getLocales();
   return primary?.languageCode === 'fa' ? 'fa' : 'en';
 }
@@ -31,11 +35,17 @@ type I18nContextValue = {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 type I18nProviderProps = PropsWithChildren<{
+  /** Initial locale when the provider owns the state (tests, auth screens). */
   initialLocale?: Locale;
+  /** Controlled locale supplied by `AppearanceProvider` at the app root. */
+  locale?: Locale;
 }>;
 
-export function I18nProvider({ children, initialLocale }: I18nProviderProps) {
-  const [locale, setLocale] = useState<Locale>(() => initialLocale ?? detectLocale());
+export function I18nProvider({ children, initialLocale, locale: controlledLocale }: I18nProviderProps) {
+  const [uncontrolledLocale, setUncontrolledLocale] = useState<Locale>(
+    () => initialLocale ?? detectDeviceLanguage()
+  );
+  const locale = controlledLocale ?? uncontrolledLocale;
 
   const t = useCallback(
     (key: TranslationKey, params?: TranslationParams) =>
@@ -48,7 +58,7 @@ export function I18nProvider({ children, initialLocale }: I18nProviderProps) {
       locale,
       direction: locale === 'fa' ? 'rtl' : 'ltr',
       isRtl: locale === 'fa',
-      setLocale,
+      setLocale: setUncontrolledLocale,
       t,
     }),
     [locale, t]

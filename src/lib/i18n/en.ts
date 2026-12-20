@@ -5,6 +5,7 @@ export const en = {
   'common.showPassword': 'Show password',
   'common.hidePassword': 'Hide password',
   'common.toman': 'Toman',
+  'common.rial': 'Rial',
   'common.income': 'Income',
   'common.expense': 'Expense',
   'common.transfer': 'Transfer',
@@ -56,6 +57,36 @@ export const en = {
   'routes.jobNew': 'New job',
   'routes.jobDetail': 'Job',
   'routes.hoursNew': 'Log hours',
+
+  'settings.appearance.title': 'Appearance',
+  'settings.appearance.theme.label': 'Theme',
+  'settings.appearance.theme.system': 'System',
+  'settings.appearance.theme.light': 'Light',
+  'settings.appearance.theme.dark': 'Dark',
+  'settings.appearance.fontSize.label': 'Text size',
+  'settings.appearance.fontSize.small': 'Small',
+  'settings.appearance.fontSize.medium': 'Medium',
+  'settings.appearance.fontSize.large': 'Large',
+  'settings.appearance.fontSize.preview':
+    'Sample — balances and daily expenses stay clear at every size.',
+  'settings.appearance.language.label': 'Language',
+  'settings.appearance.language.fa': 'فارسی',
+  'settings.appearance.language.en': 'English',
+  'settings.appearance.currency.label': 'Show amounts in Rial',
+  'settings.appearance.currency.subtitle':
+    'Display only — amounts are entered in Toman.',
+  'settings.appearance.currency.sample': 'Preview',
+  'settings.appearance.loadError':
+    'Saved appearance settings could not be loaded. Defaults are in use.',
+
+  'appearance.error.saveFailed':
+    'Could not save that change. Your previous setting was restored.',
+  'appearance.restart.title': 'Restart needed',
+  'appearance.restart.message':
+    'Right-to-left and left-to-right layouts only update after the app restarts.',
+  'appearance.restart.hint': 'If the layout does not change, close and reopen the app.',
+  'appearance.restart.restartNow': 'Restart now',
+  'appearance.restart.later': 'Later',
 
   'design.title': 'Design gallery',
   'design.tokens': 'Colour tokens',

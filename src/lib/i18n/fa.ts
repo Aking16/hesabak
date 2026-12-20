@@ -7,6 +7,7 @@ export const fa: Dictionary = {
   'common.showPassword': 'نمایش گذرواژه',
   'common.hidePassword': 'پنهان کردن گذرواژه',
   'common.toman': 'تومان',
+  'common.rial': 'ریال',
   'common.income': 'درآمد',
   'common.expense': 'هزینه',
   'common.transfer': 'انتقال',
@@ -58,6 +59,34 @@ export const fa: Dictionary = {
   'routes.jobNew': 'کار جدید',
   'routes.jobDetail': 'جزئیات کار',
   'routes.hoursNew': 'ثبت ساعت',
+
+  'settings.appearance.title': 'ظاهر',
+  'settings.appearance.theme.label': 'پوسته',
+  'settings.appearance.theme.system': 'سیستم',
+  'settings.appearance.theme.light': 'روشن',
+  'settings.appearance.theme.dark': 'تیره',
+  'settings.appearance.fontSize.label': 'اندازه متن',
+  'settings.appearance.fontSize.small': 'کوچک',
+  'settings.appearance.fontSize.medium': 'متوسط',
+  'settings.appearance.fontSize.large': 'بزرگ',
+  'settings.appearance.fontSize.preview':
+    'نمونه — موجودی و هزینه‌های روزانه در هر اندازه خوانا می‌مونه.',
+  'settings.appearance.language.label': 'زبان',
+  'settings.appearance.language.fa': 'فارسی',
+  'settings.appearance.language.en': 'English',
+  'settings.appearance.currency.label': 'نمایش مبلغ‌ها به ریال',
+  'settings.appearance.currency.subtitle': 'فقط برای نمایش — مبلغ‌ها به تومان وارد می‌شن.',
+  'settings.appearance.currency.sample': 'پیش‌نمایش',
+  'settings.appearance.loadError':
+    'تنظیمات ظاهری ذخیره‌شده بارگذاری نشد. مقدارهای پیش‌فرض فعال‌اند.',
+
+  'appearance.error.saveFailed': 'این تغییر ذخیره نشد. تنظیم قبلی برگشت.',
+  'appearance.restart.title': 'راه‌اندازی دوباره لازمه',
+  'appearance.restart.message':
+    'چیدمان راست‌به‌چپ و چپ‌به‌راست فقط بعد از راه‌اندازی دوباره برنامه عوض می‌شه.',
+  'appearance.restart.hint': 'اگر چیدمان عوض نشد، برنامه را ببند و دوباره باز کن.',
+  'appearance.restart.restartNow': 'راه‌اندازی مجدد',
+  'appearance.restart.later': 'بعداً',
 
   'design.title': 'گالری طراحی',
   'design.tokens': 'توکن‌های رنگ',
