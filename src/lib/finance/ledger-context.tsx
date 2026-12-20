@@ -1,0 +1,241 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PropsWithChildren,
+} from 'react';
+
+import { financeRepository as defaultRepository } from './data/async-storage-finance-repository';
+import type { FinanceRepository } from './api/finance-repository';
+import type {
+  AccountInput,
+  AccountUpdateInput,
+  CategoryInput,
+  CategoryUpdateInput,
+  FinanceErrorCode,
+  FinanceResult,
+  LedgerData,
+} from './types';
+
+export type LedgerStatus = 'loading' | 'ready' | 'error';
+
+export type LedgerContextValue = {
+  data: LedgerData | null;
+  status: LedgerStatus;
+  error: FinanceErrorCode | null;
+  /** Retries loading the stored ledger. */
+  reload(): Promise<void>;
+  saveAccount(input: AccountInput): Promise<FinanceResult<LedgerData>>;
+  updateAccount(
+    id: string,
+    input: AccountUpdateInput
+  ): Promise<FinanceResult<LedgerData>>;
+  archiveAccount(id: string): Promise<FinanceResult<LedgerData>>;
+  unarchiveAccount(id: string): Promise<FinanceResult<LedgerData>>;
+  deleteAccount(id: string): Promise<FinanceResult<LedgerData>>;
+  updateOpeningBalance(
+    id: string,
+    amount: number
+  ): Promise<FinanceResult<LedgerData>>;
+  saveCategory(input: CategoryInput): Promise<FinanceResult<LedgerData>>;
+  updateCategory(
+    id: string,
+    input: CategoryUpdateInput
+  ): Promise<FinanceResult<LedgerData>>;
+  archiveCategory(id: string): Promise<FinanceResult<LedgerData>>;
+  unarchiveCategory(id: string): Promise<FinanceResult<LedgerData>>;
+};
+
+const LedgerContext = createContext<LedgerContextValue | null>(null);
+
+export type LedgerProviderProps = PropsWithChildren<{
+  /** Preloaded ledger for boot/tests. Omit to load through the repository. */
+  initialData?: LedgerData | null;
+  initialLoadError?: FinanceErrorCode | null;
+  repository?: FinanceRepository;
+}>;
+
+export function LedgerProvider({
+  children,
+  initialData,
+  initialLoadError = null,
+  repository = defaultRepository,
+}: LedgerProviderProps) {
+  const hasInitial = initialData !== undefined;
+  const [data, setData] = useState<LedgerData | null>(
+    hasInitial ? (initialData ?? null) : null
+  );
+  const [status, setStatus] = useState<LedgerStatus>(() => {
+    if (hasInitial) return 'ready';
+    return initialLoadError ? 'error' : 'loading';
+  });
+  const [error, setError] = useState<FinanceErrorCode | null>(
+    initialLoadError
+  );
+  const dataRef = useRef(data);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const commit = useCallback((next: LedgerData) => {
+    dataRef.current = next;
+    setData(next);
+    setStatus('ready');
+    setError(null);
+  }, []);
+
+  const reload = useCallback(async () => {
+    setStatus('loading');
+    const result = await repository.load();
+    if (!mountedRef.current) return;
+    if (!result.ok) {
+      setError(result.error);
+      setStatus('error');
+      return;
+    }
+    dataRef.current = result.data;
+    setData(result.data);
+    setError(null);
+    setStatus('ready');
+  }, [repository]);
+
+  useEffect(() => {
+    if (hasInitial) return;
+    let cancelled = false;
+    void (async () => {
+      const result = await repository.load();
+      if (cancelled || !mountedRef.current) return;
+      if (!result.ok) {
+        setError(result.error);
+        setStatus('error');
+        return;
+      }
+      dataRef.current = result.data;
+      setData(result.data);
+      setError(null);
+      setStatus('ready');
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [hasInitial, repository]);
+
+  const mutate = useCallback(
+    async (
+      run: (current: LedgerData) => Promise<FinanceResult<LedgerData>>
+    ): Promise<FinanceResult<LedgerData>> => {
+      const current = dataRef.current;
+      if (!current) return { ok: false, error: 'ledger_missing' };
+      const result = await run(current);
+      if (result.ok && mountedRef.current) {
+        commit(result.data);
+      }
+      return result;
+    },
+    [commit]
+  );
+
+  const saveAccount = useCallback(
+    (input: AccountInput) => mutate(() => repository.saveAccount(input)),
+    [mutate, repository]
+  );
+  const updateAccount = useCallback(
+    (id: string, input: AccountUpdateInput) =>
+      mutate(() => repository.updateAccount(id, input)),
+    [mutate, repository]
+  );
+  const archiveAccount = useCallback(
+    (id: string) => mutate(() => repository.archiveAccount(id)),
+    [mutate, repository]
+  );
+  const unarchiveAccount = useCallback(
+    (id: string) => mutate(() => repository.unarchiveAccount(id)),
+    [mutate, repository]
+  );
+  const deleteAccount = useCallback(
+    (id: string) => mutate(() => repository.deleteAccount(id)),
+    [mutate, repository]
+  );
+  const updateOpeningBalance = useCallback(
+    (id: string, amount: number) =>
+      mutate(() => repository.updateOpeningBalance(id, amount)),
+    [mutate, repository]
+  );
+  const saveCategory = useCallback(
+    (input: CategoryInput) => mutate(() => repository.saveCategory(input)),
+    [mutate, repository]
+  );
+  const updateCategory = useCallback(
+    (id: string, input: CategoryUpdateInput) =>
+      mutate(() => repository.updateCategory(id, input)),
+    [mutate, repository]
+  );
+  const archiveCategory = useCallback(
+    (id: string) => mutate(() => repository.archiveCategory(id)),
+    [mutate, repository]
+  );
+  const unarchiveCategory = useCallback(
+    (id: string) => mutate(() => repository.unarchiveCategory(id)),
+    [mutate, repository]
+  );
+
+  const value = useMemo<LedgerContextValue>(
+    () => ({
+      data,
+      status,
+      error,
+      reload,
+      saveAccount,
+      updateAccount,
+      archiveAccount,
+      unarchiveAccount,
+      deleteAccount,
+      updateOpeningBalance,
+      saveCategory,
+      updateCategory,
+      archiveCategory,
+      unarchiveCategory,
+    }),
+    [
+      data,
+      status,
+      error,
+      reload,
+      saveAccount,
+      updateAccount,
+      archiveAccount,
+      unarchiveAccount,
+      deleteAccount,
+      updateOpeningBalance,
+      saveCategory,
+      updateCategory,
+      archiveCategory,
+      unarchiveCategory,
+    ]
+  );
+
+  return (
+    <LedgerContext.Provider value={value}>{children}</LedgerContext.Provider>
+  );
+}
+
+export function useLedger(): LedgerContextValue {
+  const value = useContext(LedgerContext);
+  if (!value) {
+    throw new Error('useLedger must be used inside a <LedgerProvider />');
+  }
+  return value;
+}
+
+export function useOptionalLedger(): LedgerContextValue | null {
+  return useContext(LedgerContext);
+}
