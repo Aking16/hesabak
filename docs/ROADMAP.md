@@ -13,6 +13,7 @@ Order of work, branch names, prerequisites, and known risks. Specs live in
 | 0 | Tooling: Jest 30, `jest-expo` 58, RNTL 14, `expo-doctor`, scripts, `.gitignore`, `allowBuilds` | done |
 | 1 | i18n foundation: `src/lib/i18n/*` (fa/en, provider, formatters), wired into routes/auth; 26 tests green | done |
 | 2 | Appearance + Settings appearance section: theme override, font size, language switch + launch direction/restart prompt, Rial display, AsyncStorage settings slice; 29 suites / 217 tests green | done |
+| 3 | Finance core + Accounts/Categories: calendar + periods, validators, selectors, ledger repository/mutations, explicit-calendar formatters, accounts/categories screens & routes; 38 suites / 354 tests green | done |
 | — | Architecture, mock data, testing, git, security, clean-code docs | done |
 | — | Product docs: overview, glossary, decisions, data model, localization, specs | done (this set) |
 
