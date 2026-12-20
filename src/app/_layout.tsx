@@ -13,7 +13,7 @@ import {
   AppearanceProvider,
   useAppearance,
 } from '@/lib/appearance/appearance-context';
-import { applyLaunchDirection, applyThemeMode } from '@/lib/appearance/platform';
+import { applyDirectionPreference, applyThemeMode } from '@/lib/appearance/platform';
 import { I18nProvider, detectDeviceLanguage, useT } from '@/lib/i18n';
 import { resolveAppearanceSettings } from '@/lib/settings/appearance-schema';
 import { appearanceRepository } from '@/lib/settings/async-storage-appearance-repository';
@@ -40,7 +40,11 @@ type BootState = {
   loadError: SettingsErrorCode | null;
 };
 
-/** Layout direction is applied once per JS runtime, before the first app render. */
+/**
+ * Persists the layout direction preference once per JS runtime. The current
+ * runtime's direction was fixed when react-native loaded, so this writes the
+ * value the NEXT reload will read (self-heals stored settings / device locale).
+ */
 let launchDirectionApplied = false;
 
 export default function RootLayout() {
@@ -60,7 +64,7 @@ export default function RootLayout() {
 
       if (!launchDirectionApplied) {
         launchDirectionApplied = true;
-        applyLaunchDirection(settings.language);
+        applyDirectionPreference(settings.language);
       }
       applyThemeMode(settings.theme);
 

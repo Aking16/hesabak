@@ -9,7 +9,7 @@ import { useT } from '@/lib/i18n';
  * `Expo.reloadAppAsync()` through `restartApp()`.
  */
 export function AppearanceRestartPrompt() {
-  const { restartPromptVisible, dismissRestartPrompt } = useAppearance();
+  const { restartPromptVisible, dismissRestartPrompt, language } = useAppearance();
   const t = useT();
 
   return (
@@ -21,7 +21,7 @@ export function AppearanceRestartPrompt() {
       restartLabel={t('appearance.restart.restartNow')}
       laterLabel={t('appearance.restart.later')}
       onRestart={() => {
-        void restartApp();
+        void restartApp(language);
       }}
       onLater={dismissRestartPrompt}
     />

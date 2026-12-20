@@ -5,8 +5,12 @@
  * `'light' | 'dark' | 'auto'`), which drives `useColorScheme()`, NativeWind's
  * dark tokens, the router theme, status bar and native chrome.
  *
- * Layout direction is only ever applied at launch from the stored language;
- * nothing calls `I18nManager.forceRTL` during a live session.
+ * Layout direction: `I18nManager.forceRTL` only persists a native preference
+ * and applies on the next app reload — `I18nManager.isRTL` is captured once
+ * when `react-native` is imported. The preference must therefore be written
+ * when the language changes (and at boot), so the subsequent reload starts
+ * with the correct direction. Calling it mid-session never flips the live
+ * runtime.
  */
 
 import { Appearance, I18nManager, Platform } from 'react-native';
@@ -26,11 +30,24 @@ export function resolveLaunchIsRtl(locale: Locale): boolean {
 }
 
 /**
- * Applies the stored language's layout direction. Call once from the root
- * boot sequence before the first app render — never from a component render.
+ * Persists the layout direction preference for the chosen language.
+ *
+ * Native: writes `allowRTL(true)` + `forceRTL(isRtl)`. Safe to call whenever
+ * the language changes — it takes effect on the next reload, never live. Also
+ * called once at boot so stored settings self-heal stale preferences.
+ *
+ * Web: updates the document direction immediately; no restart is needed.
  */
-export function applyLaunchDirection(locale: Locale): void {
+export function applyDirectionPreference(locale: Locale): void {
   const isRtl = resolveLaunchIsRtl(locale);
+
+  if (Platform.OS === 'web') {
+    if (typeof document !== 'undefined') {
+      document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+      document.documentElement.lang = locale;
+    }
+    return;
+  }
 
   if (typeof I18nManager.allowRTL === 'function') {
     I18nManager.allowRTL(true);
@@ -38,9 +55,21 @@ export function applyLaunchDirection(locale: Locale): void {
   if (typeof I18nManager.forceRTL === 'function') {
     I18nManager.forceRTL(isRtl);
   }
+}
 
-  if (Platform.OS === 'web' && typeof document !== 'undefined') {
-    document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
-    document.documentElement.lang = locale;
-  }
+/**
+ * True when the current JS runtime started with a different layout direction
+ * than `locale` requires (first launch on a Persian device, or a stale native
+ * preference from an older build). The boot helper has already written the
+ * desired preference, so one restart applies it. Always false on web, where
+ * direction changes live via the document `dir` attribute.
+ */
+export function isDirectionOutOfSync(locale: Locale): boolean {
+  if (Platform.OS === 'web') return false;
+  return I18nManager.isRTL !== resolveLaunchIsRtl(locale);
+}
+
+/** Direction changes can be applied live on web; native needs a restart. */
+export function directionChangeNeedsRestart(): boolean {
+  return Platform.OS !== 'web';
 }

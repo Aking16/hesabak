@@ -1,5 +1,5 @@
 import { Host, Switch } from '@expo/ui';
-import { I18nManager, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AmountText } from '@/components/ui/amount-text';
 import { AppText } from '@/components/ui/app-text';
@@ -11,7 +11,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useToast } from '@/components/ui/toast';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAppearance } from '@/lib/appearance/appearance-context';
-import { useT } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 import type {
   AppearancePatch,
   CurrencyDisplay,
@@ -48,10 +48,10 @@ const CURRENCY_SAMPLE_AMOUNT = 12500;
 export function AppearanceSection() {
   const { settings, updateAppearance, reload, loadError } = useAppearance();
   const { showToast } = useToast();
-  const t = useT();
+  const { t, isRtl } = useI18n();
   const scheme = resolveScheme(useColorScheme());
   const colors = nativeColors[scheme];
-  const layoutDirection = I18nManager.isRTL ? 'rightToLeft' : 'leftToRight';
+  const layoutDirection = isRtl ? 'rightToLeft' : 'leftToRight';
 
   const handleUpdate = async (patch: AppearancePatch) => {
     const result = await updateAppearance(patch);

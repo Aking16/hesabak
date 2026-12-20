@@ -9,7 +9,13 @@ import {
   type PropsWithChildren,
 } from 'react';
 
-import { applyThemeMode, resolveLaunchIsRtl } from '@/lib/appearance/platform';
+import {
+  applyDirectionPreference,
+  applyThemeMode,
+  directionChangeNeedsRestart,
+  isDirectionOutOfSync,
+  resolveLaunchIsRtl,
+} from '@/lib/appearance/platform';
 import type { AppearanceRepository } from '@/lib/settings/appearance-repository';
 import {
   mergeAppearance,
@@ -76,7 +82,12 @@ export function AppearanceProvider({
 }: AppearanceProviderProps) {
   const [settings, setSettings] = useState<AppearanceSettings>(initialSettings);
   const [loadError, setLoadError] = useState<SettingsErrorCode | null>(initialLoadError);
-  const [restartPromptVisible, setRestartPromptVisible] = useState(false);
+  // If this runtime booted with the wrong native direction (first launch on a
+  // Persian device, or a stale preference from an older build), the boot
+  // helper has already persisted the right value — ask for one restart.
+  const [restartPromptVisible, setRestartPromptVisible] = useState(() =>
+    isDirectionOutOfSync(initialSettings.language)
+  );
   const settingsRef = useRef(settings);
 
   const commit = useCallback((next: AppearanceSettings) => {
@@ -107,8 +118,15 @@ export function AppearanceProvider({
         previous.language !== next.language &&
         resolveLaunchIsRtl(previous.language) !== resolveLaunchIsRtl(next.language);
 
-      commit(next);
       if (flipsDirection) {
+        // Write the native preference BEFORE any reload/restart can happen:
+        // forceRTL only applies on the next runtime start. This never flips
+        // the live session (I18nManager.isRTL is a boot-time snapshot).
+        applyDirectionPreference(next.language);
+      }
+
+      commit(next);
+      if (flipsDirection && directionChangeNeedsRestart()) {
         setRestartPromptVisible(true);
       }
 
@@ -143,6 +161,8 @@ export function AppearanceProvider({
         commit(rolledBack);
       }
       if (flipsDirection && rolledBack.language === previous.language) {
+        // Restore the native direction preference to match the rolled-back language.
+        applyDirectionPreference(previous.language);
         setRestartPromptVisible(false);
       }
 
@@ -165,10 +185,13 @@ export function AppearanceProvider({
     const flipsDirection =
       current.language !== resolved.language &&
       resolveLaunchIsRtl(current.language) !== resolveLaunchIsRtl(resolved.language);
+    if (flipsDirection) {
+      applyDirectionPreference(resolved.language);
+    }
     if (hasChanged(current, resolved)) {
       commit(resolved);
     }
-    if (flipsDirection) {
+    if (flipsDirection && directionChangeNeedsRestart()) {
       setRestartPromptVisible(true);
     }
   }, [commit, repository]);
