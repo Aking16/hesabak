@@ -5,7 +5,7 @@ import { Appearance, I18nManager, StyleSheet } from 'react-native';
 import { AppearanceRestartPrompt } from '@/components/appearance-restart-prompt';
 import { ToastProvider } from '@/components/ui/toast';
 import { createAppearanceWrapper } from '@/lib/appearance/__tests__/test-utils';
-import { applyLaunchDirection } from '@/lib/appearance/platform';
+import { applyDirectionPreference } from '@/lib/appearance/platform';
 import { resolveAppearanceSettings } from '@/lib/settings/appearance-schema';
 import {
   createMockAppearanceRepository,
@@ -183,7 +183,7 @@ describe('<SettingsScreen /> appearance section', () => {
     );
   });
 
-  it('AC-4/AC-5: switching to Persian updates strings immediately, persists and opens the restart prompt', async () => {
+  it('AC-4/AC-5: switching to Persian updates strings immediately, persists the direction preference and opens the restart prompt', async () => {
     const allowRTL = jest.spyOn(I18nManager, 'allowRTL').mockImplementation(() => {});
     const forceRTL = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => {});
     const { repository, renderScreen } = setupSettings();
@@ -202,23 +202,26 @@ describe('<SettingsScreen /> appearance section', () => {
     );
     expect(screen.getByTestId('restart-prompt')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'راه‌اندازی دوباره لازمه' })).toBeOnTheScreen();
-    // Direction only flips on next launch, never live.
-    expect(forceRTL).not.toHaveBeenCalled();
+    // The native preference is persisted immediately so the next reload reads
+    // the right direction; the live session keeps its boot-time direction.
+    expect(allowRTL).toHaveBeenCalledWith(true);
+    expect(forceRTL).toHaveBeenLastCalledWith(true);
 
     await fireEvent.press(screen.getByRole('button', { name: 'بعداً' }));
     await waitFor(() => expect(screen.queryByTestId('restart-prompt')).toBeNull());
     expect(repository.getStored()?.language).toBe('fa');
-    expect(forceRTL).not.toHaveBeenCalled();
+    expect(forceRTL).toHaveBeenLastCalledWith(true);
 
-    // Next launch derives direction from the stored Persian language.
+    // Next launch resolves the stored Persian language and re-applies direction.
     const nextBoot = resolveAppearanceSettings(repository.getStored(), 'en');
     expect(nextBoot.language).toBe('fa');
-    applyLaunchDirection(nextBoot.language);
-    expect(allowRTL).toHaveBeenCalledWith(true);
-    expect(forceRTL).toHaveBeenCalledWith(true);
+    applyDirectionPreference(nextBoot.language);
+    expect(allowRTL).toHaveBeenLastCalledWith(true);
+    expect(forceRTL).toHaveBeenLastCalledWith(true);
   });
 
-  it('AC-10: Restart now calls Expo.reloadAppAsync()', async () => {
+  it('AC-10: Restart now persists the direction preference, then calls Expo.reloadAppAsync()', async () => {
+    const forceRTL = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => {});
     const { repository, renderScreen } = setupSettings();
     await renderScreen();
 
@@ -227,6 +230,12 @@ describe('<SettingsScreen /> appearance section', () => {
 
     await fireEvent.press(screen.getByTestId('restart-prompt-restart'));
     await waitFor(() => expect(Expo.reloadAppAsync).toHaveBeenCalledTimes(1));
+
+    const reloadMock = Expo.reloadAppAsync as jest.Mock;
+    expect(forceRTL).toHaveBeenLastCalledWith(true);
+    expect(forceRTL.mock.invocationCallOrder.at(-1)).toBeLessThan(
+      reloadMock.mock.invocationCallOrder[0]
+    );
   });
 
   it('AC-7: Rial toggle displays ×10 with Rial labels and restores Toman when off', async () => {

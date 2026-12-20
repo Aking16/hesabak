@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { Appearance, I18nManager } from 'react-native';
 
 import { useAppearance } from '@/lib/appearance/appearance-context';
-import { applyLaunchDirection } from '@/lib/appearance/platform';
+import { applyDirectionPreference } from '@/lib/appearance/platform';
 import { useI18n, useT } from '@/lib/i18n';
 import type { AppearanceRepository } from '@/lib/settings/appearance-repository';
 import { resolveAppearanceSettings } from '@/lib/settings/appearance-schema';
@@ -88,7 +88,8 @@ describe('AppearanceProvider', () => {
     expect(setColorScheme).toHaveBeenLastCalledWith('auto');
   });
 
-  it('AC-4/AC-5: language switch updates strings immediately, persists, and asks for a restart without flipping direction live', async () => {
+  it('AC-4/AC-5: language switch updates strings immediately, persists the direction preference, and asks for a restart', async () => {
+    const allowRTL = jest.spyOn(I18nManager, 'allowRTL').mockImplementation(() => {});
     const forceRTL = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => {});
     const repository = createMockAppearanceRepository({ initial: defaultAppearance });
     const { Wrapper } = createAppearanceWrapper({
@@ -109,7 +110,10 @@ describe('AppearanceProvider', () => {
     expect(result.current.t('common.toman')).toBe('تومان');
     expect(result.current.appearance.isRtl).toBe(true);
     expect(result.current.appearance.restartPromptVisible).toBe(true);
-    expect(forceRTL).not.toHaveBeenCalled();
+    // The native preference is written BEFORE the reload so the next runtime
+    // boots with the right direction (forceRTL never flips the live session).
+    expect(allowRTL).toHaveBeenCalledWith(true);
+    expect(forceRTL).toHaveBeenCalledWith(true);
 
     await expect(pending).resolves.toEqual({
       ok: true,
@@ -119,7 +123,7 @@ describe('AppearanceProvider', () => {
     expect(repository.updates).toEqual([{ language: 'fa' }]);
   });
 
-  it('AC-5: only direction-flipping language changes open the prompt; Later keeps the persisted language for next launch', async () => {
+  it('AC-5: only direction-flipping language changes open the prompt; Later keeps the persisted language and preference for next launch', async () => {
     const allowRTL = jest.spyOn(I18nManager, 'allowRTL').mockImplementation(() => {});
     const forceRTL = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => {});
     const repository = createMockAppearanceRepository({ initial: defaultAppearance });
@@ -133,12 +137,13 @@ describe('AppearanceProvider', () => {
       await result.current.appearance.updateAppearance({ theme: 'dark' });
     });
     expect(result.current.appearance.restartPromptVisible).toBe(false);
+    expect(forceRTL).not.toHaveBeenCalled();
 
     await act(async () => {
       await result.current.appearance.updateAppearance({ language: 'fa' });
     });
     expect(result.current.appearance.restartPromptVisible).toBe(true);
-    expect(forceRTL).not.toHaveBeenCalled();
+    expect(forceRTL).toHaveBeenLastCalledWith(true);
 
     await act(async () => {
       result.current.appearance.dismissRestartPrompt();
@@ -146,17 +151,17 @@ describe('AppearanceProvider', () => {
     expect(result.current.appearance.restartPromptVisible).toBe(false);
     expect(result.current.appearance.language).toBe('fa');
     expect(repository.getStored()?.language).toBe('fa');
-    expect(forceRTL).not.toHaveBeenCalled();
 
-    // Next cold launch resolves the stored language and applies its direction.
+    // Next cold launch resolves the stored language and re-applies its direction.
     const nextBoot = resolveAppearanceSettings(repository.getStored(), 'en');
     expect(nextBoot.language).toBe('fa');
-    applyLaunchDirection(nextBoot.language);
-    expect(allowRTL).toHaveBeenCalledWith(true);
-    expect(forceRTL).toHaveBeenCalledWith(true);
+    applyDirectionPreference(nextBoot.language);
+    expect(allowRTL).toHaveBeenLastCalledWith(true);
+    expect(forceRTL).toHaveBeenLastCalledWith(true);
   });
 
   it('AC-5: switching back from Persian to English also prompts and persists the latest choice', async () => {
+    const forceRTL = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => {});
     const repository = createMockAppearanceRepository({
       initial: persianDarkAppearance,
     });
@@ -173,8 +178,25 @@ describe('AppearanceProvider', () => {
     expect(result.current.appearance.language).toBe('en');
     expect(result.current.appearance.isRtl).toBe(false);
     expect(result.current.appearance.restartPromptVisible).toBe(true);
+    expect(forceRTL).toHaveBeenLastCalledWith(false);
     expect(result.current.t('common.toman')).toBe('Toman');
     expect(repository.getStored()?.language).toBe('en');
+  });
+
+  it('AC-5: shows the restart prompt on boot when the runtime direction is out of sync with stored language', async () => {
+    const repository = createMockAppearanceRepository({
+      initial: persianDarkAppearance,
+    });
+    const { Wrapper } = createAppearanceWrapper({
+      settings: persianDarkAppearance,
+      repository,
+    });
+
+    const { result } = await renderHook(useAppearanceTest, { wrapper: Wrapper });
+
+    // Jest runtime has I18nManager.isRTL === false, simulating a first launch
+    // on a Persian device or a stale preference from an older build.
+    expect(result.current.appearance.restartPromptVisible).toBe(true);
   });
 
   it('AC-8: shows an optimistic font-size change before the write resolves and reverts it on failure', async () => {
@@ -215,7 +237,8 @@ describe('AppearanceProvider', () => {
     expect(result.current.appearance.fontScaleMultiplier).toBe(1);
   });
 
-  it('AC-8: a failed language write rolls back the language and closes the restart prompt', async () => {
+  it('AC-8: a failed language write rolls back the language, the native preference and the restart prompt', async () => {
+    const forceRTL = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => {});
     const repository = createMockAppearanceRepository({ initial: defaultAppearance });
     repository.failNextUpdate('write_failed');
     const { Wrapper } = createAppearanceWrapper({
@@ -233,6 +256,7 @@ describe('AppearanceProvider', () => {
     expect(result.current.appearance.language).toBe('en');
     expect(result.current.appearance.restartPromptVisible).toBe(false);
     expect(result.current.i18n.locale).toBe('en');
+    expect(forceRTL).toHaveBeenLastCalledWith(false);
     expect(repository.getStored()).toEqual(defaultAppearance);
   });
 
@@ -259,6 +283,7 @@ describe('AppearanceProvider', () => {
   });
 
   it('retries loading after a boot load error and applies the stored settings', async () => {
+    const forceRTL = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => {});
     const repository = createMockAppearanceRepository({
       initial: persianDarkAppearance,
     });
@@ -278,6 +303,7 @@ describe('AppearanceProvider', () => {
     expect(result.current.appearance.loadError).toBeNull();
     expect(result.current.appearance.settings).toEqual(persianDarkAppearance);
     expect(result.current.i18n.locale).toBe('fa');
+    expect(forceRTL).toHaveBeenLastCalledWith(true);
     expect(result.current.appearance.restartPromptVisible).toBe(true);
     expect(result.current.appearance.currencyDisplay).toBe('rial');
     expect(result.current.appearance.fontScaleMultiplier).toBe(1.15);

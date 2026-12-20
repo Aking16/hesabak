@@ -115,7 +115,7 @@ describe('AC-6/AC-10: restart and direction source rules', () => {
       .map((file) => relative(ROOT, file).replace(/\\/g, '/'));
   }
 
-  it('calls I18nManager.forceRTL/allowRTL only from the launch-direction helper', () => {
+  it('calls I18nManager.forceRTL/allowRTL only from the direction preference helper', () => {
     expect(filesMatching(/I18nManager\.(?:forceRTL|allowRTL)\b/)).toEqual([
       'src/lib/appearance/platform.ts',
     ]);
