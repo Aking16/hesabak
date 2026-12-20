@@ -51,6 +51,26 @@ breaking change in an RC is not a "patch" and can break the whole style layer.
 `pnpm.overrides` pins `lightningcss` to `1.30.1`. Do not remove an override without
 proving the transitive conflict is gone.
 
+### Vetted for v1 (not yet installed)
+
+| Package | Version | Verdict |
+| --- | --- | --- |
+| `react-native-chart-kit` | `7.0.4` exact | MIT; peers `react >=19.1 <20`, `react-native >=0.81 <1`, `react-native-svg >=15.12.1 <16` all satisfied (19.3.0 / 0.88.2 / 15.16.0); single transitive `paths-js@0.4.11` (pure JS); no native module, no build script, no CDN; Expo Go keeps working. |
+| chart-kit agent skill | `chart-kit/react-native-chart-kit` | Markdown-only skill installed project-local and committed; review the diff before committing. |
+| `@react-native-async-storage/async-storage` | SDK-bundled `2.2.0` | `pnpm expo install`; plaintext storage accepted per `03-DATA-AT-REST.md`. |
+| `expo-sharing`, `expo-file-system` | SDK-bundled `~58.0.24`, `~58.0.18` | `pnpm expo install`; only for user-initiated export to cache + share sheet. |
+| `expo-local-authentication` | SDK-managed | `pnpm expo install`; app lock only, no biometric data leaves the OS API. |
+
+Rejected on vetting:
+
+- `react-native-livechart` + Skia — native rebuild required, Expo Go stops
+  working, no bar charts, no web; replaced by chart-kit (D28).
+- `xlsx@0.18.5` — the only npm build is unpatched for known advisories; SheetJS
+  moved distribution off npm and a CDN tarball is forbidden. CSV replaces
+  `.xlsx` (D26).
+- Third-party Jalali date-picker libraries — one shared component on
+  `@expo/ui` plus our calendar module is enough.
+
 ---
 
 ## Lockfile

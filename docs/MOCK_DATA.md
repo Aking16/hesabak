@@ -6,6 +6,10 @@ Every feature ships with typed fixtures and a repository implementation that beh
 like a real API — latency, failures, empty states. Swapping to the real backend is
 then a single file plus an env flag, with no screen changes.
 
+For v1 finance, the local AsyncStorage-backed `FinanceRepository` is the real data
+source; typed fixtures in `src/lib/finance/mock/` feed tests and dev previews. See
+[`DATA_MODEL.md`](./DATA_MODEL.md).
+
 ---
 
 ## Structure

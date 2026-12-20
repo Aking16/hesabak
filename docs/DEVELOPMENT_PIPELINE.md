@@ -37,7 +37,9 @@ and `engineering-rapid-prototyper` for feasibility spikes.
 
 **Inputs:** user request, existing feature docs, Expo/Context7 docs for any new library.
 
-**Outputs** — `src/features/<feature>/README.md`:
+**Outputs** — product specs live in [`specs/`](./specs/) (one file per feature,
+see [`ROADMAP.md`](./ROADMAP.md)); each `src/features/<feature>/README.md` links
+its spec and records the final mock field list:
 
 | Section | Required content |
 | --- | --- |
@@ -166,9 +168,9 @@ the only reviewer.
 **Verification sequence** — run in order, stop at first failure:
 
 ```bash
-pnpm typecheck          # ⚠ script pending tooling task
+pnpm typecheck
 pnpm lint
-pnpm test               # ⚠ script pending tooling task
+pnpm test
 pnpm exec expo-doctor   # dependency + config health
 pnpm audit --prod       # supply chain
 git diff dev...HEAD     # self-review the whole diff
@@ -231,15 +233,17 @@ validator — the gates still apply.
 
 | Item | Status |
 | --- | --- |
+| Product docs (`PROJECT_OVERVIEW`, `DECISIONS`, `DATA_MODEL`, `LOCALIZATION`, `specs/*`, `ROADMAP`) | ✅ written; finance features not started |
 | `pnpm lint` | ✅ works (`expo lint`) |
 | `pnpm typecheck` | ✅ works (`tsc --noEmit`) |
-| `pnpm test` | ✅ works (Jest 30 + `jest-expo` + RNTL 14) |
+| `pnpm test` | ✅ works (Jest 30 + `jest-expo` + RNTL 14, 26 passing) |
 | `pnpm exec expo-doctor` | ✅ works (20/20) |
 | `pnpm test:e2e` | ⚠ no Maestro config |
 | `.maestro/` flows | ⚠ none |
 | `dev` branch | ✅ created (unborn — initial commit still pending) |
 | `main` branch | ⚠ zero commits |
 | CI | ⚠ none |
+| Chart skill / `react-native-chart-kit` | ⚠ not installed yet (step 9; see `ROADMAP.md`) |
 
 Notes from step 0:
 
@@ -256,6 +260,14 @@ command marked ⚠ must be replaced by its manual equivalent.
 
 | Doc | Read it when |
 | --- | --- |
+| [`README.md`](./README.md) | you need the index of all docs |
+| [`PROJECT_OVERVIEW.md`](./PROJECT_OVERVIEW.md) | you need goals, scope, and principles |
+| [`DECISIONS.md`](./DECISIONS.md) | you need to know why something is the way it is |
+| [`DATA_MODEL.md`](./DATA_MODEL.md) | defining types, aggregates, storage |
+| [`LOCALIZATION.md`](./LOCALIZATION.md) | touching language, calendar, currency, digits, RTL |
+| [`GLOSSARY.md`](./GLOSSARY.md) | a domain term is unclear |
+| [`ROADMAP.md`](./ROADMAP.md) | picking the next branch or prerequisites |
+| [`specs/`](./specs/) | building or reviewing a feature (AC lists live here) |
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | starting any feature |
 | [`MOCK_DATA.md`](./MOCK_DATA.md) | defining or swapping mock data |
 | [`TESTING.md`](./TESTING.md) | writing tests |
