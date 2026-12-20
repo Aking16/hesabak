@@ -20,11 +20,15 @@ Appearance section; Profile, Security (app lock), Data and About arrive with
   `AmountInput` read the numeric metrics from `src/theme/typography.ts`.
 - **Language:** فارسی / English. Labels and digits update immediately from the
   dictionary and `Intl`; the setting persists to `settings.language`. Layout
-  direction is never flipped live — only `applyLaunchDirection()` at boot.
+  direction is never flipped live — `applyDirectionPreference()` writes the
+  native preference on language flip and at boot, and the next reload/launch
+  reads it. Web sets the document `dir` live.
 - **Restart prompt:** a direction-flipping language change (`fa ↔ en`) opens a
-  blocking modal. **Restart now** calls `Expo.reloadAppAsync()` from `expo`
-  (web: `window.location.reload()`), never `expo-updates`. **Later** dismisses
-  it and keeps the new strings in the old direction until the next launch.
+  blocking modal on native (not web). **Restart now** writes the preference and
+  calls `Expo.reloadAppAsync()` from `expo`, never `expo-updates`. **Later**
+  dismisses it and keeps the new strings in the old direction until the next
+  launch. A boot-time direction mismatch (first launch on a Persian device or
+  stale preference) opens the prompt once.
 - **Rial display:** a display-only switch (`toman | rial`). When enabled,
   every rendered amount is multiplied by 10 with the Rial label (`ریال` /
   `Rial`); inputs, storage and exports stay integer Toman.
@@ -53,7 +57,7 @@ src/lib/settings/
   mock/appearance-repository.mock.ts       in-memory mock with failure injection
 
 src/lib/appearance/
-  platform.ts                       Appearance.setColorScheme + launch I18nManager bridge
+  platform.ts                       Appearance.setColorScheme + direction preference bridge
   restart.ts                        Expo.reloadAppAsync() / web reload
   appearance-context.tsx            AppearanceProvider, useAppearance, useOptionalAppearance
 
@@ -134,7 +138,7 @@ without altering the stored snapshot.
   provider state, optimistic updates, rollback, prompt, reload.
 - `src/lib/appearance/__tests__/appearance-assets-test.ts` — AC-6/9/10
   dictionary keys, font assets + OFL + `expo-font`, source rules (no
-  `expo-updates` import, `forceRTL` only in the launch helper, no hex in
+  `expo-updates` import, `forceRTL` only in the direction preference helper, no hex in
   features/primitives).
 - `src/lib/i18n/__tests__/formatters-test.ts` — AC-7 Rial ×10 formatting,
   negatives, labels, large values.

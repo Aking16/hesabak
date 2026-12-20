@@ -129,14 +129,20 @@ One shared calendar-aware modal component (see
   and NativeWind logical utilities. No left/right hardcoding. See
   [`clean-code/06-STYLING-RTL-I18N.md`](./clean-code/06-STYLING-RTL-I18N.md).
 - Native layout direction requires `I18nManager.forceRTL(true/false)` plus
-  `allowRTL(true)`; React Native cannot flip an already-running layout.
+  `allowRTL(true)`. `I18nManager.isRTL` is captured once when `react-native` is
+  imported and `forceRTL` applies on the next runtime start, so the preference
+  is written **immediately when the language flips** (and again at boot); it
+  never flips the already-running layout. Components derive direction from the
+  locale-bound `isRtl`, never from the cached `I18nManager.isRTL` mid-session.
 - Switching language that flips direction shows a blocking prompt: "Restart to
   apply right-to-left layout" with **Restart now** and **Later** actions.
-  **Restart now** calls `Expo.reloadAppAsync()` from `expo` (works in debug and
-  release; no `expo-updates` dependency, D50); if the layout does not flip,
-  fall back to "Close and reopen the app" copy. Web may reload via
-  `window.location.reload()` or apply `dir` directly. Until restart, strings
-  update in the current direction; layout flips after relaunch.
+  **Restart now** writes the preference and calls `Expo.reloadAppAsync()` from
+  `expo` (works in debug and release; no `expo-updates` dependency, D50); if the
+  layout does not flip, fall back to "Close and reopen the app" copy. Web
+  applies `dir` directly and flips live without a prompt. Until restart on
+  native, strings update in the current direction; layout flips after the next
+  reload/launch. A boot mismatch between the runtime direction and stored
+  language opens the prompt once.
 - Switching `fa` ↔ `en` always updates labels/digits immediately; only the
   direction change needs the restart prompt. Persian text inside LTR is wrapped
   with appropriate direction where mixed content appears.

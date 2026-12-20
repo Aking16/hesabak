@@ -25,8 +25,10 @@ and the settings read/write path early.
   digits update immediately; persistence to settings.
 - **Direction restart prompt:** if switching language flips layout direction,
   show a blocking prompt explaining that right-to-left/left-to-right layout needs
-  a restart, with **Restart now** and **Later**. Direction is applied at launch
-  from `I18nManager.forceRTL(locale === 'fa')` + `allowRTL(true)`.
+  a restart, with **Restart now** and **Later**. The native preference is
+  persisted immediately (`I18nManager.forceRTL(locale === 'fa')` +
+  `allowRTL(true)`) and again at launch; `I18nManager.isRTL` is read once at
+  bundle load, so the reload/next launch picks up the new direction.
 - **Rial display toggle:** `currencyDisplay: toman | rial` (default `toman`).
   Display only: every formatted amount renders ×10 with the Rial label when
   enabled; all inputs, storage, exports stay Toman (D23).
@@ -86,11 +88,11 @@ type AppearancePatch = Partial<Pick<Settings,
   - Currency display: Toman / Rial toggle with helper line "Display only —
     amounts are entered in Toman".
 - **Restart prompt** (modal dialog): title, one-sentence reason, actions
-  **Restart now** and **Later**. Native: **Restart now** calls
-  `Expo.reloadAppAsync()` from `expo` (works in debug and release; no
-  `expo-updates` dependency, D50). If the restart does not flip native layout
-  direction, fall back to "Close and reopen the app" copy. Web:
-  `window.location.reload()` or apply `dir` directly. Dismissing ("Later")
+  **Restart now** and **Later**. Native: **Restart now** writes the direction
+  preference and calls `Expo.reloadAppAsync()` from `expo` (works in debug and
+  release; no `expo-updates` dependency, D50). If the restart does not flip
+  native layout direction, fall back to "Close and reopen the app" copy. Web:
+  applying `dir` directly flips live with no prompt. Dismissing ("Later")
   keeps the new language strings in the old direction until the next launch;
   direction is always derived at launch from the stored language.
 - **Root providers:** appearance context provides `theme`, `fontScale`, `t`,
@@ -106,8 +108,14 @@ type AppearancePatch = Partial<Pick<Settings,
   budgets, or totals (D10).
 - Prompt appears only when RTL-ness changes (`fa ↔ en`). Web may prompt too or
   apply `dir` immediately if the platform supports it; native always prompts.
-- On launch: set `I18nManager.forceRTL/allowRTL` from stored language before
-  rendering; do not call forceRTL during a live session.
+- Direction preference (`I18nManager.forceRTL/allowRTL`) is written when the
+  language flips and again at launch, always from stored language. `forceRTL`
+  only applies on the next JS/native runtime start (it never flips the live
+  session); never derive layout from the cached `I18nManager.isRTL` snapshot
+  mid-session — use the locale-derived `isRtl` from the provider. If the
+  runtime's `I18nManager.isRTL` disagrees with the stored language at boot
+  (first launch on a Persian device, or stale preference), show the restart
+  prompt once.
 - Theme `system` listens to OS scheme changes; forced themes ignore OS changes.
 - All colors come from semantic tokens in `src/global.css` (canonical CSS
   variables, light + dark) mirrored by `src/theme/native-colors.ts` for APIs
@@ -141,11 +149,14 @@ type AppearancePatch = Partial<Pick<Settings,
   screen.
 - **AC-4** *(component)* — Changing language updates all visible strings and
   digit formatting immediately and persists to `settings.language`.
-- **AC-5** *(component)* — Direction-flipping language change opens the restart
-  prompt; "Later" persists the language without live direction flip; next
-  launch applies `forceRTL` from stored language.
-- **AC-6** *(unit)* — Direction at launch is derived only from `locale ===
-  'fa'`; no component calls `I18nManager.forceRTL` during render.
+- **AC-5** *(component)* — Direction-flipping language change writes the
+  direction preference immediately and opens the restart prompt; "Later"
+  persists the language without live direction flip; the next reload/launch
+  boots with the new direction. A boot-time preference/language mismatch opens
+  the prompt once. Web applies `dir` live without prompting.
+- **AC-6** *(unit)* — Direction is derived only from `locale === 'fa'`; no
+  component calls `I18nManager.forceRTL` during render (only the platform
+  direction helper does).
 - **AC-7** *(unit/component)* — Enabling Rial multiplies displayed amounts by 10
   with Rial labels everywhere formatted values appear; stored values and input
   fields remain Toman; disabling restores exact Toman display.

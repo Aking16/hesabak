@@ -60,10 +60,14 @@ mean "RTL" — do not use it as a hack.
 
 ## Enabling RTL
 
-- Native: set `"supportsRTL": true` and force RTL where the product is Persian-only,
-  then reload the app. `I18nManager.forceRTL` requires a restart to take effect.
+- Native: set `"supportsRTL": true` (the `expo-localization` config plugin does
+  this) and call `I18nManager.forceRTL` whenever the language flips plus once at
+  boot. `I18nManager.isRTL` is read once at bundle load and `forceRTL` applies on
+  the next reload, so writing it only at boot leaves the next launch one cycle
+  behind. Never derive live UI direction from `I18nManager.isRTL` mid-session.
 - Web: set `dir="rtl"` on the root container. Expo Router web output is `server`
-  (`app.json`), so the document direction must be set at the layout level.
+  (`app.json`), so the document direction must be set at the layout level; it
+  flips live when the language changes.
 - Verify both. A layout that only works in one direction is unfinished.
 
 ```tsx
