@@ -198,16 +198,23 @@ Fixtures: settings subsets for each combination (light/dark, fa/en, toman/rial).
 
 ## Tasks
 
-- [ ] Install `@react-native-async-storage/async-storage`; settings repository
+- [x] Install `@react-native-async-storage/async-storage`; settings repository
       load/update with defaults and error result.
-- [ ] Settings/appearance context provider at root; drive theme through
+- [x] Settings/appearance context provider at root; drive theme through
       `Appearance.setColorScheme()` + router `ThemeProvider` + `native-colors.ts`.
-- [ ] Bundle Vazirmatn UI weights + `OFL.txt`; load with `expo-font`; typography
+- [x] Bundle Vazirmatn UI weights + `OFL.txt`; load with `expo-font`; typography
       scale tokens.
-- [ ] Language switch + direction launch logic + restart prompt
+- [x] Language switch + direction launch logic + restart prompt
       (`Expo.reloadAppAsync()`).
-- [ ] Rial display formatter wiring + toggle setting.
-- [ ] Translation keys; tests per mapping.
+- [x] Rial display formatter wiring + toggle setting.
+- [x] Translation keys; tests per mapping.
+
+Verification: `pnpm typecheck`, `pnpm lint`, `pnpm test` (29 suites / 217
+tests), and `pnpm exec expo-doctor` (20/20 checks) pass. `pnpm audit --prod`
+reports only pre-existing moderate advisories in transitive Expo/Jest and
+`react-native-svg` dependencies; AsyncStorage adds none. Manual dev-build
+checks on iOS/Android (200% OS text + Large at 320 pt, native theme chrome,
+native `reloadAppAsync` direction flip) still need a physical device/simulator.
 
 ## References
 

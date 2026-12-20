@@ -12,6 +12,7 @@ Order of work, branch names, prerequisites, and known risks. Specs live in
 | --- | --- | --- |
 | 0 | Tooling: Jest 30, `jest-expo` 58, RNTL 14, `expo-doctor`, scripts, `.gitignore`, `allowBuilds` | done |
 | 1 | i18n foundation: `src/lib/i18n/*` (fa/en, provider, formatters), wired into routes/auth; 26 tests green | done |
+| 2 | Appearance + Settings appearance section: theme override, font size, language switch + launch direction/restart prompt, Rial display, AsyncStorage settings slice; 29 suites / 217 tests green | done |
 | — | Architecture, mock data, testing, git, security, clean-code docs | done |
 | — | Product docs: overview, glossary, decisions, data model, localization, specs | done (this set) |
 
@@ -60,13 +61,13 @@ Notes:
 
 | Need | Where used | Action | Notes |
 | --- | --- | --- | --- |
-| `@react-native-async-storage/async-storage` | all persistence | `pnpm expo install @react-native-async-storage/async-storage` | SDK 58 bundles `2.2.0` (verified in `bundledNativeModules.json`). Not installed yet. |
+| `@react-native-async-storage/async-storage` | all persistence | installed (`2.2.0`, SDK 58-compatible) | First persistence dependency, added in `feature/appearance` for the pre-ledger settings key. |
 | `react-native-chart-kit` | analysis | `pnpm add react-native-chart-kit@7` (exact) and add to Jest `transformIgnorePatterns` | `7.0.4` MIT; peers `react ≥19.1`, `react-native ≥0.81`, `react-native-svg 15.12–16` all satisfied by 19.3.0 / 0.88.2 / 15.16.0. Transitive `paths-js@0.4.11` (pure JS). No native module → Expo Go still runs. |
 | chart-kit skill | agent guidance | `npx skills add chart-kit/react-native-chart-kit` (project-local, committed) | Repo contains `skills/react-native-chart-kit/SKILL.md`; approved to commit. |
 | `expo-sharing` | export share sheet | `pnpm expo install expo-sharing` | Bundled `~58.0.24`. |
 | `expo-file-system` | export temp file | `pnpm expo install expo-file-system` | Bundled `~58.0.18`. Write to cache, delete after share. |
 | `expo-local-authentication` | app lock | `pnpm expo install expo-local-authentication` | Verify in bundled list at install time; adds Face ID permission text to `app.json`. |
-| Vazirmatn font | appearance | download OFL font file(s), add `assets/fonts/`, load via existing `expo-font` | No font assets currently in `assets/`. |
+| Vazirmatn font | appearance | bundled `assets/fonts/` (4 UI weights + `OFL.txt`), loaded via `expo-font` | Done in `feature/appearance`; keep the license file with the fonts. |
 | ~~`expo-updates`~~ | RTL restart action | not needed | Direction restart uses `Expo.reloadAppAsync()` (D50); do not add `expo-updates`. |
 
 Install rules: Expo SDK modules via `pnpm expo install`; each dependency in its

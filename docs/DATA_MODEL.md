@@ -490,6 +490,13 @@ typed errors surfaced as an error state — never reset the user's ledger.
 ## Storage contract
 
 - AsyncStorage key: `hesabak:v1:data` → JSON of `LedgerData`.
+- Pre-ledger settings key (owned by `feature/appearance` until the finance
+  ledger lands): `hesabak:v1:appearance` → JSON
+  `{ schemaVersion: 1, language, theme, fontScale, currencyDisplay }`.
+  Missing key ⇒ appearance defaults + device-detected language (`fa` else `en`);
+  corrupt/unsupported records surface a typed load error in Settings with retry
+  and are never silently reset. Writes are serialized; a failed write leaves the
+  stored snapshot unchanged and rolls back the optimistic UI.
 - Missing key: bootstrap returns "no ledger" and routes to onboarding.
 - Corrupt/unparseable or unknown `schemaVersion`: fail closed with a readable
   error screen and recovery options (export raw, retry). No silent wipe.
