@@ -14,6 +14,7 @@ spec that matches the feature you are building.
 | [`DECISIONS.md`](./DECISIONS.md) | you need to know *why* something is the way it is |
 | [`DATA_MODEL.md`](./DATA_MODEL.md) | defining types, repositories, aggregates, or storage |
 | [`LOCALIZATION.md`](./LOCALIZATION.md) | touching language, calendar, currency, digits, or RTL |
+| [`UI_UX_PLAN.md`](./UI_UX_PLAN.md) | visual direction, tokens, components, screen UX blueprints, design rollout |
 | [`ROADMAP.md`](./ROADMAP.md) | starting a step, checking prerequisites, or planning order |
 
 ## Feature specs
