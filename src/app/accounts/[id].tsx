@@ -1,9 +1,10 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { RoutePlaceholderScreen } from '@/features/shell/screens/route-placeholder-screen';
+import { AccountDetailScreen } from '@/features/accounts/screens/account-detail-screen';
 
 export default function AccountDetailRoute() {
-  useLocalSearchParams<{ id: string }>();
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const accountId = Array.isArray(id) ? (id[0] ?? '') : (id ?? '');
 
-  return <RoutePlaceholderScreen titleKey="routes.accountDetail" />;
+  return <AccountDetailScreen accountId={accountId} />;
 }
