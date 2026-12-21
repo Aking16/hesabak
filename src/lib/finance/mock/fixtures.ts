@@ -884,3 +884,8 @@ export const ledgerFixtures: readonly LedgerData[] = [
   longTextLedgerData,
   rtlLedgerData,
 ];
+
+// Spec fixture names (`emptyLedgerState`, `seededCategories`,
+// `completedLedgerFixture`) aliased onto the existing fixtures.
+export const emptyLedgerState = emptyLedgerData;
+export const completedLedgerFixture = populatedLedgerData;
