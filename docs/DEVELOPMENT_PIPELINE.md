@@ -104,7 +104,9 @@ git switch -c feature/<slug>
 - No cross-feature imports. Shared code moves to `src/lib` or `src/components`.
 - No secrets, keys, or `.env` values in the diff. See [`security/01-SECRETS-AND-CONFIG.md`](./security/01-SECRETS-AND-CONFIG.md).
 - Feature must run in mock mode on iOS, Android, and web before moving on.
-- Never push to `main`. Never push a feature branch to `main`. See [`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md).
+- Never push to `main`. Never push a feature branch to `main`. Never commit or
+  push directly to `dev`; every change goes through its own branch and a PR into
+  `dev`. See [`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md).
 
 **Exit gate**
 
