@@ -82,12 +82,6 @@ export const en = {
 
   'appearance.error.saveFailed':
     'Could not save that change. Your previous setting was restored.',
-  'appearance.restart.title': 'Restart needed',
-  'appearance.restart.message':
-    'Right-to-left and left-to-right layouts only update after the app restarts.',
-  'appearance.restart.hint': 'If the layout does not change, close and reopen the app.',
-  'appearance.restart.restartNow': 'Restart now',
-  'appearance.restart.later': 'Later',
 
   'onboarding.progress': '{step} of {total}',
   'onboarding.preferences.title': 'Preferences',

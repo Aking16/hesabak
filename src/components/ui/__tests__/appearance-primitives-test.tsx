@@ -88,6 +88,59 @@ describe('AppText font scale (AC-3)', () => {
   });
 });
 
+describe('AppText locale direction', () => {
+  it('sets RTL writing direction but keeps logical start/end alignment for Persian', async () => {
+    const { Wrapper } = createAppearanceWrapper({
+      settings: { ...defaultAppearance, language: 'fa' },
+    });
+    await render(
+      <Wrapper>
+        <AppText testID="fa-start">شروع</AppText>
+        <AppText testID="fa-end" align="end">
+          پایان
+        </AppText>
+        <AppText testID="fa-center" align="center">
+          وسط
+        </AppText>
+      </Wrapper>
+    );
+
+    expect(StyleSheet.flatten(screen.getByTestId('fa-start').props.style)).toMatchObject({
+      writingDirection: 'rtl',
+      textAlign: 'start',
+    });
+    expect(StyleSheet.flatten(screen.getByTestId('fa-end').props.style)).toMatchObject({
+      writingDirection: 'rtl',
+      textAlign: 'end',
+    });
+    expect(StyleSheet.flatten(screen.getByTestId('fa-center').props.style)).toMatchObject({
+      writingDirection: 'rtl',
+      textAlign: 'center',
+    });
+  });
+
+  it('uses LTR writing direction and logical start/end alignment for English', async () => {
+    const { Wrapper } = createAppearanceWrapper({ settings: defaultAppearance });
+    await render(
+      <Wrapper>
+        <AppText testID="en-start">Start</AppText>
+        <AppText testID="en-end" align="end">
+          End
+        </AppText>
+      </Wrapper>
+    );
+
+    expect(StyleSheet.flatten(screen.getByTestId('en-start').props.style)).toMatchObject({
+      writingDirection: 'ltr',
+      textAlign: 'start',
+    });
+    expect(StyleSheet.flatten(screen.getByTestId('en-end').props.style)).toMatchObject({
+      writingDirection: 'ltr',
+      textAlign: 'end',
+    });
+  });
+});
+
 describe('Rial display in money primitives (AC-7)', () => {
   it('shows amounts ×10 with the Rial label in English', async () => {
     const { Wrapper } = createAppearanceWrapper({

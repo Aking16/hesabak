@@ -14,6 +14,7 @@ spec that matches the feature you are building.
 | [`DECISIONS.md`](./DECISIONS.md) | you need to know *why* something is the way it is |
 | [`DATA_MODEL.md`](./DATA_MODEL.md) | defining types, repositories, aggregates, or storage |
 | [`LOCALIZATION.md`](./LOCALIZATION.md) | touching language, calendar, currency, digits, or RTL |
+| [`RTL.md`](./RTL.md) | building or reviewing any UI feature — live direction, text, icons, native controls, tests, and manual checklist |
 | [`UI_UX_PLAN.md`](./UI_UX_PLAN.md) | visual direction, tokens, components, screen UX blueprints, design rollout |
 | [`ROADMAP.md`](./ROADMAP.md) | starting a step, checking prerequisites, or planning order |
 
@@ -26,7 +27,7 @@ cases, numbered acceptance criteria, and test mapping.
 | --- | --- |
 | [`specs/00-SCREEN-MAP.md`](./specs/00-SCREEN-MAP.md) | routes, 5 tabs, icons, navigation map |
 | [`specs/01-ONBOARDING.md`](./specs/01-ONBOARDING.md) | first-run flow and seed data |
-| [`specs/02-APPEARANCE.md`](./specs/02-APPEARANCE.md) | theme, font, language, Rial toggle, restart prompt |
+| [`specs/02-APPEARANCE.md`](./specs/02-APPEARANCE.md) | theme, font, language, Rial toggle, live direction |
 | [`specs/03-ACCOUNTS-AND-CATEGORIES.md`](./specs/03-ACCOUNTS-AND-CATEGORIES.md) | accounts, opening balances, seeded and custom categories |
 | [`specs/04-TRANSACTIONS.md`](./specs/04-TRANSACTIONS.md) | expense, income, transfer, adjustment, edit/delete, date picker |
 | [`specs/05-JOBS-AND-INCOME.md`](./specs/05-JOBS-AND-INCOME.md) | jobs, auto salary, hour logging, project payments |

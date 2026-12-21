@@ -255,9 +255,8 @@ primary "Start using Hesabak".
 
 - Progress "1 of 2"; back preserves draft; draft persisted
   (`hesabak:v1:onboarding-draft`) and resumes.
-- Direction flip: show restart prompt at step boundary with explanation;
-  persisted draft resumes at next step after relaunch. If `expo-updates` is not
-  approved, use "Close and reopen" copy.
+- Direction flip: layout mirrors live from the language choice; no restart
+  prompt or relaunch. The persisted draft stays intact.
 - Completion → empty Home with one dismissible first-run card: "Record your
   first expense" (no fake data).
 
@@ -420,9 +419,14 @@ Toast component instead of custom snackbars per screen.
   labels use locale digits.
 - Mixed Latin tokens (brand "Hesabak", URLs) isolated in bidi text; no Latin
   punctuation in Persian sentences.
-- Direction restart: preference (`I18nManager.forceRTL` + `allowRTL`) written
-  on language flip and at launch; prompt with explanation, draft preserved.
-  Never flip live. Web applies `dir` immediately.
+- Direction mirrors live from locale: `DirectionRoot` drives expo-router
+  `LocaleProvider` and the root View `direction`; `AppText` sets
+  `writingDirection` and logical start/end alignment. The native preference
+  (`I18nManager.forceRTL` + `allowRTL`) is still written on language flip and at
+  launch for real-build host chrome next start. No restart prompt/reload; web
+  applies `dir` immediately too. Directional icons opt into `mirrorInRtl`
+  (`AppIcon`/`IconTile`); native `@expo/ui` controls pass `layoutDirection`.
+  Full contract, tests, and manual checklist: [`RTL.md`](./RTL.md).
 
 ---
 
@@ -454,9 +458,9 @@ New branch before `feature/appearance`: **`feature/design-foundation`**.
 | Phase | Scope | Gate |
 | --- | --- | --- |
 | 0. Design foundation | Tokens in `global.css`, `theme/native-colors.ts`, parity/contrast tests; Vazirmatn + licence; AppIcon wrapper; primitives (`Button`, `TextField`, `AmountInput`, `Card`, `ListRow`, `SectionHeader`, `SegmentedControl`, `ProgressBar`, `EmptyState`/`ErrorState`/`Skeleton`, `Toast`); native header/tab shell; replace Expo splash/animated icon; `@expo/ui` spike (BottomSheet/Switch/Picker) | Typecheck, lint, tests, token parity, a11y role tests, iOS + Android spike screenshots RTL/LTR, light/dark, 200% |
-| 1. `feature/appearance` | Theme/font/language/Rial controls using final primitives + lock-ready provider; restart prompt | Per spec 02 + 200% matrix |
+| 1. `feature/appearance` | Theme/font/language/Rial controls using final primitives + lock-ready provider; live direction boundary | Per spec 02 + 200% matrix |
 | 2. `feature/finance-core` | Accounts + Categories screens using blueprints | Per spec 03 |
-| 3. `feature/onboarding` | 2-screen flow per amended spec 01, direction restart handling | Per updated spec 01 |
+| 3. `feature/onboarding` | 2-screen flow per amended spec 01, live direction handling | Per updated spec 01 |
 | 4. `feature/transactions` | Amount-first form sheet, date picker, transaction rows, lists, filters, delete alert | Per spec 04 + Maestro add-expense |
 | 5. `feature/jobs` | Jobs list/detail/forms, salary hint, hours preview | Per spec 05 |
 | 6. `feature/recurring` | Rule screens, Mark-paid sheet, due rows | Per spec 06 |
@@ -505,7 +509,7 @@ in PR.
 | T2 Record + edit + delete expense | Amount focused; done ≤ 30 s; correct default account/today; specific delete alert |
 | T3 Mark due bill paid | ≤ 3 taps from Home due row; fixed account + date clear; balance/budget update; no success dialog |
 | T4 Review money | Correct budget status, largest category, 6-period trend; Week/Month toggle works without chart-only reliance |
-| T5 Personalize | Language switch + restart understood; Rial helper clarifies display-only; lock returns from background; export found |
+| T5 Personalize | Language switch + live direction mirroring understood; Rial helper clarifies display-only; lock returns from background; export found |
 
 Pass bar: ≥ 80% task success, zero critical errors, SEQ ≥ 5.5/7; any Persian
 glyph/digit/RTL mirroring defect = blocker.
@@ -523,9 +527,10 @@ keyboard open; screen-reader pass recorded.
    + RTL keyboard + 200% + RN content needs a spike; fallback ready.
 2. **Android native tab icons:** `drawable` prop vs template PNG sets; spike
    before deleting assets.
-3. **RTL restart:** without `expo-updates`, restart is manual close/reopen. If
-   smoother restart is wanted, approve adding `expo-updates` (changes native
-   build config).
+3. **RTL in Expo Go Android:** host chrome cannot mirror because Expo Go's
+   manifest lacks `android:supportsRtl`. App screens, headers and tabs mirror
+   live via explicit locale-driven direction (D53); no `expo-updates` dependency
+   is needed.
 4. **`react-native-chart-kit` RTL/styling limits:** wrapper owns colours/labels/
    reversal; textual alternative always present.
 

@@ -1,4 +1,4 @@
-import { Text as RNText, type TextProps } from 'react-native';
+import { Text as RNText, type TextProps, type TextStyle } from 'react-native';
 import { tv, type VariantProps } from 'tailwind-variants';
 
 import { useOptionalAppearance } from '@/lib/appearance/appearance-context';
@@ -39,7 +39,7 @@ export const appTextStyles = tv({
     align: {
       start: '',
       center: 'text-center',
-      end: 'text-end',
+      end: '',
     },
   },
   defaultVariants: {
@@ -67,13 +67,26 @@ export function AppText({
 }: AppTextProps) {
   const i18n = useOptionalI18n();
   const appearance = useOptionalAppearance();
+  const isRtl = i18n?.isRtl ?? false;
   const metrics = typographyMetrics(
     role,
     appearance?.fontScale ?? 'medium',
     i18n?.locale ?? 'en'
   );
   const tabular = role === 'money-row' ? { fontVariant: ['tabular-nums' as const] } : null;
+  // Keep alignment logical. React Native mirrors explicit `left`/`right` when
+  // the paragraph direction is RTL on both platforms, so resolving start/end
+  // to physical values here would double-flip them. Logical start/end resolve
+  // through the Yoga direction that DirectionRoot drives live from the locale.
+  const textAlign: TextStyle['textAlign'] =
+    align === 'center' ? 'center' : align === 'end' ? 'end' : 'start';
+  const textDirection: TextStyle = {
+    writingDirection: isRtl ? 'rtl' : 'ltr',
+    textAlign,
+  };
   const classes = appTextStyles({ role, tone, align, class: className });
 
-  return <RNText {...rest} className={classes} style={[metrics, tabular, style]} />;
+  return (
+    <RNText {...rest} className={classes} style={[metrics, tabular, textDirection, style]} />
+  );
 }

@@ -301,21 +301,21 @@ spacing, or typography.
 - **Language default:** device detection `fa` → `fa`, otherwise `en`; فارسی
   listed first and preselected on Persian devices (D39i). "Persian is default"
   means primary locale, not a forced default.
-- **Direction:** `fa` = RTL, `en` = LTR. Applied at launch from stored language:
-  `I18nManager.allowRTL(true)` + `I18nManager.forceRTL(locale === 'fa')`. Never
-  flip live during a session.
-- **Direction restart:** when language change flips RTL-ness, show a blocking
-  prompt with explanation and **Restart now** / **Later**. Restart uses
-  `Expo.reloadAppAsync()` from `expo` (same JS bundle; works in debug and
-  release, unlike `Updates.reloadAsync()` which is unavailable in Expo Go / dev
-  builds). No `expo-updates` dependency. Web may use `window.location.reload()`
-  or apply `dir` directly. If the restart does not flip native layout direction,
-  fall back to "Close and reopen the app" copy. "Later" keeps new strings in the
-  old direction until the next launch. Onboarding draft is preserved.
+- **Direction:** `fa` = RTL, `en` = LTR. Layout direction mirrors live from the
+  locale via `DirectionRoot` (`LocaleProvider` + non-collapsable root View
+  `direction` style) and `AppText` (`writingDirection` + logical `start`/`end`
+  alignment), including in Expo Go Android (D53). The native host preference
+  `I18nManager.allowRTL(true)` + `I18nManager.forceRTL(locale === 'fa')` is
+  still persisted at launch and on language flips for real builds' native host
+  chrome next start, but no restart prompt or reload exists. Web applies `dir`
+  live too. Direction changes keep the onboarding draft intact.
 - **Logical properties only:** `ms/me/ps/pe/start/end/text-start`; no physical
   left/right margins or alignment. Mirror directional icons only (back,
-  chevrons, swap, send); never mirror logos, clocks, media controls, numbers, or
-  chart numeric order.
+  chevrons, swap, send) via `AppIcon`/`IconTile` `mirrorInRtl`; never mirror
+  logos, clocks, media controls, numbers, or chart numeric order. Native
+  `@expo/ui` controls pass `layoutDirection` from locale `isRtl`. See
+  [`RTL.md`](./RTL.md) for the complete RTL implementation and verification
+  guide.
 - **Digits and calendar:** display through `Intl`; Persian digits in `fa`;
   never Arabic-Indic `٠١٢` or Latin digits inside Persian values. Jalali dates,
   months, weekdays; week starts Saturday; canonical calendar is per-ledger and
@@ -379,4 +379,4 @@ theme/locale for review. It is not linked from the tab shell.
 No new features. Auth screens stay unmounted and unstyled beyond primitive
 compatibility. No onboarding carousel, no extra chart types, no cloud/sync.
 Phase 1 (`feature/appearance`) owns theme/font/language/Rial controls and the
-restart prompt using these primitives.
+live locale-driven direction boundary using these primitives.

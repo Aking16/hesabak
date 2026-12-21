@@ -2,6 +2,10 @@
 
 **Rule:** build for Persian and RTL first. Left-to-right is the special case.
 
+For the full live-direction, icon, native-control, testing, and manual
+verification contract, read [`../RTL.md`](../RTL.md). This file covers the
+styling and i18n rules that apply on top of it.
+
 NativeWind 5 (with `react-native-css`) plus the shared primitives in
 `src/components/ui/` and `@expo/ui` universal controls. Styles are `className`,
 not inline objects, unless a value is genuinely dynamic. Tokens and component
@@ -60,31 +64,38 @@ mean "RTL" — do not use it as a hack.
 
 ## Enabling RTL
 
-- Native: set `"supportsRTL": true` (the `expo-localization` config plugin does
-  this) and call `I18nManager.forceRTL` whenever the language flips plus once at
-  boot. `I18nManager.isRTL` is read once at bundle load and `forceRTL` applies on
-  the next reload, so writing it only at boot leaves the next launch one cycle
-  behind. Never derive live UI direction from `I18nManager.isRTL` mid-session.
-- Web: set `dir="rtl"` on the root container. Expo Router web output is `server`
-  (`app.json`), so the document direction must be set at the layout level; it
-  flips live when the language changes.
+- Native layout direction is locale-driven live: `DirectionRoot` feeds
+  `isRtl` to expo-router's `LocaleProvider` and sets the root View's `direction`
+  style, so logical utilities mirror immediately (including Expo Go Android,
+  whose host manifest lacks `android:supportsRtl`). `AppText` sets
+  `writingDirection` and emits logical `start`/`end`/`center` alignment; React
+  Native mirrors explicit `left`/`right` under RTL, so keep logical values.
+  Never derive live UI direction from `I18nManager.isRTL` mid-session.
+- The native host preference (`I18nManager.forceRTL` when language flips plus
+  `allowRTL(true)` at boot) is still written for real builds' native chrome on
+  the next runtime start. `I18nManager.isRTL` is a bundle-load snapshot, so it
+  never drives live app layout.
+- Web: set `dir`/`lang` on `<html>` from the locale; it flips live when the
+  language changes (`src/lib/appearance/platform.ts`).
 - Verify both. A layout that only works in one direction is unfinished.
 
 ```tsx
-// src/app/_layout.web.tsx — web sets document direction
-useEffect(() => {
-  document.documentElement.dir = 'rtl';
-  document.documentElement.lang = 'fa';
-}, []);
+// src/app/_layout.tsx (native + web) — live direction boundary
+<LocaleProvider direction={direction}>
+  <View collapsable={false} style={{ flex: 1, direction }}>
+    {children}
+  </View>
+</LocaleProvider>
 ```
 
 ```ts
-// native — must run before the first render, restart required
+// src/lib/appearance/platform.ts — native host chrome preference only
 I18nManager.allowRTL(true);
-I18nManager.forceRTL(true);
+I18nManager.forceRTL(locale === 'fa');
 ```
 
-`dir` is a DOM attribute. Do not pass it to a React Native `View` on native.
+`dir` is a DOM attribute. Do not pass it as a prop to a React Native `View`;
+the cross-platform style key is `direction` (set at the `DirectionRoot` boundary).
 
 ---
 
@@ -127,13 +138,17 @@ Rules:
 - Directional icons (chevrons, arrows, back) flip in RTL.
 - Logos, charts, and real-world objects do not flip.
 - Flip with `transform: [{ scaleX: -1 }]` on the icon only, never on a container.
+- Mirroring directional glyphs is explicit: `AppIcon` / `IconTile` accept
+  `mirrorInRtl`, applied as `transform: [{ scaleX: -1 }]` on the symbol only and
+  resolved from locale-bound `isRtl`, never `I18nManager.isRTL` mid-session.
+  See [`../RTL.md`](../RTL.md) for what mirrors and what must not.
 
 ```tsx
-<ChevronLeft className="rtl:-scale-x-100" />
+<AppIcon name={icon('chevron.forward', 'chevron_right')} mirrorInRtl />
 ```
 
-If the `rtl:` variant does not apply in the current NativeWind build, mirror via
-`I18nManager.isRTL` in a small `DirectionalIcon` wrapper — one place, not scattered.
+The same rule applies anywhere a directional glyph is rendered: mirror the
+symbol itself via a wrapper or prop, one place, not scattered.
 
 ---
 

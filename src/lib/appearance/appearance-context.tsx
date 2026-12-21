@@ -12,8 +12,6 @@ import {
 import {
   applyDirectionPreference,
   applyThemeMode,
-  directionChangeNeedsRestart,
-  isDirectionOutOfSync,
   resolveLaunchIsRtl,
 } from '@/lib/appearance/platform';
 import type { AppearanceRepository } from '@/lib/settings/appearance-repository';
@@ -61,8 +59,6 @@ export type AppearanceContextValue = {
   /** Retries loading the stored appearance record after a load error. */
   reload(): Promise<void>;
   loadError: SettingsErrorCode | null;
-  restartPromptVisible: boolean;
-  dismissRestartPrompt(): void;
 };
 
 const AppearanceContext = createContext<AppearanceContextValue | null>(null);
@@ -82,12 +78,6 @@ export function AppearanceProvider({
 }: AppearanceProviderProps) {
   const [settings, setSettings] = useState<AppearanceSettings>(initialSettings);
   const [loadError, setLoadError] = useState<SettingsErrorCode | null>(initialLoadError);
-  // If this runtime booted with the wrong native direction (first launch on a
-  // Persian device, or a stale preference from an older build), the boot
-  // helper has already persisted the right value — ask for one restart.
-  const [restartPromptVisible, setRestartPromptVisible] = useState(() =>
-    isDirectionOutOfSync(initialSettings.language)
-  );
   const settingsRef = useRef(settings);
 
   const commit = useCallback((next: AppearanceSettings) => {
@@ -119,16 +109,13 @@ export function AppearanceProvider({
         resolveLaunchIsRtl(previous.language) !== resolveLaunchIsRtl(next.language);
 
       if (flipsDirection) {
-        // Write the native preference BEFORE any reload/restart can happen:
-        // forceRTL only applies on the next runtime start. This never flips
-        // the live session (I18nManager.isRTL is a boot-time snapshot).
+        // Persist the native preference so a real build's host chrome matches
+        // the locale on its next start. The live app layout mirrors from the
+        // locale immediately via DirectionRoot.
         applyDirectionPreference(next.language);
       }
 
       commit(next);
-      if (flipsDirection && directionChangeNeedsRestart()) {
-        setRestartPromptVisible(true);
-      }
 
       const result = await repository.update(sanitized, previous);
       if (result.ok) {
@@ -161,9 +148,9 @@ export function AppearanceProvider({
         commit(rolledBack);
       }
       if (flipsDirection && rolledBack.language === previous.language) {
-        // Restore the native direction preference to match the rolled-back language.
+        // Restore the native direction preference to match the rolled-back
+        // language.
         applyDirectionPreference(previous.language);
-        setRestartPromptVisible(false);
       }
 
       return { ok: false, error: result.error };
@@ -191,14 +178,7 @@ export function AppearanceProvider({
     if (hasChanged(current, resolved)) {
       commit(resolved);
     }
-    if (flipsDirection && directionChangeNeedsRestart()) {
-      setRestartPromptVisible(true);
-    }
   }, [commit, repository]);
-
-  const dismissRestartPrompt = useCallback(() => {
-    setRestartPromptVisible(false);
-  }, []);
 
   const value = useMemo<AppearanceContextValue>(
     () => ({
@@ -212,17 +192,8 @@ export function AppearanceProvider({
       updateAppearance,
       reload,
       loadError,
-      restartPromptVisible,
-      dismissRestartPrompt,
     }),
-    [
-      settings,
-      updateAppearance,
-      reload,
-      loadError,
-      restartPromptVisible,
-      dismissRestartPrompt,
-    ]
+    [settings, updateAppearance, reload, loadError]
   );
 
   return <AppearanceContext.Provider value={value}>{children}</AppearanceContext.Provider>;

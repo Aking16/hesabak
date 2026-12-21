@@ -13,10 +13,10 @@ Two-screen first-run flow that creates the local ledger, from
   Jalali/Gregorian defaulted from language (`fa` → Jalali, `en` → Gregorian)
   with a live sample date; Toman note with the Rial-later helper and no
   alternative currency; **Continue**.
-- **Language changes** apply labels and digits live through
-  `AppearanceProvider.updateAppearance({ language })`; the restart prompt shows
-  only when the choice flips layout direction. Switching language keeps a
-  calendar the user already chose.
+- **Language changes** apply labels, digits and layout direction live through
+  `AppearanceProvider.updateAppearance({ language })` and the i18n/DirectionRoot
+  boundary, with no restart prompt. Switching language keeps a calendar the
+  user already chose.
 - **First account (`(onboarding)/account`):** progress `2/2`; optional display
   name (trimmed, ≤40, empty allowed and stored as `''` → neutral «حسابک»
   greeting), required account name (trimmed 1–60), segment for
@@ -106,7 +106,7 @@ tests: `failNextLoad`, `failNextMutation`, `getStored`.
 | AC | Implementation | Tests |
 | --- | --- | --- |
 | AC-1 | root gate loading view, onboarding-only guard, smart index | `src/app/__tests__/root-gate-test.tsx`, preferences/account screen tests |
-| AC-2 | `LanguagePicker` order/check, `AppearanceProvider` live language, restart prompt on direction flip | preferences screen tests, appearance tests |
+| AC-2 | `LanguagePicker` order/check, `AppearanceProvider` live language, live RTL/LTR direction on `AppText` | preferences screen tests, appearance tests |
 | AC-3 | `defaultCalendarForLanguage`, calendar picker override/live sample, ledger `calendar` write | draft/schema tests, preferences/account screen tests, ledger context tests |
 | AC-4 | `CurrencyNote` Toman + Rial-later helper, no alternative currency control | preferences screen tests |
 | AC-5 | account form validators/hook, localized inline errors, disabled while saving, invalid submit keeps input | hook/screen tests, validator tests |
@@ -122,9 +122,9 @@ tests: `failNextLoad`, `failNextMutation`, `getStored`.
   Rial-later helper are visible; no alternative currency control exists.
 - Persian device default → فارسی selected first with check, Jalali selected,
   sample date in Persian digits; English device default → English, Gregorian.
-- Switch language on Preferences: labels/digits update immediately; restart
-  prompt appears only when direction flips; dismiss with “Later”, continue
-  onboarding in the current direction, verify draft survives.
+- Switch language on Preferences: labels, digits and layout direction update
+  immediately in both directions; no restart prompt appears and the draft
+  stays intact.
 - Override calendar to the other option, switch language, verify the override
   remains, then create the account and verify `ledger.calendar` matches the
   chosen override.

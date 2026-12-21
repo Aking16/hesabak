@@ -26,9 +26,9 @@ selectors) and `feature/appearance` (theme/font/language switching).
 - Completion writes the ledger with seeded categories and `onboardingComplete:
   true`, then enters the app.
 - Resume at the first incomplete screen after an app kill (draft persistence).
-- Direction change during onboarding: if the language choice flips RTL-ness,
-  show the restart prompt from `specs/02-APPEARANCE.md` (D50,
-  `Expo.reloadAppAsync()`); the draft survives the restart.
+- Direction change during onboarding: layout mirrors live from the language
+  choice (D53, live locale-driven direction); no restart prompt or relaunch and
+  the draft stays intact.
 
 ### Out of scope
 
@@ -90,9 +90,9 @@ each intermediate screen preview.
 
 - `(onboarding)/preferences` — one scrollable screen with three groups:
   - **Language:** two large options (فارسی first / English) with a check on the
-    selected option (not colour-only). Selecting a language applies labels and
-    digits live; if it flips direction, show the restart prompt (onboarding may
-    continue in the current direction until restart; content is web-safe).
+    selected option (not colour-only). Selecting a language applies labels,
+    digits and layout direction live; onboarding continues immediately in the
+    new direction.
   - **Calendar:** two options Jalali / Gregorian with a sample formatted date in
     the current language (e.g. `۱۴۰۵/۰۸/۲۹` / `2026-11-20`); preselected from
     language at first visit, user may change.
@@ -136,8 +136,8 @@ each intermediate screen preview.
 - **AC-1** *(component)* — Fresh install with no ledger key lands on
   `(onboarding)/preferences`; root never flashes the tab app.
 - **AC-2** *(component)* — Language options list فارسی first; default follows
-  device detection (`fa` device → `fa`, else `en`); selection applies labels and
-  digits immediately and triggers the restart prompt only when direction flips.
+  device detection (`fa` device → `fa`, else `en`); selection applies labels,
+  digits and layout direction immediately without a restart prompt.
 - **AC-3** *(unit/component)* — Calendar defaults to Jalali for `fa` and
   Gregorian for `en`, lets the user override before continuing, and the choice
   is written to `ledger.calendar`.
@@ -177,9 +177,8 @@ Fixtures: `emptyLedgerState`, `seededCategories`, `completedLedgerFixture`.
 - Persian digit input (`۱۲۳`) and Arabic-Indic digits normalized.
 - Empty display name allowed (screen shows neutral greeting «حسابک»); account
   name is not.
-- Changing language back on Preferences after a restart prompt was dismissed:
-  draft retains all values; restart prompt shown again only if direction flips
-  again.
+- Changing language back on Preferences: layout mirrors live again and draft
+  retains all values; no restart prompt appears.
 - App killed on the account screen: resume there; app killed after submit
   succeeded: resume in app, not onboarding.
 - Locale switch while onboarding: strings update; canonical calendar already
@@ -218,5 +217,5 @@ Fixtures: `emptyLedgerState`, `seededCategories`, `completedLedgerFixture`.
 
 - [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md), [`DATA_MODEL.md`](../DATA_MODEL.md),
   [`LOCALIZATION.md`](../LOCALIZATION.md),
-  [`DECISIONS.md`](../DECISIONS.md) (D08, D10, D11, D18, D39b, D39i, D43, D50),
+  [`DECISIONS.md`](../DECISIONS.md) (D08, D10, D11, D18, D39b, D39i, D43, D53),
   `specs/02-APPEARANCE.md`.

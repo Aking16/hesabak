@@ -125,7 +125,11 @@ describe('<BalanceCard />', () => {
 Rules:
 
 - Query by role, label, or text — never by test id unless nothing else is stable.
-- Never assert style objects or class names.
+- Never assert arbitrary style objects or class names. The documented exception
+  is the RTL direction contract: assert `writingDirection`, logical `textAlign`
+  (`start`/`center`/`end`), and `transform: [{ scaleX: -1 }]` for mirrored icons
+  as behavioral regression checks. Never assert physical `textAlign`
+  `left`/`right` for `AppText`. See [`RTL.md`](./RTL.md) for patterns.
 - Wrap state changes in `act` only via the library's async helpers (`findBy*`, `waitFor`).
 - A test that passes when the component is broken is deleted.
 

@@ -27,7 +27,8 @@ accessibility AC and the PR checklist includes the screen-reader pass.
 Helpers: use the shared primitives in `src/components/ui/` and RNTL queries by
 role/label in tests; centralized formatters prevent digit/direction mistakes.
 See [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md) §8,
-[`clean-code/07-ACCESSIBILITY.md`](../clean-code/07-ACCESSIBILITY.md) and
+[`clean-code/07-ACCESSIBILITY.md`](../clean-code/07-ACCESSIBILITY.md),
+[`RTL.md`](../RTL.md) and
 [`06-STYLING-RTL-I18N.md`](../clean-code/06-STYLING-RTL-I18N.md).
 
 ---
@@ -79,7 +80,7 @@ component), Maestro (native E2E). Details in [`TESTING.md`](../TESTING.md).
 | Flow | Proves | Notes |
 | --- | --- | --- |
 | `.maestro/add-expense.yaml` | Add an expense and verify dashboard totals update | clearState or seeded onboarding via known flow steps |
-| `.maestro/switch-language.yaml` | Language switch updates labels/digits and shows restart prompt | handles both directions of prompt copy |
+| `.maestro/switch-language.yaml` | Language switch updates labels/digits and mirrors layout direction live | covers both fa/en directions without a restart prompt |
 | `.maestro/post-salary.yaml` | Create monthly job (or use fixture state), post materialized salary, see income update | depends on job feature merged |
 
 - Run on a **development build** (not Expo Go), `appId: app.hesabak`.

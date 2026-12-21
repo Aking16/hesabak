@@ -12,11 +12,6 @@ import { defaultAppearance } from '@/lib/settings/mock/fixtures';
 import { createInitialDraft } from '../schemas/onboarding-draft-schema';
 import { collectClassTokens, renderPreferences } from './test-utils';
 
-jest.mock('expo', () => ({
-  ...jest.requireActual<typeof import('expo')>('expo'),
-  reloadAppAsync: jest.fn(async () => {}),
-}));
-
 jest.mock('expo-router', () => {
   const React = jest.requireActual<typeof import('react')>('react');
 
@@ -151,14 +146,16 @@ describe('<PreferencesScreen />', () => {
     );
   });
 
-  it('AC-2: switching language updates copy live, persists the choice and shows the restart prompt only on a direction flip', async () => {
+  it('AC-2: switching language updates copy and direction live and persists the choice without a restart prompt', async () => {
     const { appearanceRepository, draftStorage } = await renderPreferences({
       initialLanguage: 'en',
       initialDraft: createInitialDraft('en'),
-      includeRestartPrompt: true,
     });
     await screen.findByTestId('onboarding-preferences-screen');
-    expect(screen.queryByTestId('restart-prompt')).toBeNull();
+    expect(StyleSheet.flatten(screen.getByTestId('onboarding-privacy').props.style)).toMatchObject({
+      writingDirection: 'ltr',
+      textAlign: 'start',
+    });
 
     await fireEvent.press(screen.getByTestId('onboarding-language-fa'));
 
@@ -178,23 +175,18 @@ describe('<PreferencesScreen />', () => {
     expect(
       screen.getByTestId('onboarding-language-en').props.accessibilityState.checked
     ).toBe(false);
+    expect(StyleSheet.flatten(screen.getByTestId('onboarding-privacy').props.style)).toMatchObject({
+      writingDirection: 'rtl',
+      textAlign: 'start',
+    });
     await waitFor(() => expect(draftStorage.readDraft()?.language).toBe('fa'));
 
-    expect(screen.getByTestId('restart-prompt')).toBeOnTheScreen();
-    expect(
-      screen.getByRole('header', { name: textFa('appearance.restart.title') })
-    ).toBeOnTheScreen();
-
-    await fireEvent.press(screen.getByTestId('restart-prompt-later'));
-    await waitFor(() => expect(screen.queryByTestId('restart-prompt')).toBeNull());
-
-    // Selecting the already-selected language is a no-op: no save, no prompt.
+    // Selecting the already-selected language is a no-op: no save.
     const updatesBefore = appearanceRepository.updates.length;
     await fireEvent.press(screen.getByTestId('onboarding-language-fa'));
-    expect(screen.queryByTestId('restart-prompt')).toBeNull();
     expect(appearanceRepository.updates).toHaveLength(updatesBefore);
 
-    // Switching back to English flips direction again, so the prompt reappears.
+    // Switching back to English flips direction live again.
     await fireEvent.press(screen.getByTestId('onboarding-language-en'));
     await waitFor(() =>
       expect(appearanceRepository.getStored()?.language).toBe('en')
@@ -202,16 +194,13 @@ describe('<PreferencesScreen />', () => {
     expect(screen.getByTestId('onboarding-progress-label')).toHaveTextContent(
       text('onboarding.progress', { step: 1, total: 2 })
     );
-    expect(screen.getByTestId('restart-prompt')).toBeOnTheScreen();
-    expect(
-      screen.getByRole('header', { name: text('appearance.restart.title') })
-    ).toBeOnTheScreen();
-
-    await fireEvent.press(screen.getByTestId('restart-prompt-later'));
-    await waitFor(() => expect(screen.queryByTestId('restart-prompt')).toBeNull());
+    expect(StyleSheet.flatten(screen.getByTestId('onboarding-privacy').props.style)).toMatchObject({
+      writingDirection: 'ltr',
+      textAlign: 'start',
+    });
 
     await fireEvent.press(screen.getByTestId('onboarding-language-en'));
-    expect(screen.queryByTestId('restart-prompt')).toBeNull();
+    expect(appearanceRepository.updates).toHaveLength(updatesBefore + 1);
   });
 
   it('AC-2: a failed appearance save rolls the draft language back and shows the translated error toast', async () => {
@@ -224,7 +213,6 @@ describe('<PreferencesScreen />', () => {
       initialLanguage: 'en',
       initialDraft: createInitialDraft('en'),
       appearanceRepository,
-      includeRestartPrompt: true,
     });
     await screen.findByTestId('onboarding-preferences-screen');
 
@@ -241,13 +229,12 @@ describe('<PreferencesScreen />', () => {
     expect(screen.getByTestId('onboarding-privacy')).toHaveTextContent(
       text('onboarding.privacy')
     );
-    expect(
-      screen.getByTestId('onboarding-language-en').props.accessibilityState.checked
-    ).toBe(true);
-    expect(
-      screen.getByTestId('onboarding-language-fa').props.accessibilityState.checked
-    ).toBe(false);
-    expect(screen.queryByTestId('restart-prompt')).toBeNull();
+    expect(screen.getByTestId('onboarding-language-en').props.accessibilityState.checked).toBe(true);
+    expect(screen.getByTestId('onboarding-language-fa').props.accessibilityState.checked).toBe(false);
+    expect(StyleSheet.flatten(screen.getByTestId('onboarding-privacy').props.style)).toMatchObject({
+      writingDirection: 'ltr',
+      textAlign: 'start',
+    });
     expect(appearanceRepository.getStored()?.language).toBe('en');
     await waitFor(() => expect(draftStorage.readDraft()?.language).toBe('en'));
   });

@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { AppearanceRestartPrompt } from '@/components/appearance-restart-prompt';
+import { DirectionRoot } from '@/components/shell/direction-root';
 import { RootGate } from '@/components/shell/root-gate';
 import { ToastProvider } from '@/components/ui/toast';
 import { Fonts } from '@/constants/theme';
@@ -44,9 +44,11 @@ type BootState = {
 };
 
 /**
- * Persists the layout direction preference once per JS runtime. The current
- * runtime's direction was fixed when react-native loaded, so this writes the
- * value the NEXT reload will read (self-heals stored settings / device locale).
+ * Persists the native host chrome's direction preference once per JS runtime.
+ * App layout direction mirrors live from the locale via `DirectionRoot`; this
+ * preference only aligns native chrome outside the React root on real builds,
+ * where it is read on the next runtime start (self-heals stored settings /
+ * device locale).
  */
 let launchDirectionApplied = false;
 
@@ -112,14 +114,15 @@ function RootProviders() {
 
   return (
     <I18nProvider locale={language}>
-      <ToastProvider>
-        <LedgerProvider>
-          <OnboardingDraftProvider initialLanguage={language}>
-            <RootNavigator />
-            <AppearanceRestartPrompt />
-          </OnboardingDraftProvider>
-        </LedgerProvider>
-      </ToastProvider>
+      <DirectionRoot>
+        <ToastProvider>
+          <LedgerProvider>
+            <OnboardingDraftProvider initialLanguage={language}>
+              <RootNavigator />
+            </OnboardingDraftProvider>
+          </LedgerProvider>
+        </ToastProvider>
+      </DirectionRoot>
     </I18nProvider>
   );
 }
