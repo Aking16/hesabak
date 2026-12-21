@@ -70,11 +70,6 @@ describe('AC-9: appearance translations and font assets', () => {
     'settings.appearance.currency.sample',
     'settings.appearance.loadError',
     'appearance.error.saveFailed',
-    'appearance.restart.title',
-    'appearance.restart.message',
-    'appearance.restart.hint',
-    'appearance.restart.restartNow',
-    'appearance.restart.later',
   ] as const;
 
   it('defines every appearance key in both dictionaries with non-empty copy', () => {
@@ -106,7 +101,7 @@ describe('AC-9: appearance translations and font assets', () => {
   });
 });
 
-describe('AC-6/AC-10: restart and direction source rules', () => {
+describe('AC-6: direction and appearance source rules', () => {
   const sourceFiles = listSourceFiles(SRC);
 
   function filesMatching(pattern: RegExp): string[] {
@@ -140,13 +135,10 @@ describe('AC-6/AC-10: restart and direction source rules', () => {
     expect(Object.keys(pkg.dependencies ?? {})).not.toContain('expo-updates');
   });
 
-  it('AC-10: reloads through Expo.reloadAppAsync from expo', () => {
-    const restart = readFileSync(
-      join(SRC, 'lib', 'appearance', 'restart.ts'),
-      'utf8'
-    );
-    expect(restart).toContain("from 'expo'");
-    expect(restart).toContain('Expo.reloadAppAsync(');
+  it('has no restart or reload surface for direction changes', () => {
+    expect(
+      filesMatching(/\breloadAppAsync\b|AppearanceRestartPrompt|restart-prompt|RestartPrompt/)
+    ).toEqual([]);
   });
 });
 

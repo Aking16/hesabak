@@ -82,12 +82,6 @@ export const fa: Dictionary = {
     'تنظیمات ظاهری ذخیره‌شده بارگذاری نشد. مقدارهای پیش‌فرض فعال‌اند.',
 
   'appearance.error.saveFailed': 'این تغییر ذخیره نشد. تنظیم قبلی برگشت.',
-  'appearance.restart.title': 'راه‌اندازی دوباره لازمه',
-  'appearance.restart.message':
-    'چیدمان راست‌به‌چپ و چپ‌به‌راست فقط بعد از راه‌اندازی دوباره برنامه عوض می‌شه.',
-  'appearance.restart.hint': 'اگر چیدمان عوض نشد، برنامه را ببند و دوباره باز کن.',
-  'appearance.restart.restartNow': 'راه‌اندازی مجدد',
-  'appearance.restart.later': 'بعداً',
 
   'onboarding.progress': '{step} از {total}',
   'onboarding.preferences.title': 'تنظیماتت',

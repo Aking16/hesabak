@@ -125,27 +125,33 @@ One shared calendar-aware modal component (see
 ## RTL
 
 - Direction follows the UI language: `fa` → RTL, `en` → LTR.
-- Styling uses logical properties (`start`/`end`, `ms-`/`me-`, row direction)
-  and NativeWind logical utilities. No left/right hardcoding. See
+- **Implementation playbook:** read [`RTL.md`](./RTL.md) before any UI work.
+  Styling uses logical properties (`start`/`end`, `ms-`/`me-`, row direction)
+  and NativeWind logical utilities. No left/right hardcoding. See also
   [`clean-code/06-STYLING-RTL-I18N.md`](./clean-code/06-STYLING-RTL-I18N.md).
-- Native layout direction requires `I18nManager.forceRTL(true/false)` plus
-  `allowRTL(true)`. `I18nManager.isRTL` is captured once when `react-native` is
-  imported and `forceRTL` applies on the next runtime start, so the preference
-  is written **immediately when the language flips** (and again at boot); it
-  never flips the already-running layout. Components derive direction from the
-  locale-bound `isRtl`, never from the cached `I18nManager.isRTL` mid-session.
-- Switching language that flips direction shows a blocking prompt: "Restart to
-  apply right-to-left layout" with **Restart now** and **Later** actions.
-  **Restart now** writes the preference and calls `Expo.reloadAppAsync()` from
-  `expo` (works in debug and release; no `expo-updates` dependency, D50); if the
-  layout does not flip, fall back to "Close and reopen the app" copy. Web
-  applies `dir` directly and flips live without a prompt. Until restart on
-  native, strings update in the current direction; layout flips after the next
-  reload/launch. A boot mismatch between the runtime direction and stored
-  language opens the prompt once.
-- Switching `fa` ↔ `en` always updates labels/digits immediately; only the
-  direction change needs the restart prompt. Persian text inside LTR is wrapped
-  with appropriate direction where mixed content appears.
+- Layout direction mirrors live from the locale: `DirectionRoot` passes
+  `isRtl`-derived direction to expo-router's `LocaleProvider` and sets the root
+  View's `direction` style (`collapsable={false}`), so logical utilities
+  (`ms-`/`me-`, start/end) mirror without a restart — including Expo Go
+  Android, whose host manifest lacks `android:supportsRtl`. `AppText` sets
+  `writingDirection` and emits logical `start`/`end`/`center` alignment that
+  resolves through that live Yoga direction (React Native mirrors explicit
+  `left`/`right` under RTL, so physical values would double-flip). Components
+  derive direction from the locale-bound `isRtl`, never
+  from the cached `I18nManager.isRTL` mid-session.
+- Directional icons opt into horizontal mirroring with `mirrorInRtl` on
+  `AppIcon`/`IconTile` (e.g. chevrons, money-flow arrows, swap arrows); logos,
+  charts, media controls, and numerals never mirror. Native `@expo/ui` controls
+  receive explicit `layoutDirection` from `useI18n().isRtl`. See
+  [`RTL.md`](./RTL.md) for the full component and testing contract.
+- The native preference (`I18nManager.forceRTL(true/false)` + `allowRTL(true)`)
+  is still written at boot and immediately when the language flips, only so
+  native host chrome outside the React root matches on real builds' next launch
+  (D53). It never gates live layout; web applies `dir` live too. There is no
+  restart prompt or reload action.
+- Switching `fa` ↔ `en` always updates labels, digits and layout direction
+  immediately. Persian text inside LTR is wrapped with appropriate direction
+  where mixed content appears.
 - Charts stay LTR internally; axis labels use the locale formatter and never
   reverse numerals. In RTL the chart container mirrors presentation order:
   chronological series start at the reading-start side (the right in RTL) and

@@ -132,7 +132,7 @@ gate component.
   Persian/emoji allowed within length.
 - Rows navigate using Expo Router links; back returns to Settings.
 - App version from `expo-constants` `expoConfig?.version` (fallback `1.0.0`).
-- Language change here follows spec 02 restart prompt.
+- Language change here follows spec 02's live locale-driven direction (D53).
 - Export rows open sheet/actions; if sharing unavailable show translated error.
 
 ---

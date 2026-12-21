@@ -1,6 +1,6 @@
 # Spec 02 — Appearance and Display Settings
 
-Theme, font, language, Rial display, and direction restart. Branch:
+Theme, font, language, Rial display, and live locale-driven direction. Branch:
 `feature/appearance` (step 1). Persists through the settings slice of the ledger
 repository (see `DATA_MODEL.md`), so it introduces the AsyncStorage dependency
 and the settings read/write path early.
@@ -23,12 +23,15 @@ and the settings read/write path early.
   1.15) composed with OS font scaling, so 200% system scale still works.
 - **Language:** `fa` (RTL) / `en` (LTR), switchable from Settings. Labels and
   digits update immediately; persistence to settings.
-- **Direction restart prompt:** if switching language flips layout direction,
-  show a blocking prompt explaining that right-to-left/left-to-right layout needs
-  a restart, with **Restart now** and **Later**. The native preference is
-  persisted immediately (`I18nManager.forceRTL(locale === 'fa')` +
-  `allowRTL(true)`) and again at launch; `I18nManager.isRTL` is read once at
-  bundle load, so the reload/next launch picks up the new direction.
+- **Live locale-driven direction:** switching language mirrors layout direction
+  immediately (`fa` → RTL, `en` → LTR) without a restart prompt. `DirectionRoot`
+  passes the locale direction to expo-router's `LocaleProvider` and an explicit
+  non-collapsable root `View` `direction` style; `AppText` sets
+  `writingDirection` and emits logical `start`/`end`/`center` alignment that
+  resolves through the live Yoga direction. The native
+  host preference (`I18nManager.forceRTL(locale === 'fa')` + `allowRTL(true)`) is
+  still persisted at launch and when language flips so native chrome outside the
+  React root matches on real builds' next runtime start (D53).
 - **Rial display toggle:** `currencyDisplay: toman | rial` (default `toman`).
   Display only: every formatted amount renders ×10 with the Rial label when
   enabled; all inputs, storage, exports stay Toman (D23).
@@ -43,7 +46,7 @@ and the settings read/write path early.
 - Multiple accent themes, high-contrast theme, pure-black override beyond the
   existing dark tokens.
 - Rial input, rounding, or conversion.
-- Live direction flipping without restart.
+- Delegating app layout direction to `I18nManager.isRTL` or requiring a restart.
 - Saving language choice on the auth screens (unmounted).
 
 ---
@@ -55,7 +58,7 @@ and the settings read/write path early.
 - As a Persian reader, I want a proper Persian font and larger text without
   clipping.
 - As a bilingual user, I want to switch the interface language without changing
-  my calendar or totals, and be told clearly when a restart is needed.
+  my calendar or totals, and see the layout mirror immediately.
 - As someone who thinks in Rial, I want to see Rial everywhere without changing
   what I type.
 
@@ -87,14 +90,9 @@ type AppearancePatch = Partial<Pick<Settings,
   - Language: فارسی / English.
   - Currency display: Toman / Rial toggle with helper line "Display only —
     amounts are entered in Toman".
-- **Restart prompt** (modal dialog): title, one-sentence reason, actions
-  **Restart now** and **Later**. Native: **Restart now** writes the direction
-  preference and calls `Expo.reloadAppAsync()` from `expo` (works in debug and
-  release; no `expo-updates` dependency, D50). If the restart does not flip
-  native layout direction, fall back to "Close and reopen the app" copy. Web:
-  applying `dir` directly flips live with no prompt. Dismissing ("Later")
-  keeps the new language strings in the old direction until the next launch;
-  direction is always derived at launch from the stored language.
+- **Direction boundary:** `DirectionRoot` wraps the app inside `I18nProvider`
+  and feeds expo-router `LocaleProvider` + the root View `direction` style from
+  the locale-derived `isRtl`. Web sets document `dir`/`lang` as well.
 - **Root providers:** appearance context provides `theme`, `fontScale`, `t`,
   `locale`, `isRtl`, `currencyDisplay`, and formatters bound to
   `ledger.calendar` (once finance core lands). Screens consume hooks only.
@@ -103,19 +101,21 @@ type AppearancePatch = Partial<Pick<Settings,
 
 ## Rules and edge cases
 
-- Switching language updates dictionary, digits, month/date labels immediately.
-  It never changes `ledger.calendar`, transaction dates, period boundaries,
-  budgets, or totals (D10).
-- Prompt appears only when RTL-ness changes (`fa ↔ en`). Web may prompt too or
-  apply `dir` immediately if the platform supports it; native always prompts.
-- Direction preference (`I18nManager.forceRTL/allowRTL`) is written when the
-  language flips and again at launch, always from stored language. `forceRTL`
-  only applies on the next JS/native runtime start (it never flips the live
-  session); never derive layout from the cached `I18nManager.isRTL` snapshot
-  mid-session — use the locale-derived `isRtl` from the provider. If the
-  runtime's `I18nManager.isRTL` disagrees with the stored language at boot
-  (first launch on a Persian device, or stale preference), show the restart
-  prompt once.
+- Switching language updates dictionary, digits, month/date labels and layout
+  direction immediately. It never changes `ledger.calendar`, transaction dates,
+  period boundaries, budgets, or totals (D10).
+- Direction is always derived from the locale (`language === 'fa'`), never from
+  the cached `I18nManager.isRTL` snapshot. `DirectionRoot` updates navigation
+  locale and the root View direction live; `AppText` sets `writingDirection`
+  from `isRtl` and logical start/end alignment. Directional icons (quick-add
+  arrows, chevrons, swap/send) use `mirrorInRtl`; native `@expo/ui` controls
+  receive explicit `layoutDirection` from `isRtl`. No restart prompt or reload
+  exists. Full implementation and test contract: [`RTL.md`](./RTL.md).
+- Native direction preference (`I18nManager.forceRTL/allowRTL`) is written when
+  the language flips and again at launch, always from stored language. It only
+  affects native host chrome on real builds' next start; it never drives live
+  app layout and is a no-op in Expo Go Android (host manifest lacks
+  `android:supportsRtl`).
 - Theme `system` listens to OS scheme changes; forced themes ignore OS changes.
 - All colors come from semantic tokens in `src/global.css` (canonical CSS
   variables, light + dark) mirrored by `src/theme/native-colors.ts` for APIs
@@ -149,11 +149,11 @@ type AppearancePatch = Partial<Pick<Settings,
   screen.
 - **AC-4** *(component)* — Changing language updates all visible strings and
   digit formatting immediately and persists to `settings.language`.
-- **AC-5** *(component)* — Direction-flipping language change writes the
-  direction preference immediately and opens the restart prompt; "Later"
-  persists the language without live direction flip; the next reload/launch
-  boots with the new direction. A boot-time preference/language mismatch opens
-  the prompt once. Web applies `dir` live without prompting.
+- **AC-5** *(component)* — Direction-flipping language change mirrors the app
+  layout live (`DirectionRoot` locale/root `direction`, text `writingDirection`
+  and start/end alignment) and persists the native host preference for real
+  builds' next start. No restart prompt or reload appears. Web applies `dir`
+  live too.
 - **AC-6** *(unit)* — Direction is derived only from `locale === 'fa'`; no
   component calls `I18nManager.forceRTL` during render (only the platform
   direction helper does).
@@ -164,8 +164,9 @@ type AppearancePatch = Partial<Pick<Settings,
   surfaces a translated error.
 - **AC-9** *(unit)* — New keys exist in both `en.ts` and `fa.ts`; Vazirmatn UI
   font assets (4 weights) and `OFL.txt` are present and loaded via `expo-font`.
-- **AC-10** *(unit)* — Restart prompt "Restart now" calls
-  `Expo.reloadAppAsync()` and no source file imports `expo-updates`.
+- **AC-10** *(unit)* — No source file references a restart/reload surface
+  (`reloadAppAsync`, restart prompt) and no source file imports or depends on
+  `expo-updates`.
 
 ---
 
@@ -179,10 +180,11 @@ Fixtures: settings subsets for each combination (light/dark, fa/en, toman/rial).
 
 ## Edge cases
 
-- Switch language then kill app before restart: next launch must apply stored
-  language and its direction consistently.
-- Switching fa→en→fa quickly: only the last stored value matters on launch;
-  prompt shown once per change when direction differs.
+- Switch language and kill app immediately: next launch applies stored language
+  and its direction consistently.
+- Switching fa→en→fa quickly: every switch mirrors live; only the last stored
+  value matters on next launch, and the native preference follows the last
+  language.
 - Rial toggle while viewing charts / budgets / negative amounts: labels and
   grouping follow locale; negative sign from Intl; no precision loss (integer
   ×10 stays exact).
@@ -215,8 +217,8 @@ Fixtures: settings subsets for each combination (light/dark, fa/en, toman/rial).
       `Appearance.setColorScheme()` + router `ThemeProvider` + `native-colors.ts`.
 - [x] Bundle Vazirmatn UI weights + `OFL.txt`; load with `expo-font`; typography
       scale tokens.
-- [x] Language switch + direction launch logic + restart prompt
-      (`Expo.reloadAppAsync()`).
+- [x] Language switch + live locale-driven direction (`DirectionRoot`,
+      `AppText` direction/alignment) + native preference launch/flip writes.
 - [x] Rial display formatter wiring + toggle setting.
 - [x] Translation keys; tests per mapping.
 
@@ -225,11 +227,12 @@ tests), and `pnpm exec expo-doctor` (20/20 checks) pass. `pnpm audit --prod`
 reports only pre-existing moderate advisories in transitive Expo/Jest and
 `react-native-svg` dependencies; AsyncStorage adds none. Manual dev-build
 checks on iOS/Android (200% OS text + Large at 320 pt, native theme chrome,
-native `reloadAppAsync` direction flip) still need a physical device/simulator.
+live RTL mirroring in Expo Go Android and real builds) still need a physical
+device/simulator.
 
 ## References
 
 - [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md), [`LOCALIZATION.md`](../LOCALIZATION.md),
   [`DATA_MODEL.md`](../DATA_MODEL.md),
   [`DECISIONS.md`](../DECISIONS.md) (D04, D10, D12, D23, D37, D39e, D48, D49,
-  D50), `specs/10-SETTINGS.md`.
+  D53), `specs/10-SETTINGS.md`.

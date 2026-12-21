@@ -23,11 +23,6 @@ import {
   renderAccount,
 } from './test-utils';
 
-jest.mock('expo', () => ({
-  ...jest.requireActual<typeof import('expo')>('expo'),
-  reloadAppAsync: jest.fn(async () => {}),
-}));
-
 jest.mock('expo-router', () => {
   const React = jest.requireActual<typeof import('react')>('react');
 

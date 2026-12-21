@@ -110,7 +110,9 @@ git switch -c feature/<slug>
 
 - [ ] Feature renders on iOS, Android, web
 - [ ] Loading, empty, error states implemented (not just the happy path)
-- [ ] RTL checked with `dir="rtl"` / `I18nManager` — see [`clean-code/06-STYLING-RTL-I18N.md`](./clean-code/06-STYLING-RTL-I18N.md)
+- [ ] RTL checked live via locale (`fa` ↔ `en`) and `DirectionRoot` — read
+  [`RTL.md`](./RTL.md) and [`clean-code/06-STYLING-RTL-I18N.md`](./clean-code/06-STYLING-RTL-I18N.md);
+  verify text, directional icons, native controls, sheets, and charts
 - [ ] No `any`, no unused exports, no `console.log` left behind
 - [ ] `pnpm lint` passes
 - [ ] Commits follow the convention and are scoped
@@ -265,6 +267,7 @@ command marked ⚠ must be replaced by its manual equivalent.
 | [`DECISIONS.md`](./DECISIONS.md) | you need to know why something is the way it is |
 | [`DATA_MODEL.md`](./DATA_MODEL.md) | defining types, aggregates, storage |
 | [`LOCALIZATION.md`](./LOCALIZATION.md) | touching language, calendar, currency, digits, RTL |
+| [`RTL.md`](./RTL.md) | building or reviewing any UI feature; RTL contract, tests, manual checklist |
 | [`GLOSSARY.md`](./GLOSSARY.md) | a domain term is unclear |
 | [`ROADMAP.md`](./ROADMAP.md) | picking the next branch or prerequisites |
 | [`specs/`](./specs/) | building or reviewing a feature (AC lists live here) |

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Slot, router as expoRouter } from 'expo-router';
 import { renderRouter, testRouter } from 'expo-router/testing-library';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import OnboardingLayout from '@/app/(onboarding)/_layout';
 import RootLayout from '@/app/_layout';
@@ -44,11 +44,6 @@ jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(() => Promise.resolve()),
   hideAsync: jest.fn(() => Promise.resolve()),
-}));
-
-jest.mock('expo', () => ({
-  ...jest.requireActual<typeof import('expo')>('expo'),
-  reloadAppAsync: jest.fn(() => Promise.resolve()),
 }));
 
 jest.mock('expo-localization', () => ({
@@ -95,8 +90,6 @@ jest.mock('react-native-safe-area-context', () => {
 jest.mock('../../lib/appearance/platform', () => ({
   applyDirectionPreference: jest.fn(),
   applyThemeMode: jest.fn(),
-  directionChangeNeedsRestart: jest.fn(() => false),
-  isDirectionOutOfSync: jest.fn(() => false),
   resolveLaunchIsRtl: jest.fn((locale: string) => locale === 'fa'),
 }));
 
@@ -516,6 +509,26 @@ describe('root layout routing gate', () => {
     expect(router.getPathname()).toBe('/preferences');
     expect(screen.queryByTestId('route-home')).toBeNull();
     expect(screen.queryByTestId('route-onboarding-account')).toBeNull();
+    expect(
+      StyleSheet.flatten(screen.getByTestId('direction-root').props.style)
+    ).toMatchObject({ direction: 'ltr' });
+  });
+
+  it('derives the root direction live from the stored language', async () => {
+    await AsyncStorage.setItem(
+      LEDGER_STORAGE_KEY,
+      JSON.stringify({
+        ...emptyLedgerState,
+        settings: { ...emptyLedgerState.settings, language: 'fa' },
+      })
+    );
+    const router = await renderGateRouter('/');
+
+    await waitFor(() => expect(screen.getByTestId('route-home')).toBeOnTheScreen());
+    expect(router.getPathname()).toBe('/home');
+    expect(
+      StyleSheet.flatten(screen.getByTestId('direction-root').props.style)
+    ).toMatchObject({ direction: 'rtl' });
   });
 
   it('keeps root-loading until the ledger load resolves and then shows onboarding', async () => {

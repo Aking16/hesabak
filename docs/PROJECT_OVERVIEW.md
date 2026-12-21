@@ -166,8 +166,8 @@ settings (`10`), accessibility and tests (`12`).
   transaction and advances the rule once.
 - A transfer appears in both account histories and changes no income, expense,
   budget, or chart total.
-- Switching `fa` ↔ `en` changes labels and digits but leaves every total and
-  budget status identical; direction change prompts to restart.
+- Switching `fa` ↔ `en` changes labels, digits and layout direction live but leaves every total and
+  budget status identical.
 - Export produces a valid JSON backup and a UTF-8 CSV that Excel opens with Persian
   text intact.
 - Jest suite green, typecheck and lint clean, `expo-doctor` clean, three Maestro

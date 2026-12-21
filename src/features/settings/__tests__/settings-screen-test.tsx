@@ -1,12 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import * as Expo from 'expo';
 import { Appearance, I18nManager, StyleSheet } from 'react-native';
 
-import { AppearanceRestartPrompt } from '@/components/appearance-restart-prompt';
 import { ToastProvider } from '@/components/ui/toast';
 import { createAppearanceWrapper } from '@/lib/appearance/__tests__/test-utils';
-import { applyDirectionPreference } from '@/lib/appearance/platform';
-import { resolveAppearanceSettings } from '@/lib/settings/appearance-schema';
 import {
   createMockAppearanceRepository,
   type MockAppearanceRepository,
@@ -21,11 +17,6 @@ import type {
 } from '@/lib/settings/types';
 
 import { SettingsScreen } from '../screens/settings-screen';
-
-jest.mock('expo', () => ({
-  ...jest.requireActual<typeof import('expo')>('expo'),
-  reloadAppAsync: jest.fn(async () => {}),
-}));
 
 jest.mock('@expo/ui', () => {
   const React = jest.requireActual<typeof import('react')>('react');
@@ -81,7 +72,6 @@ function setupSettings(options: RenderSettingsOptions = {}) {
         <Wrapper>
           <ToastProvider>
             <SettingsScreen />
-            <AppearanceRestartPrompt />
           </ToastProvider>
         </Wrapper>
       ),
@@ -183,14 +173,16 @@ describe('<SettingsScreen /> appearance section', () => {
     );
   });
 
-  it('AC-4/AC-5: switching to Persian updates strings immediately, persists the direction preference and opens the restart prompt', async () => {
+  it('AC-4/AC-5: switching to Persian updates strings and layout direction immediately and persists the native preference', async () => {
     const allowRTL = jest.spyOn(I18nManager, 'allowRTL').mockImplementation(() => {});
     const forceRTL = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => {});
     const { repository, renderScreen } = setupSettings();
     await renderScreen();
 
     expect(screen.getByRole('header', { name: 'Appearance' })).toBeOnTheScreen();
-    expect(screen.queryByTestId('restart-prompt')).toBeNull();
+    expect(
+      StyleSheet.flatten(screen.getByRole('header', { name: 'Appearance' }).props.style)
+    ).toMatchObject({ writingDirection: 'ltr', textAlign: 'start' });
 
     await fireEvent.press(screen.getByTestId('appearance-language-fa'));
     await waitFor(() => expect(repository.getStored()?.language).toBe('fa'));
@@ -200,42 +192,21 @@ describe('<SettingsScreen /> appearance section', () => {
     expect(screen.getByTestId('appearance-language-fa').props.accessibilityState.selected).toBe(
       true
     );
-    expect(screen.getByTestId('restart-prompt')).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'راه‌اندازی دوباره لازمه' })).toBeOnTheScreen();
-    // The native preference is persisted immediately so the next reload reads
-    // the right direction; the live session keeps its boot-time direction.
+    expect(
+      StyleSheet.flatten(screen.getByRole('header', { name: 'ظاهر' }).props.style)
+    ).toMatchObject({ writingDirection: 'rtl', textAlign: 'start' });
+    expect(StyleSheet.flatten(screen.getByText('پوسته').props.style)).toMatchObject({
+      writingDirection: 'rtl',
+      textAlign: 'start',
+    });
+    expect(StyleSheet.flatten(screen.getByText('زبان').props.style)).toMatchObject({
+      writingDirection: 'rtl',
+      textAlign: 'start',
+    });
+    // The native host preference is persisted for real builds' chrome on the
+    // next start; the app's own layout already mirrored live from the locale.
     expect(allowRTL).toHaveBeenCalledWith(true);
     expect(forceRTL).toHaveBeenLastCalledWith(true);
-
-    await fireEvent.press(screen.getByRole('button', { name: 'بعداً' }));
-    await waitFor(() => expect(screen.queryByTestId('restart-prompt')).toBeNull());
-    expect(repository.getStored()?.language).toBe('fa');
-    expect(forceRTL).toHaveBeenLastCalledWith(true);
-
-    // Next launch resolves the stored Persian language and re-applies direction.
-    const nextBoot = resolveAppearanceSettings(repository.getStored(), 'en');
-    expect(nextBoot.language).toBe('fa');
-    applyDirectionPreference(nextBoot.language);
-    expect(allowRTL).toHaveBeenLastCalledWith(true);
-    expect(forceRTL).toHaveBeenLastCalledWith(true);
-  });
-
-  it('AC-10: Restart now persists the direction preference, then calls Expo.reloadAppAsync()', async () => {
-    const forceRTL = jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => {});
-    const { repository, renderScreen } = setupSettings();
-    await renderScreen();
-
-    await fireEvent.press(screen.getByTestId('appearance-language-fa'));
-    await waitFor(() => expect(repository.getStored()?.language).toBe('fa'));
-
-    await fireEvent.press(screen.getByTestId('restart-prompt-restart'));
-    await waitFor(() => expect(Expo.reloadAppAsync).toHaveBeenCalledTimes(1));
-
-    const reloadMock = Expo.reloadAppAsync as jest.Mock;
-    expect(forceRTL).toHaveBeenLastCalledWith(true);
-    expect(forceRTL.mock.invocationCallOrder.at(-1)).toBeLessThan(
-      reloadMock.mock.invocationCallOrder[0]
-    );
   });
 
   it('AC-7: Rial toggle displays ×10 with Rial labels and restores Toman when off', async () => {
@@ -281,7 +252,7 @@ describe('<SettingsScreen /> appearance section', () => {
     expect(repository.getStored()?.theme).toBe('system');
   });
 
-  it('AC-8: a failed language write rolls back, closes the restart prompt and shows an error', async () => {
+  it('AC-8: a failed language write rolls back the language, live direction and native preference', async () => {
     const { repository, renderScreen } = setupSettings();
     repository.failNextUpdate('write_failed');
     await renderScreen();
@@ -293,8 +264,10 @@ describe('<SettingsScreen /> appearance section', () => {
         screen.getByText('Could not save that change. Your previous setting was restored.')
       ).toBeOnTheScreen()
     );
-    expect(screen.queryByTestId('restart-prompt')).toBeNull();
     expect(screen.getByRole('header', { name: 'Appearance' })).toBeOnTheScreen();
+    expect(
+      StyleSheet.flatten(screen.getByRole('header', { name: 'Appearance' }).props.style)
+    ).toMatchObject({ writingDirection: 'ltr', textAlign: 'start' });
     expect(screen.getByTestId('appearance-language-en').props.accessibilityState.selected).toBe(
       true
     );
@@ -356,6 +329,8 @@ describe('<SettingsScreen /> appearance section', () => {
     expect(
       within(screen.getByTestId('appearance-currency-preview')).getByLabelText('۱۲۵٬۰۰۰ ریال')
     ).toBeOnTheScreen();
-    expect(screen.getByTestId('restart-prompt')).toBeOnTheScreen();
+    expect(
+      StyleSheet.flatten(screen.getByRole('header', { name: 'ظاهر' }).props.style)
+    ).toMatchObject({ writingDirection: 'rtl', textAlign: 'start' });
   });
 });

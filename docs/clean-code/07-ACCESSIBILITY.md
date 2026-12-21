@@ -107,6 +107,8 @@ Minimum **44 × 44 pt** on iOS, **48 × 48 dp** on Android.
 - Screen-reader traversal order is set explicitly when the visual order differs from the
   DOM/tree order.
 - Persian labels read naturally: label the control by its action, not by its icon name.
+- See [`RTL.md`](../RTL.md) for the direction, icon, native-control, and testing
+  contract every UI feature must follow.
 
 ---
 

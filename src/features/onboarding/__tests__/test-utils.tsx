@@ -1,7 +1,6 @@
 import { render, type RenderResult } from '@testing-library/react-native';
 import type { PropsWithChildren, ReactElement } from 'react';
 
-import { AppearanceRestartPrompt } from '@/components/appearance-restart-prompt';
 import { ToastProvider } from '@/components/ui/toast';
 import { createAppearanceWrapper } from '@/lib/appearance/__tests__/test-utils';
 import { LedgerProvider } from '@/lib/finance/ledger-context';
@@ -103,7 +102,6 @@ export type OnboardingScreenOptions = {
   draftStorage?: MemoryDraftStorage;
   appearanceRepository?: MockAppearanceRepository;
   repository?: MockFinanceRepository;
-  includeRestartPrompt?: boolean;
 };
 
 function createOnboardingHarness(options: OnboardingScreenOptions) {
@@ -123,7 +121,6 @@ function createOnboardingHarness(options: OnboardingScreenOptions) {
     createMemoryDraftStorage(options.initialDraft ?? null);
   const draftAdapter: OnboardingDraftStorage =
     createOnboardingDraftStorage(draftStorage);
-  const includeRestartPrompt = options.includeRestartPrompt === true;
 
   const { Wrapper: AppearanceWrapper } = createAppearanceWrapper({
     settings,
@@ -138,10 +135,7 @@ function createOnboardingHarness(options: OnboardingScreenOptions) {
             <OnboardingDraftProvider
               initialLanguage={initialLanguage}
               storage={draftAdapter}>
-              <DraftReadyGate>
-                {children}
-                {includeRestartPrompt ? <AppearanceRestartPrompt /> : null}
-              </DraftReadyGate>
+              <DraftReadyGate>{children}</DraftReadyGate>
             </OnboardingDraftProvider>
           </LedgerProvider>
         </ToastProvider>

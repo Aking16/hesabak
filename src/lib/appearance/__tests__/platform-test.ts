@@ -3,25 +3,14 @@ import { Appearance, I18nManager, Platform } from 'react-native';
 import {
   applyDirectionPreference,
   applyThemeMode,
-  directionChangeNeedsRestart,
-  isDirectionOutOfSync,
   resolveLaunchIsRtl,
 } from '../platform';
 
 const originalPlatformOs = Object.getOwnPropertyDescriptor(Platform, 'OS');
-const originalIsRtl = Object.getOwnPropertyDescriptor(I18nManager, 'isRTL');
 const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
 
 function setPlatformOs(os: string) {
   Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
-}
-
-function setIsRtl(value: boolean) {
-  Object.defineProperty(I18nManager, 'isRTL', {
-    value,
-    configurable: true,
-    writable: true,
-  });
 }
 
 function setDocument(documentElement: { dir: string; lang: string } | undefined) {
@@ -37,9 +26,6 @@ describe('appearance platform helpers', () => {
     jest.restoreAllMocks();
     if (originalPlatformOs) {
       Object.defineProperty(Platform, 'OS', originalPlatformOs);
-    }
-    if (originalIsRtl) {
-      Object.defineProperty(I18nManager, 'isRTL', originalIsRtl);
     }
     if (originalDocument) {
       Object.defineProperty(globalThis, 'document', originalDocument);
@@ -66,16 +52,6 @@ describe('appearance platform helpers', () => {
     expect(forceRTL).toHaveBeenLastCalledWith(false);
   });
 
-  it('AC-5: detects a runtime whose native direction snapshot is out of sync', () => {
-    setIsRtl(false);
-    expect(isDirectionOutOfSync('en')).toBe(false);
-    expect(isDirectionOutOfSync('fa')).toBe(true);
-
-    setIsRtl(true);
-    expect(isDirectionOutOfSync('fa')).toBe(false);
-    expect(isDirectionOutOfSync('en')).toBe(true);
-  });
-
   it('applies direction live on web via the document dir attribute', () => {
     setPlatformOs('web');
     const documentElement = { dir: '', lang: '' };
@@ -84,18 +60,10 @@ describe('appearance platform helpers', () => {
 
     applyDirectionPreference('fa');
     expect(documentElement).toEqual({ dir: 'rtl', lang: 'fa' });
-    expect(isDirectionOutOfSync('fa')).toBe(false);
-    expect(directionChangeNeedsRestart()).toBe(false);
 
     applyDirectionPreference('en');
     expect(documentElement).toEqual({ dir: 'ltr', lang: 'en' });
     expect(forceRTL).not.toHaveBeenCalled();
-  });
-
-  it('needs a restart for direction changes on native only', () => {
-    expect(directionChangeNeedsRestart()).toBe(true);
-    setPlatformOs('web');
-    expect(directionChangeNeedsRestart()).toBe(false);
   });
 
   it('AC-2: maps theme modes onto Appearance.setColorScheme', () => {

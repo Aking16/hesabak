@@ -76,11 +76,16 @@ Details: [`../security/`](../security/).
 ## Blocking — RTL and i18n
 
 - [ ] Logical utilities only (`ms`/`me`/`ps`/`pe`/`start`/`end`/`text-start`)
+- [ ] No `row-reverse` or physical `left`/`right` alignment
+- [ ] `AppText` keeps logical `start`/`center`/`end` and locale `writingDirection`
 - [ ] No hardcoded colours; dark mode works
 - [ ] Persian text has no letter-spacing
 - [ ] Strings centralised, no inline Persian in components
-- [ ] Layout checked in RTL and LTR
-- [ ] Directional icons mirror, logos do not
+- [ ] Layout checked live in RTL and LTR (`fa` ↔ `en`)
+- [ ] Directional icons pass `mirrorInRtl`; logos and non-directional icons do not
+- [ ] Native `@expo/ui` controls pass `layoutDirection` from `isRtl`
+- [ ] RTL tests assert logical alignment/`mirrorInRtl`, not `I18nManager.isRTL`
+- [ ] Read [`../RTL.md`](../RTL.md) for the full manual checklist
 
 ---
 

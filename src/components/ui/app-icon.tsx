@@ -1,8 +1,9 @@
 import { SymbolView, type AndroidSymbol, type SFSymbol } from 'expo-symbols';
-import { View, type ViewProps } from 'react-native';
+import { View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import { tv, type VariantProps } from 'tailwind-variants';
 
 import { useTheme } from '@/hooks/use-theme';
+import { useOptionalI18n } from '@/lib/i18n';
 
 export type AppIconName = {
   ios: SFSymbol;
@@ -35,10 +36,22 @@ export type AppIconProps = {
   tone?: AppIconTone;
   color?: string;
   testID?: string;
+  /** Mirror horizontal direction for RTL locales (e.g. arrows and chevrons). */
+  mirrorInRtl?: boolean;
 };
 
-export function AppIcon({ name, size = 20, tone = 'default', color, testID }: AppIconProps) {
+const RTL_MIRROR_STYLE: StyleProp<ViewStyle> = { transform: [{ scaleX: -1 }] };
+
+export function AppIcon({
+  name,
+  size = 20,
+  tone = 'default',
+  color,
+  testID,
+  mirrorInRtl = false,
+}: AppIconProps) {
   const colors = useTheme();
+  const isRtl = useOptionalI18n()?.isRtl ?? false;
   const tint = color ?? colors[appIconTones[tone]];
   return (
     <SymbolView
@@ -46,6 +59,7 @@ export function AppIcon({ name, size = 20, tone = 'default', color, testID }: Ap
       size={size}
       tintColor={tint}
       testID={testID}
+      style={mirrorInRtl && isRtl ? RTL_MIRROR_STYLE : undefined}
     />
   );
 }
@@ -87,6 +101,8 @@ export type IconTileProps = ViewProps & {
   tone?: IconTileTone;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
+  /** Mirror the inner icon horizontally for RTL locales. */
+  mirrorInRtl?: boolean;
 };
 
 export function IconTile({
@@ -94,6 +110,7 @@ export function IconTile({
   tone = 'neutral',
   size = 'md',
   className,
+  mirrorInRtl = false,
   ...rest
 }: IconTileProps) {
   const iconSize = size === 'sm' ? 18 : size === 'lg' ? 24 : 20;
@@ -103,7 +120,12 @@ export function IconTile({
       className={iconTileStyles({ tone, size, class: className })}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden>
-      <AppIcon name={iconName} size={iconSize} tone={ICON_TILE_ICON_TONE[tone]} />
+      <AppIcon
+        name={iconName}
+        size={iconSize}
+        tone={ICON_TILE_ICON_TONE[tone]}
+        mirrorInRtl={mirrorInRtl}
+      />
     </View>
   );
 }

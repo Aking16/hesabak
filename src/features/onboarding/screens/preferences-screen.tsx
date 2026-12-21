@@ -17,9 +17,9 @@ import type { OnboardingLanguage } from '../types';
 
 /**
  * Step 1 of onboarding: language, calendar and the fixed Toman note. Language
- * changes apply labels/digits live through the appearance provider; a failed
- * save rolls the draft language back and reports it with a toast. The restart
- * prompt for direction flips is mounted by the root layout, never here.
+ * changes apply labels, digits and layout direction live through the
+ * appearance/i18n providers; a failed save rolls the draft language back and
+ * reports it with a toast.
  */
 export function PreferencesScreen() {
   const { t } = useI18n();
