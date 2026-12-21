@@ -19,6 +19,7 @@ import type {
   FinanceErrorCode,
   FinanceResult,
   LedgerData,
+  OnboardingInput,
 } from './types';
 
 export type LedgerStatus = 'loading' | 'ready' | 'error';
@@ -29,6 +30,8 @@ export type LedgerContextValue = {
   error: FinanceErrorCode | null;
   /** Retries loading the stored ledger. */
   reload(): Promise<void>;
+  /** Creates the first ledger. Missing ledger is the onboarding starting state. */
+  completeOnboarding(input: OnboardingInput): Promise<FinanceResult<LedgerData>>;
   saveAccount(input: AccountInput): Promise<FinanceResult<LedgerData>>;
   updateAccount(
     id: string,
@@ -78,6 +81,7 @@ export function LedgerProvider({
   );
   const dataRef = useRef(data);
   const mountedRef = useRef(true);
+  const completingRef = useRef<Promise<FinanceResult<LedgerData>> | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -144,6 +148,29 @@ export function LedgerProvider({
     [commit]
   );
 
+  const completeOnboarding = useCallback(
+    (input: OnboardingInput): Promise<FinanceResult<LedgerData>> => {
+      const pending = completingRef.current;
+      if (pending) return pending;
+
+      const completion = (async (): Promise<FinanceResult<LedgerData>> => {
+        try {
+          const result = await repository.completeOnboarding(input);
+          if (result.ok && mountedRef.current) {
+            commit(result.data);
+          }
+          return result;
+        } finally {
+          completingRef.current = null;
+        }
+      })();
+
+      completingRef.current = completion;
+      return completion;
+    },
+    [commit, repository]
+  );
+
   const saveAccount = useCallback(
     (input: AccountInput) => mutate(() => repository.saveAccount(input)),
     [mutate, repository]
@@ -194,6 +221,7 @@ export function LedgerProvider({
       status,
       error,
       reload,
+      completeOnboarding,
       saveAccount,
       updateAccount,
       archiveAccount,
@@ -210,6 +238,7 @@ export function LedgerProvider({
       status,
       error,
       reload,
+      completeOnboarding,
       saveAccount,
       updateAccount,
       archiveAccount,

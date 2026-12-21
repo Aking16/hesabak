@@ -6,15 +6,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { AppearanceRestartPrompt } from '@/components/appearance-restart-prompt';
+import { RootGate } from '@/components/shell/root-gate';
 import { ToastProvider } from '@/components/ui/toast';
 import { Fonts } from '@/constants/theme';
+import { OnboardingDraftProvider } from '@/features/onboarding/hooks/onboarding-draft-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import {
   AppearanceProvider,
   useAppearance,
 } from '@/lib/appearance/appearance-context';
 import { applyDirectionPreference, applyThemeMode } from '@/lib/appearance/platform';
-import { LedgerProvider } from '@/lib/finance/ledger-context';
+import { LedgerProvider, useLedger } from '@/lib/finance/ledger-context';
 import { I18nProvider, detectDeviceLanguage, useT } from '@/lib/i18n';
 import { resolveAppearanceSettings } from '@/lib/settings/appearance-schema';
 import { appearanceRepository } from '@/lib/settings/ledger-appearance-repository';
@@ -47,6 +49,15 @@ type BootState = {
  * value the NEXT reload will read (self-heals stored settings / device locale).
  */
 let launchDirectionApplied = false;
+
+/**
+ * The entry route is the anchor of the root stack. Protected deep links that
+ * fall back to it always resolve through `index` instead of landing on an
+ * empty stack.
+ */
+export const unstable_settings = {
+  anchor: 'index',
+};
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(FONT_MAP);
@@ -103,8 +114,10 @@ function RootProviders() {
     <I18nProvider locale={language}>
       <ToastProvider>
         <LedgerProvider>
-          <RootNavigator />
-          <AppearanceRestartPrompt />
+          <OnboardingDraftProvider initialLanguage={language}>
+            <RootNavigator />
+            <AppearanceRestartPrompt />
+          </OnboardingDraftProvider>
         </LedgerProvider>
       </ToastProvider>
     </I18nProvider>
@@ -138,9 +151,13 @@ function buildNavigationTheme(scheme: 'light' | 'dark'): Theme {
 
 function RootNavigator() {
   const t = useT();
+  const ledger = useLedger();
   const scheme = resolveScheme(useColorScheme());
   const colors = nativeColors[scheme];
   const navigationTheme = useMemo(() => buildNavigationTheme(scheme), [scheme]);
+  const completed =
+    ledger.status === 'ready' &&
+    ledger.data?.ledger.onboardingComplete === true;
 
   const detailScreenOptions = {
     headerShown: true,
@@ -159,69 +176,78 @@ function RootNavigator() {
   } as const;
 
   return (
-    <ThemeProvider value={navigationTheme}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="index" options={{ headerShown: false }} />
+    <RootGate>
+      <ThemeProvider value={navigationTheme}>
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
+          <Stack.Screen name="index" options={{ headerShown: false }} />
 
-        <Stack.Screen
-          name="transactions/new"
-          options={{ ...formScreenOptions, title: t('routes.transactionsNew') }}
-        />
-        <Stack.Screen
-          name="transactions/[id]"
-          options={{ ...formScreenOptions, title: t('routes.transactionsEdit') }}
-        />
-        <Stack.Screen
-          name="accounts/index"
-          options={{ ...detailScreenOptions, title: t('routes.accounts') }}
-        />
-        <Stack.Screen
-          name="accounts/[id]"
-          options={{ ...detailScreenOptions, title: t('routes.accountDetail') }}
-        />
-        <Stack.Screen
-          name="categories"
-          options={{ ...detailScreenOptions, title: t('routes.categories') }}
-        />
-        <Stack.Screen
-          name="budgets"
-          options={{ ...detailScreenOptions, title: t('routes.budgets') }}
-        />
-        <Stack.Screen
-          name="recurring/index"
-          options={{ ...detailScreenOptions, title: t('routes.recurring') }}
-        />
-        <Stack.Screen
-          name="recurring/new"
-          options={{ ...formScreenOptions, title: t('routes.recurringNew') }}
-        />
-        <Stack.Screen
-          name="recurring/[id]"
-          options={{ ...detailScreenOptions, title: t('routes.recurringDetail') }}
-        />
-        <Stack.Screen
-          name="jobs/index"
-          options={{ ...detailScreenOptions, title: t('routes.jobs') }}
-        />
-        <Stack.Screen
-          name="jobs/new"
-          options={{ ...formScreenOptions, title: t('routes.jobNew') }}
-        />
-        <Stack.Screen
-          name="jobs/[id]"
-          options={{ ...detailScreenOptions, title: t('routes.jobDetail') }}
-        />
-        <Stack.Screen
-          name="hours/new"
-          options={{ ...formScreenOptions, title: t('routes.hoursNew') }}
-        />
-        <Stack.Screen
-          name="__design"
-          options={{ ...detailScreenOptions, title: t('design.title') }}
-        />
-      </Stack>
-    </ThemeProvider>
+          <Stack.Protected guard={completed} redirectTo="(onboarding)">
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+
+            <Stack.Screen
+              name="transactions/new"
+              options={{ ...formScreenOptions, title: t('routes.transactionsNew') }}
+            />
+            <Stack.Screen
+              name="transactions/[id]"
+              options={{ ...formScreenOptions, title: t('routes.transactionsEdit') }}
+            />
+            <Stack.Screen
+              name="accounts/index"
+              options={{ ...detailScreenOptions, title: t('routes.accounts') }}
+            />
+            <Stack.Screen
+              name="accounts/[id]"
+              options={{ ...detailScreenOptions, title: t('routes.accountDetail') }}
+            />
+            <Stack.Screen
+              name="categories"
+              options={{ ...detailScreenOptions, title: t('routes.categories') }}
+            />
+            <Stack.Screen
+              name="budgets"
+              options={{ ...detailScreenOptions, title: t('routes.budgets') }}
+            />
+            <Stack.Screen
+              name="recurring/index"
+              options={{ ...detailScreenOptions, title: t('routes.recurring') }}
+            />
+            <Stack.Screen
+              name="recurring/new"
+              options={{ ...formScreenOptions, title: t('routes.recurringNew') }}
+            />
+            <Stack.Screen
+              name="recurring/[id]"
+              options={{ ...detailScreenOptions, title: t('routes.recurringDetail') }}
+            />
+            <Stack.Screen
+              name="jobs/index"
+              options={{ ...detailScreenOptions, title: t('routes.jobs') }}
+            />
+            <Stack.Screen
+              name="jobs/new"
+              options={{ ...formScreenOptions, title: t('routes.jobNew') }}
+            />
+            <Stack.Screen
+              name="jobs/[id]"
+              options={{ ...detailScreenOptions, title: t('routes.jobDetail') }}
+            />
+            <Stack.Screen
+              name="hours/new"
+              options={{ ...formScreenOptions, title: t('routes.hoursNew') }}
+            />
+            <Stack.Screen
+              name="__design"
+              options={{ ...detailScreenOptions, title: t('design.title') }}
+            />
+          </Stack.Protected>
+
+          <Stack.Protected guard={!completed} redirectTo="(tabs)">
+            <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
+          </Stack.Protected>
+        </Stack>
+      </ThemeProvider>
+    </RootGate>
   );
 }
