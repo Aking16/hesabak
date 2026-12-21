@@ -208,11 +208,11 @@ Fixtures: `emptyLedgerState`, `seededCategories`, `completedLedgerFixture`.
 
 ## Tasks
 
-- [ ] Onboarding draft state + persistence hook.
-- [ ] 2 screens (Preferences, First account) + step indicator + validation messages.
-- [ ] `completeOnboarding` repository mutation + seed categories.
-- [ ] Root gate wiring (`onboardingComplete`) and resume behavior.
-- [ ] Tests per mapping.
+- [x] Onboarding draft state + persistence hook.
+- [x] 2 screens (Preferences, First account) + step indicator + validation messages.
+- [x] `completeOnboarding` repository mutation + seed categories.
+- [x] Root gate wiring (`onboardingComplete`) and resume behavior.
+- [x] Tests per mapping.
 
 ## References
 

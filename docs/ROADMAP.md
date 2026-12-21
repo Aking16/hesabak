@@ -14,6 +14,7 @@ Order of work, branch names, prerequisites, and known risks. Specs live in
 | 1 | i18n foundation: `src/lib/i18n/*` (fa/en, provider, formatters), wired into routes/auth; 26 tests green | done |
 | 2 | Appearance + Settings appearance section: theme override, font size, language switch + launch direction/restart prompt, Rial display, AsyncStorage settings slice; 29 suites / 217 tests green | done |
 | 3 | Finance core + Accounts/Categories: calendar + periods, validators, selectors, ledger repository/mutations, explicit-calendar formatters, accounts/categories screens & routes; 38 suites / 354 tests green | done |
+| 4 | Onboarding: 2-screen first-run flow (Preferences, First account), draft persistence/resume, `completeOnboarding` with seeded categories, root ledger gate + protected deep links; 45 suites / 458 tests green | done |
 | — | Architecture, mock data, testing, git, security, clean-code docs | done |
 | — | Product docs: overview, glossary, decisions, data model, localization, specs | done (this set) |
 
@@ -90,8 +91,8 @@ afterwards (see [`security/07-DEPENDENCIES-AND-SUPPLY-CHAIN.md`](./security/07-D
   `feature/finance-core`.
 - `src/components/app-tabs.tsx` and `app-tabs.web.tsx` have 2 tabs
   (`index`, `explore`) → 5 tabs in step 8.
-- `src/app/_layout.tsx` gates on auth session → gate on
-  `onboardingComplete` / ledger load in step 3; keep auth routes unmounted
+- `src/app/_layout.tsx` gates on auth session → now gates on
+  `onboardingComplete` / ledger load (step 3); auth routes stay unmounted
   (files remain for backend phase).
 - Auth mock stores plaintext passwords in memory — dev stub only; never persist.
 - `src/app/(tabs)/explore.tsx` and related demo components removed in step 8.
