@@ -1,0 +1,325 @@
+import { act, render, waitFor } from '@testing-library/react-native';
+import { useEffect } from 'react';
+
+import {
+  LedgerProvider,
+  useLedger,
+  type LedgerContextValue,
+} from '../ledger-context';
+import { emptyLedgerState, seededCategories } from '../mock/fixtures';
+import {
+  createMockFinanceRepository,
+  type MockFinanceRepository,
+} from '../mock/finance-repository.mock';
+import type {
+  Category,
+  FinanceResult,
+  LedgerData,
+  OnboardingInput,
+} from '../types';
+
+type LedgerProbeRef = { current: LedgerContextValue | null };
+
+/**
+ * Captures the live context value on every render so tests can invoke context
+ * methods and assert on committed state without relying on UI snapshots.
+ */
+function LedgerProbe({ probeRef }: { probeRef: LedgerProbeRef }) {
+  const ledger = useLedger();
+  useEffect(() => {
+    probeRef.current = ledger;
+  }, [ledger, probeRef]);
+  return null;
+}
+
+async function renderLedger(options: {
+  initialData: LedgerData | null;
+  repository: MockFinanceRepository;
+}) {
+  const probeRef: LedgerProbeRef = { current: null };
+  const utils = await render(
+    <LedgerProvider
+      initialData={options.initialData}
+      repository={options.repository}>
+      <LedgerProbe probeRef={probeRef} />
+    </LedgerProvider>
+  );
+
+  const getLedger = (): LedgerContextValue => {
+    const current = probeRef.current;
+    if (!current) throw new Error('LedgerProbe did not render');
+    return current;
+  };
+
+  return { ...utils, getLedger };
+}
+
+function expectOk(result: FinanceResult<LedgerData>): LedgerData {
+  if (!result.ok) throw new Error(`Expected ok, got ${result.error}`);
+  return result.data;
+}
+
+function requireData(data: LedgerData | null): LedgerData {
+  if (!data) throw new Error('Expected ledger data to be present');
+  return data;
+}
+
+function categoryContent(category: Category) {
+  return {
+    id: category.id,
+    kind: category.kind,
+    nameKey: category.nameKey,
+    name: category.name,
+    color: category.color,
+    icon: category.icon,
+    archived: category.archived,
+    sortOrder: category.sortOrder,
+  };
+}
+
+const onboardingInput: OnboardingInput = {
+  language: 'fa',
+  calendar: 'jalali',
+  profileName: '  Sara  ',
+  account: { name: '  Main cash ', type: 'cash', openingBalance: -25000 },
+};
+
+describe('LedgerProvider.completeOnboarding', () => {
+  it('AC-6: creates a complete seeded ledger from a null starting state', async () => {
+    const repository = createMockFinanceRepository({ initial: null });
+    const { getLedger } = await renderLedger({
+      initialData: null,
+      repository,
+    });
+
+    expect(getLedger().data).toBeNull();
+    expect(getLedger().status).toBe('ready');
+    expect(repository.getStored()).toBeNull();
+
+    let result!: FinanceResult<LedgerData>;
+    await act(async () => {
+      result = await getLedger().completeOnboarding(onboardingInput);
+    });
+
+    const returned = expectOk(result);
+    await waitFor(() => {
+      expect(getLedger().data).not.toBeNull();
+    });
+
+    const context = getLedger();
+    expect(context.status).toBe('ready');
+    expect(context.error).toBeNull();
+    const data = requireData(context.data);
+
+    expect(data).toEqual(returned);
+    expect(data.ledger).toMatchObject({
+      schemaVersion: 1,
+      profileName: 'Sara',
+      calendar: 'jalali',
+      currency: 'toman',
+      onboardingComplete: true,
+    });
+    expect(data.settings).toMatchObject({
+      language: 'fa',
+      theme: 'system',
+      fontScale: 'medium',
+      currencyDisplay: 'toman',
+      appLockEnabled: false,
+    });
+
+    expect(data.accounts).toHaveLength(1);
+    expect(data.accounts[0]).toMatchObject({
+      name: 'Main cash',
+      type: 'cash',
+      openingBalance: -25000,
+      archived: false,
+      sortOrder: 0,
+    });
+    expect(typeof data.accounts[0].id).toBe('string');
+    expect(data.accounts[0].id.length).toBeGreaterThan(0);
+
+    expect(data.categories.map(categoryContent)).toEqual(
+      seededCategories.map(categoryContent)
+    );
+    expect(data.categories).toHaveLength(seededCategories.length);
+    expect(
+      data.categories.filter((category) => category.kind === 'expense')
+    ).toHaveLength(
+      seededCategories.filter((category) => category.kind === 'expense').length
+    );
+    expect(
+      data.categories.filter((category) => category.kind === 'income')
+    ).toHaveLength(
+      seededCategories.filter((category) => category.kind === 'income').length
+    );
+
+    expect(data.transactions).toEqual([]);
+    expect(data.recurringRules).toEqual([]);
+    expect(data.jobs).toEqual([]);
+    expect(data.hourLogs).toEqual([]);
+    expect(data.budgets).toEqual([]);
+
+    expect(repository.getStored()).toEqual(data);
+    expect(repository.getStored()).toBe(data);
+  });
+
+  it('allows an empty profile name and a zero opening balance', async () => {
+    const repository = createMockFinanceRepository({ initial: null });
+    const { getLedger } = await renderLedger({
+      initialData: null,
+      repository,
+    });
+
+    const input: OnboardingInput = {
+      language: 'en',
+      calendar: 'gregorian',
+      profileName: '   ',
+      account: { name: 'Cash', type: 'cash', openingBalance: 0 },
+    };
+
+    let result!: FinanceResult<LedgerData>;
+    await act(async () => {
+      result = await getLedger().completeOnboarding(input);
+    });
+
+    const returned = expectOk(result);
+    const context = getLedger();
+    const data = requireData(context.data);
+
+    expect(data.ledger.profileName).toBe('');
+    expect(data.ledger.onboardingComplete).toBe(true);
+    expect(data.accounts).toHaveLength(1);
+    expect(data.accounts[0].openingBalance).toBe(0);
+    expect(data.accounts[0].name).toBe('Cash');
+    expect(data).toEqual(returned);
+    expect(repository.getStored()).toEqual(data);
+  });
+
+  it('is idempotent when the ledger already exists', async () => {
+    const repository = createMockFinanceRepository({
+      initial: emptyLedgerState,
+    });
+    const { getLedger } = await renderLedger({
+      initialData: emptyLedgerState,
+      repository,
+    });
+
+    const before = getLedger().data;
+    expect(before).toBe(emptyLedgerState);
+
+    let result!: FinanceResult<LedgerData>;
+    await act(async () => {
+      result = await getLedger().completeOnboarding(onboardingInput);
+    });
+
+    expect(result.ok).toBe(true);
+    const returned = expectOk(result);
+    expect(returned).toBe(emptyLedgerState);
+
+    const context = getLedger();
+    const data = requireData(context.data);
+    expect(data).toBe(emptyLedgerState);
+    expect(data.ledger.onboardingComplete).toBe(true);
+    expect(data.accounts).toHaveLength(1);
+    expect(data.accounts[0].name).toBe('Main account');
+    expect(data.categories).toHaveLength(seededCategories.length);
+    expect(new Set(data.categories.map((category) => category.id)).size).toBe(
+      data.categories.length
+    );
+    expect(data.categories.map(categoryContent)).toEqual(
+      seededCategories.map(categoryContent)
+    );
+    expect(repository.getStored()).toBe(emptyLedgerState);
+  });
+
+  it('returns the error without committing on failure and can retry', async () => {
+    const repository = createMockFinanceRepository({ initial: null });
+    const { getLedger } = await renderLedger({
+      initialData: null,
+      repository,
+    });
+
+    repository.failNextMutation('write_failed');
+
+    let failed!: FinanceResult<LedgerData>;
+    await act(async () => {
+      failed = await getLedger().completeOnboarding(onboardingInput);
+    });
+
+    expect(failed).toEqual({ ok: false, error: 'write_failed' });
+    expect(getLedger().data).toBeNull();
+    expect(getLedger().status).toBe('ready');
+    expect(getLedger().error).toBeNull();
+    expect(repository.getStored()).toBeNull();
+
+    let retried!: FinanceResult<LedgerData>;
+    await act(async () => {
+      retried = await getLedger().completeOnboarding(onboardingInput);
+    });
+
+    const returned = expectOk(retried);
+    await waitFor(() => {
+      expect(getLedger().data).not.toBeNull();
+    });
+    const context = getLedger();
+    const data = requireData(context.data);
+    expect(context.status).toBe('ready');
+    expect(context.error).toBeNull();
+    expect(data).toEqual(returned);
+    expect(data.ledger.profileName).toBe('Sara');
+    expect(repository.getStored()).toEqual(data);
+  });
+
+  it('shares one in-flight completion across double calls', async () => {
+    const repository = createMockFinanceRepository({ initial: null });
+    const originalComplete = repository.completeOnboarding.bind(repository);
+    let releaseGate!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      releaseGate = resolve;
+    });
+    const completeSpy = jest.fn(
+      async (input: OnboardingInput): Promise<FinanceResult<LedgerData>> => {
+        await gate;
+        return originalComplete(input);
+      }
+    );
+    repository.completeOnboarding = completeSpy;
+
+    const { getLedger } = await renderLedger({
+      initialData: null,
+      repository,
+    });
+
+    let first!: Promise<FinanceResult<LedgerData>>;
+    let second!: Promise<FinanceResult<LedgerData>>;
+    await act(async () => {
+      const { completeOnboarding } = getLedger();
+      first = completeOnboarding(onboardingInput);
+      second = completeOnboarding(onboardingInput);
+    });
+
+    expect(completeSpy).toHaveBeenCalledTimes(1);
+    expect(second).toBe(first);
+    expect(getLedger().data).toBeNull();
+
+    releaseGate();
+    let firstResult!: FinanceResult<LedgerData>;
+    let secondResult!: FinanceResult<LedgerData>;
+    await act(async () => {
+      firstResult = await first;
+      secondResult = await second;
+    });
+
+    expect(completeSpy).toHaveBeenCalledTimes(1);
+    expect(secondResult).toEqual(firstResult);
+    const returned = expectOk(secondResult);
+    await waitFor(() => {
+      expect(getLedger().data).not.toBeNull();
+    });
+    const context = getLedger();
+    const data = requireData(context.data);
+    expect(data).toEqual(returned);
+    expect(data.accounts).toHaveLength(1);
+    expect(repository.getStored()).toEqual(data);
+  });
+});
