@@ -6,6 +6,24 @@ short-lived branch.**
 Commit message format is defined in [`COMMIT_CONVENTION.md`](./COMMIT_CONVENTION.md)
 and is not repeated here. Read it before committing.
 
+> **Hard rule for humans and agents:** never commit directly to `dev` or `main`.
+> Every change — feature, bug fix, test-only, documentation, chore, or follow-up
+> requested after a task is "done" — goes on its own short-lived branch created
+> from up-to-date `dev`, and reaches `dev` only through a pull request. Do not
+> finish a task by committing on `dev`. If a commit lands on local `dev` before
+> it is pushed, move it to a branch and reset local `dev` to `origin/dev`:
+
+```bash
+git switch -c feature/<slug>
+git switch dev
+git reset --hard origin/dev
+git switch feature/<slug>
+git push -u origin feature/<slug>
+```
+
+Never force-push `dev` to rewrite shared history; if a commit was already pushed
+to `dev`, coordinate with the maintainer and revert it through a PR.
+
 ---
 
 ## Branch model
@@ -21,7 +39,7 @@ feature/x       ●─●        ●─●                   (short-lived, one f
 | Branch | Purpose | Who may push | Merge target |
 | --- | --- | --- | --- |
 | `main` | shippable releases, tagged | nobody directly — merge from `dev` only | — |
-| `dev` | integration of finished features | via PR/merge only | `main` on approval |
+| `dev` | integration of finished features | via PR only; no direct commits or pushes | `main` on approval |
 | `feature/<slug>` | one feature | author | `dev` |
 | `fix/<slug>` | one bug fix | author | `dev` |
 | `test/<slug>` | test-only work | author | `dev` |
@@ -112,22 +130,26 @@ git push --force-with-lease    # only on your own feature branch
 
 ## Merging into `dev`
 
-Use a **merge commit**, not squash:
+All merges into `dev` happen through a **GitHub pull request** from a
+short-lived branch. `dev` receives changes only through PR merges; never merge
+locally and push directly to `dev`.
+
+1. Push the short-lived branch and open a PR targeting `dev` (never `main`).
+2. Wait for review and required checks.
+3. Merge using **Create a merge commit** — not squash, not rebase:
 
 ```bash
-git switch dev
-git pull --ff-only
-git merge --no-ff feature/<slug>
-git push origin dev
+gh pr merge <number> --merge --delete-branch
 ```
 
 Why not squash: the convention requires granular commits (`📦 NEW:` types, then
 `📦 NEW:` mock, then `🤖 TEST:` tests). Squashing destroys that history and makes
 `git revert` and `git bisect` useless.
 
-Delete the branch after merge:
+Delete the branch after merge (GitHub can do this automatically on merge):
 
 ```bash
+git fetch --prune
 git branch -d feature/<slug>
 git push origin --delete feature/<slug>
 ```
@@ -232,9 +254,10 @@ does not remove it from history, and history is public the moment it is pushed.
 
 ## Checklist
 
-- [ ] Branch created from `dev`, named `feature|fix|test|docs|chore/<slug>`
+- [ ] Branch created from up-to-date `dev`, named `feature|fix|test|docs|chore/<slug>`
 - [ ] Commits are single-concern and follow the convention
 - [ ] Branch rebased on `dev` and pushed to the remote
+- [ ] No commits made directly on `dev` or `main`
 - [ ] PR targets `dev`, never `main`
 - [ ] `main` untouched without approval
 - [ ] No secrets, no generated files, no native folders

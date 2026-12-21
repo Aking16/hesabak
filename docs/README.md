@@ -47,7 +47,7 @@ cases, numbered acceptance criteria, and test mapping.
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | deciding where code lives |
 | [`MOCK_DATA.md`](./MOCK_DATA.md) | writing fixtures or swapping a repository |
 | [`TESTING.md`](./TESTING.md) | writing Jest or Maestro tests |
-| [`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md) | branching, committing, merging |
+| [`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md) | branching, PR-only commits to `dev`, merging |
 | [`COMMIT_CONVENTION.md`](./COMMIT_CONVENTION.md) | writing a commit message |
 | [`security/`](./security/) | any auth, storage, input, network, dependency, or privacy work |
 | [`clean-code/`](./clean-code/) | writing or reviewing code |

@@ -1,5 +1,10 @@
 # Commit Convention
 
+**Branch rule:** commits belong on a short-lived branch created from up-to-date
+`dev`, never directly on `dev` or `main`. Open a PR targeting `dev` for every
+change, including docs and follow-up fixes. See
+[`GIT_WORKFLOW.md`](./GIT_WORKFLOW.md).
+
 Use these exact Git Commit Messages. Small footprint is critical.
 
 ## Allowed Commit Formats (Strict — Do Not Invent New Prefixes)
