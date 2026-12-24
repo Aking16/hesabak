@@ -58,7 +58,7 @@ export function QuickAddSheet({ visible, onDismiss }: QuickAddSheetProps) {
               onDismiss();
               router.push({
                 pathname: '/transactions/new',
-                params: { kind: row.kind },
+                params: { kind: row.kind, from: 'quick-add' },
               });
             }}
             accessibilityRole="button"
