@@ -21,6 +21,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import { TextField } from '@/components/ui/text-field';
 import { useToast } from '@/components/ui/toast';
+import { todayDateString } from '@/lib/finance/calendar';
 import { formatNumber, formatDate, useI18n } from '@/lib/i18n';
 import { nativeColors, resolveScheme } from '@/theme/native-colors';
 
@@ -73,7 +74,7 @@ export function DesignGalleryScreen() {
   const [pickerVisible, setPickerVisible] = useState(false);
   const [pickerValue, setPickerValue] = useState<'day' | 'week' | 'month'>('month');
   const [dateVisible, setDateVisible] = useState(false);
-  const [dateValue, setDateValue] = useState(() => new Date());
+  const [dateValue, setDateValue] = useState(() => todayDateString());
 
   const handleDemoPress = () => {
     showToast(t('design.toastMessage'), { tone: 'success' });
@@ -402,6 +403,8 @@ export function DesignGalleryScreen() {
         onDismiss={() => setDateVisible(false)}
         title={t('design.dateTitle')}
         value={dateValue}
+        calendar={locale === 'fa' ? 'jalali' : 'gregorian'}
+        maximumDate={todayDateString()}
         onConfirm={setDateValue}
       />
     </View>
