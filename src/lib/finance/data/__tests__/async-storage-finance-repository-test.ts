@@ -730,3 +730,158 @@ describe('AsyncStorageFinanceRepository categories (AC-8, AC-9)', () => {
     ).toBe(false);
   });
 });
+
+describe('AsyncStorageFinanceRepository transactions (AC-1, AC-2, AC-3, AC-6, AC-9)', () => {
+  it('saves, updates, and deletes expenses with typed errors and no writes on failure', async () => {
+    const { repository, control } = createRepository(
+      storedLedger(populatedLedgerData)
+    );
+    const saved = expectOk(
+      await repository.saveTransaction({
+        type: 'expense',
+        amount: 90000,
+        accountId: 'acct_cash',
+        categoryId: 'expense:food',
+        date: '2025-12-20',
+        note: '  Lunch ',
+      })
+    );
+    const created = saved.transactions.find((item) => item.id === 'txn_1');
+    expect(created).toEqual({
+      id: 'txn_1',
+      type: 'expense',
+      amount: 90000,
+      accountId: 'acct_cash',
+      categoryId: 'expense:food',
+      recurringId: null,
+      occurrenceDate: null,
+      date: '2025-12-20',
+      note: 'Lunch',
+      createdAt: FIXTURE_TIMESTAMP,
+    });
+    expect(control.setCalls).toEqual([LEDGER_STORAGE_KEY]);
+    const loaded = await loadLedger(repository);
+    expect(loaded).toEqual(saved);
+
+    const updated = expectOk(
+      await repository.updateTransaction('txn_1', {
+        type: 'expense',
+        amount: 95000,
+        accountId: 'acct_bank',
+        categoryId: null,
+        date: '2025-12-21',
+        note: null,
+      })
+    );
+    expect(
+      updated.transactions.find((item) => item.id === 'txn_1')
+    ).toMatchObject({
+      amount: 95000,
+      accountId: 'acct_bank',
+      categoryId: null,
+      date: '2025-12-21',
+      note: null,
+      createdAt: FIXTURE_TIMESTAMP,
+    });
+
+    const deleted = expectOk(await repository.deleteTransaction('txn_1'));
+    expect(deleted.transactions.some((item) => item.id === 'txn_1')).toBe(false);
+    expect(control.setCalls).toHaveLength(3);
+
+    const writesBefore = control.setCalls.length;
+    await expect(
+      repository.updateTransaction('txn_missing', {
+        type: 'expense',
+        amount: 1000,
+        accountId: 'acct_cash',
+        categoryId: null,
+        date: '2025-12-21',
+        note: null,
+      })
+    ).resolves.toEqual({ ok: false, error: 'transaction_not_found' });
+    await expect(repository.deleteTransaction('txn_missing')).resolves.toEqual({
+      ok: false,
+      error: 'transaction_not_found',
+    });
+    await expect(
+      repository.saveTransaction({
+        type: 'expense',
+        amount: 0,
+        accountId: 'acct_cash',
+        categoryId: 'expense:food',
+        date: '2025-12-21',
+        note: null,
+      })
+    ).resolves.toEqual({ ok: false, error: 'transaction_amount_zero' });
+    await expect(
+      repository.saveTransaction({
+        type: 'expense',
+        amount: 1000,
+        accountId: 'acct_cash',
+        categoryId: 'expense:food',
+        date: '2027-01-01',
+        note: null,
+      })
+    ).resolves.toEqual({ ok: false, error: 'transaction_date_future' });
+    expect(control.setCalls.length).toBe(writesBefore);
+    expect(await loadLedger(repository)).toEqual(deleted);
+  });
+
+  it('saves transfers as paired legs and deletes both legs from either id', async () => {
+    const { repository, control, setIdCounter } = createRepository(
+      storedLedger(populatedLedgerData)
+    );
+    setIdCounter(100);
+    const saved = expectOk(
+      await repository.saveTransaction({
+        type: 'transfer',
+        fromAccountId: 'acct_cash',
+        toAccountId: 'acct_bank',
+        amount: 75000,
+        date: '2025-12-22',
+        note: null,
+      })
+    );
+    const legs = saved.transactions.filter(
+      (item) => item.type === 'transfer' && item.date === '2025-12-22'
+    );
+    expect(legs).toHaveLength(2);
+    const transferIds = new Set(
+      legs.map((item) => (item.type === 'transfer' ? item.transferId : ''))
+    );
+    expect(transferIds.size).toBe(1);
+    expect(
+      legs.filter((item) => item.type === 'transfer' && item.direction === 'out')
+    ).toHaveLength(1);
+    expect(
+      legs.filter((item) => item.type === 'transfer' && item.direction === 'in')
+    ).toHaveLength(1);
+    expect(control.setCalls).toEqual([LEDGER_STORAGE_KEY]);
+
+    const legId = legs[0]?.id;
+    if (!legId) throw new Error('Expected a saved transfer leg');
+    const deleted = expectOk(await repository.deleteTransaction(legId));
+    expect(
+      deleted.transactions.filter(
+        (item) => item.type === 'transfer' && transferIds.has(item.transferId)
+      )
+    ).toEqual([]);
+    expect(await loadLedger(repository)).toEqual(deleted);
+  });
+
+  it('requires onboarding before saving transactions', async () => {
+    const { repository, control } = createRepository();
+
+    await expect(
+      repository.saveTransaction({
+        type: 'expense',
+        amount: 1000,
+        accountId: 'acct_main',
+        categoryId: null,
+        date: '2025-12-20',
+        note: null,
+      })
+    ).resolves.toEqual({ ok: false, error: 'ledger_missing' });
+    expect(control.setCalls).toEqual([]);
+  });
+});

@@ -6,7 +6,11 @@ import {
   useLedger,
   type LedgerContextValue,
 } from '../ledger-context';
-import { emptyLedgerState, seededCategories } from '../mock/fixtures';
+import {
+  emptyLedgerState,
+  populatedLedgerData,
+  seededCategories,
+} from '../mock/fixtures';
 import {
   createMockFinanceRepository,
   type MockFinanceRepository,
@@ -321,5 +325,123 @@ describe('LedgerProvider.completeOnboarding', () => {
     expect(data).toEqual(returned);
     expect(data.accounts).toHaveLength(1);
     expect(repository.getStored()).toEqual(data);
+  });
+});
+
+describe('LedgerProvider transaction commands (AC-1, AC-2, AC-3)', () => {
+  it('saves, updates, and deletes transactions and commits each snapshot', async () => {
+    const repository = createMockFinanceRepository({
+      initial: populatedLedgerData,
+    });
+    const { getLedger } = await renderLedger({
+      initialData: populatedLedgerData,
+      repository,
+    });
+
+    let saved!: FinanceResult<LedgerData>;
+    await act(async () => {
+      saved = await getLedger().saveTransaction({
+        type: 'expense',
+        amount: 45000,
+        accountId: 'acct_cash',
+        categoryId: 'expense:food',
+        date: '2026-01-15',
+        note: '  Coffee ',
+      });
+    });
+    const savedData = expectOk(saved);
+    await waitFor(() => {
+      expect(getLedger().data).toEqual(savedData);
+    });
+    expect(repository.getStored()).toEqual(savedData);
+    const created = savedData.transactions.find(
+      (item) =>
+        item.type === 'expense' &&
+        item.date === '2026-01-15' &&
+        item.amount === 45000
+    );
+    if (!created) throw new Error('Expected the new expense');
+    expect(created).toMatchObject({
+      amount: 45000,
+      accountId: 'acct_cash',
+      categoryId: 'expense:food',
+      note: 'Coffee',
+    });
+
+    let updated!: FinanceResult<LedgerData>;
+    await act(async () => {
+      updated = await getLedger().updateTransaction(created.id, {
+        type: 'expense',
+        amount: 50000,
+        accountId: 'acct_bank',
+        categoryId: 'expense:transport',
+        date: '2026-01-16',
+        note: null,
+      });
+    });
+    const updatedData = expectOk(updated);
+    await waitFor(() => {
+      expect(getLedger().data).toEqual(updatedData);
+    });
+    expect(repository.getStored()).toEqual(updatedData);
+    expect(
+      updatedData.transactions.find((item) => item.id === created.id)
+    ).toMatchObject({
+      amount: 50000,
+      accountId: 'acct_bank',
+      categoryId: 'expense:transport',
+      date: '2026-01-16',
+      note: null,
+    });
+
+    let deleted!: FinanceResult<LedgerData>;
+    await act(async () => {
+      deleted = await getLedger().deleteTransaction(created.id);
+    });
+    const deletedData = expectOk(deleted);
+    await waitFor(() => {
+      expect(getLedger().data).toEqual(deletedData);
+    });
+    expect(repository.getStored()).toEqual(deletedData);
+    expect(
+      deletedData.transactions.some((item) => item.id === created.id)
+    ).toBe(false);
+  });
+
+  it('keeps the committed snapshot when a transaction command fails', async () => {
+    const repository = createMockFinanceRepository({
+      initial: populatedLedgerData,
+    });
+    const { getLedger } = await renderLedger({
+      initialData: populatedLedgerData,
+      repository,
+    });
+    const before = getLedger().data;
+
+    let invalid!: FinanceResult<LedgerData>;
+    await act(async () => {
+      invalid = await getLedger().saveTransaction({
+        type: 'expense',
+        amount: 0,
+        accountId: 'acct_cash',
+        categoryId: 'expense:food',
+        date: '2026-01-15',
+        note: null,
+      });
+    });
+    expect(invalid).toEqual({ ok: false, error: 'transaction_amount_zero' });
+    expect(getLedger().data).toBe(before);
+    expect(getLedger().status).toBe('ready');
+    expect(repository.getStored()).toBe(populatedLedgerData);
+
+    repository.failNextMutation('write_failed');
+    let failed!: FinanceResult<LedgerData>;
+    await act(async () => {
+      failed = await getLedger().deleteTransaction('txn_food');
+    });
+    expect(failed).toEqual({ ok: false, error: 'write_failed' });
+    expect(getLedger().data).toBe(before);
+    expect(getLedger().status).toBe('ready');
+    expect(repository.getStored()).toBe(populatedLedgerData);
   });
 });
