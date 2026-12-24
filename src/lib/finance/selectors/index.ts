@@ -22,3 +22,13 @@ export {
   getCategoryUsage,
   type CategoryUsage,
 } from './categories';
+export {
+  getTransactionFilterOptions,
+  getTransactionList,
+  type TransactionFilterOptions,
+  type TransactionList,
+  type TransactionListItem,
+  type TransactionListKind,
+  type TransactionListOptions,
+  type TransactionListSection,
+} from './transactions';

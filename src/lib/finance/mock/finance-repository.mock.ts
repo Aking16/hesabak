@@ -7,8 +7,10 @@ import {
   createMutationContext,
   createOnboardingLedger,
   deleteAccount,
+  deleteTransaction,
   saveAccount,
   saveCategory,
+  saveTransaction,
   unarchiveAccount,
   unarchiveCategory,
   updateAccount,
@@ -16,6 +18,7 @@ import {
   updateOpeningBalance,
   updateProfileName as applyProfileName,
   updateSettings as applySettingsPatch,
+  updateTransaction,
   type MutationContext,
 } from '../data/mutations';
 import type {
@@ -23,11 +26,14 @@ import type {
   AccountUpdateInput,
   CategoryInput,
   CategoryUpdateInput,
+  CreateTransactionInput,
   FinanceErrorCode,
   FinanceResult,
+  ISODateTime,
   LedgerData,
   OnboardingInput,
   SettingsPatch,
+  TransactionUpdateInput,
 } from '../types';
 
 export type MockFinanceRepository = FinanceRepository & {
@@ -38,9 +44,9 @@ export type MockFinanceRepository = FinanceRepository & {
 
 export type MockFinanceRepositoryOptions = {
   initial?: LedgerData | null;
+  /** Injectable clock; defaults to the real current time like the real adapter. */
+  now?: () => ISODateTime;
 };
-
-const MOCK_NOW = '2026-02-01T08:00:00.000Z';
 
 /**
  * In-memory finance repository for hooks and screens. It reuses the real pure
@@ -56,8 +62,9 @@ export function createMockFinanceRepository(
   let idCounter = 0;
 
   const nextId = (prefix: IdPrefix) => `${prefix}_mock_${++idCounter}`;
+  const now = options.now ?? (() => new Date().toISOString() as ISODateTime);
   const context = (): MutationContext =>
-    createMutationContext(MOCK_NOW, nextId);
+    createMutationContext(now(), nextId);
 
   async function mutate(
     apply: (
@@ -145,6 +152,15 @@ export function createMockFinanceRepository(
     },
     unarchiveCategory(id: string) {
       return mutate((data, ctx) => unarchiveCategory(data, id, ctx));
+    },
+    saveTransaction(input: CreateTransactionInput) {
+      return mutate((data, ctx) => saveTransaction(data, input, ctx));
+    },
+    updateTransaction(id: string, input: TransactionUpdateInput) {
+      return mutate((data, ctx) => updateTransaction(data, id, input, ctx));
+    },
+    deleteTransaction(id: string) {
+      return mutate((data, ctx) => deleteTransaction(data, id, ctx));
     },
   };
 }

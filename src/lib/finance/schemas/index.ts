@@ -60,3 +60,23 @@ export {
   isValidMoneyAmount,
 } from './primitives';
 export { validateSettingsPatch } from './settings-schema';
+export {
+  TRANSACTION_INPUT_TYPES,
+  validateTransactionAccountId,
+  validateTransactionAmount,
+  validateTransactionCategoryId,
+  validateTransactionDate,
+  validateTransactionInput,
+  validateTransactionNote,
+  validateTransactionType,
+  validateTransactionUpdateInput,
+  validateTransferAccounts,
+  type ArchivedAccountOptions,
+  type ArchivedCategoryOptions,
+  type TransactionAmountOptions,
+  type TransactionDateOptions,
+  type TransactionInputType,
+  type TransactionValidationData,
+  type TransactionValidationOptions,
+  type TransferAccountOptions,
+} from './transaction-schema';

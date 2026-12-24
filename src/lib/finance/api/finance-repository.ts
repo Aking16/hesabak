@@ -3,10 +3,12 @@ import type {
   AccountUpdateInput,
   CategoryInput,
   CategoryUpdateInput,
+  CreateTransactionInput,
   FinanceResult,
   LedgerData,
   OnboardingInput,
   SettingsPatch,
+  TransactionUpdateInput,
 } from '../types';
 
 /**
@@ -46,4 +48,13 @@ export interface FinanceRepository {
   ): Promise<FinanceResult<LedgerData>>;
   archiveCategory(id: string): Promise<FinanceResult<LedgerData>>;
   unarchiveCategory(id: string): Promise<FinanceResult<LedgerData>>;
+
+  saveTransaction(
+    input: CreateTransactionInput
+  ): Promise<FinanceResult<LedgerData>>;
+  updateTransaction(
+    id: string,
+    input: TransactionUpdateInput
+  ): Promise<FinanceResult<LedgerData>>;
+  deleteTransaction(id: string): Promise<FinanceResult<LedgerData>>;
 }

@@ -12,8 +12,10 @@ import {
   createMutationContext,
   createOnboardingLedger,
   deleteAccount,
+  deleteTransaction,
   saveAccount,
   saveCategory,
+  saveTransaction,
   unarchiveAccount,
   unarchiveCategory,
   updateAccount,
@@ -21,6 +23,7 @@ import {
   updateProfileName as applyProfileName,
   updateSettings as applySettingsPatch,
   updateCategory,
+  updateTransaction,
   type MutationContext,
   type OnboardingAppearanceDefaults,
 } from './mutations';
@@ -31,11 +34,13 @@ import type {
   AccountUpdateInput,
   CategoryInput,
   CategoryUpdateInput,
+  CreateTransactionInput,
   FinanceResult,
   ISODateTime,
   LedgerData,
   OnboardingInput,
   SettingsPatch,
+  TransactionUpdateInput,
 } from '../types';
 
 /** Minimal key-value contract so tests can inject an in-memory storage. */
@@ -255,6 +260,29 @@ export class AsyncStorageFinanceRepository implements FinanceRepository {
   unarchiveCategory(id: string): Promise<FinanceResult<LedgerData>> {
     return this.mutate((data, context) =>
       unarchiveCategory(data, id, context)
+    );
+  }
+
+  saveTransaction(
+    input: CreateTransactionInput
+  ): Promise<FinanceResult<LedgerData>> {
+    return this.mutate((data, context) =>
+      saveTransaction(data, input, context)
+    );
+  }
+
+  updateTransaction(
+    id: string,
+    input: TransactionUpdateInput
+  ): Promise<FinanceResult<LedgerData>> {
+    return this.mutate((data, context) =>
+      updateTransaction(data, id, input, context)
+    );
+  }
+
+  deleteTransaction(id: string): Promise<FinanceResult<LedgerData>> {
+    return this.mutate((data, context) =>
+      deleteTransaction(data, id, context)
     );
   }
 }

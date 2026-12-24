@@ -93,6 +93,18 @@ function createFinanceRepository(
       ok: true as const,
       data: populatedLedgerData,
     })),
+    saveTransaction: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
+    updateTransaction: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
+    deleteTransaction: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
     ...overrides,
   };
 }

@@ -316,6 +316,51 @@ export type SettingsPatch = Partial<
   Pick<Settings, 'language' | 'theme' | 'fontScale' | 'currencyDisplay' | 'appLockEnabled'>
 >;
 
+// ── Transaction inputs ─────────────────────────────────────────────────────
+
+export type ExpenseInput = {
+  type: 'expense';
+  amount: number;
+  accountId: string;
+  categoryId: string | null;
+  date: DateString;
+  note: string | null;
+};
+
+export type IncomeInput = {
+  type: 'income';
+  amount: number;
+  accountId: string;
+  categoryId: string | null;
+  date: DateString;
+  note: string | null;
+};
+
+export type TransferInput = {
+  type: 'transfer';
+  fromAccountId: string;
+  toAccountId: string;
+  amount: number;
+  date: DateString;
+  note: string | null;
+};
+
+export type AdjustmentInput = {
+  type: 'adjustment';
+  amount: number;
+  accountId: string;
+  date: DateString;
+  note: string | null;
+};
+
+export type CreateTransactionInput =
+  | ExpenseInput
+  | IncomeInput
+  | TransferInput
+  | AdjustmentInput;
+
+export type TransactionUpdateInput = CreateTransactionInput;
+
 // ── Errors ─────────────────────────────────────────────────────────────────
 
 export type FinanceErrorCode =
@@ -343,6 +388,23 @@ export type FinanceErrorCode =
   | 'category_color_invalid'
   | 'category_icon_invalid'
   | 'category_seeded_readonly'
+  // Transactions
+  | 'transaction_not_found'
+  | 'transaction_type_invalid'
+  | 'transaction_type_mismatch'
+  | 'transaction_amount_required'
+  | 'transaction_amount_invalid'
+  | 'transaction_amount_zero'
+  | 'transaction_date_invalid'
+  | 'transaction_date_future'
+  | 'transaction_account_not_found'
+  | 'transaction_account_archived'
+  | 'transaction_transfer_same_account'
+  | 'transaction_category_not_found'
+  | 'transaction_category_kind_mismatch'
+  | 'transaction_category_archived'
+  | 'transaction_note_invalid'
+  | 'transaction_note_too_long'
   // Profile / settings / onboarding
   | 'profile_name_too_long'
   | 'profile_name_invalid'

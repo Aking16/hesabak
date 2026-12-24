@@ -16,10 +16,12 @@ import type {
   AccountUpdateInput,
   CategoryInput,
   CategoryUpdateInput,
+  CreateTransactionInput,
   FinanceErrorCode,
   FinanceResult,
   LedgerData,
   OnboardingInput,
+  TransactionUpdateInput,
 } from './types';
 
 export type LedgerStatus = 'loading' | 'ready' | 'error';
@@ -51,6 +53,14 @@ export type LedgerContextValue = {
   ): Promise<FinanceResult<LedgerData>>;
   archiveCategory(id: string): Promise<FinanceResult<LedgerData>>;
   unarchiveCategory(id: string): Promise<FinanceResult<LedgerData>>;
+  saveTransaction(
+    input: CreateTransactionInput
+  ): Promise<FinanceResult<LedgerData>>;
+  updateTransaction(
+    id: string,
+    input: TransactionUpdateInput
+  ): Promise<FinanceResult<LedgerData>>;
+  deleteTransaction(id: string): Promise<FinanceResult<LedgerData>>;
 };
 
 const LedgerContext = createContext<LedgerContextValue | null>(null);
@@ -214,6 +224,20 @@ export function LedgerProvider({
     (id: string) => mutate(() => repository.unarchiveCategory(id)),
     [mutate, repository]
   );
+  const saveTransaction = useCallback(
+    (input: CreateTransactionInput) =>
+      mutate(() => repository.saveTransaction(input)),
+    [mutate, repository]
+  );
+  const updateTransaction = useCallback(
+    (id: string, input: TransactionUpdateInput) =>
+      mutate(() => repository.updateTransaction(id, input)),
+    [mutate, repository]
+  );
+  const deleteTransaction = useCallback(
+    (id: string) => mutate(() => repository.deleteTransaction(id)),
+    [mutate, repository]
+  );
 
   const value = useMemo<LedgerContextValue>(
     () => ({
@@ -232,6 +256,9 @@ export function LedgerProvider({
       updateCategory,
       archiveCategory,
       unarchiveCategory,
+      saveTransaction,
+      updateTransaction,
+      deleteTransaction,
     }),
     [
       data,
@@ -249,6 +276,9 @@ export function LedgerProvider({
       updateCategory,
       archiveCategory,
       unarchiveCategory,
+      saveTransaction,
+      updateTransaction,
+      deleteTransaction,
     ]
   );
 

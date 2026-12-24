@@ -173,6 +173,31 @@ export const en = {
   'finance.error.category_icon_invalid': 'Pick a valid icon.',
   'finance.error.category_seeded_readonly':
     "Built-in categories can't be edited.",
+  'finance.error.transaction_not_found': 'Transaction not found.',
+  'finance.error.transaction_type_invalid':
+    'Pick a valid transaction type.',
+  'finance.error.transaction_type_mismatch':
+    "This transaction can't be changed to a different type.",
+  'finance.error.transaction_amount_required': 'Enter an amount.',
+  'finance.error.transaction_amount_invalid':
+    'Enter a whole Toman amount, up to 15 digits.',
+  'finance.error.transaction_amount_zero': "Amount can't be zero.",
+  'finance.error.transaction_date_invalid': 'Pick a valid date.',
+  'finance.error.transaction_date_future':
+    "You can't record a future date.",
+  'finance.error.transaction_account_not_found': 'Account not found.',
+  'finance.error.transaction_account_archived':
+    'This account is archived. Pick an active account.',
+  'finance.error.transaction_transfer_same_account':
+    'Pick two different accounts.',
+  'finance.error.transaction_category_not_found': 'Category not found.',
+  'finance.error.transaction_category_kind_mismatch':
+    "This category doesn't match the transaction type.",
+  'finance.error.transaction_category_archived':
+    'This category is archived. Pick an active category.',
+  'finance.error.transaction_note_invalid': 'Enter a valid note.',
+  'finance.error.transaction_note_too_long':
+    'Use 280 characters or fewer for the note.',
   'finance.error.profile_name_too_long':
     'Use 40 characters or fewer for the display name.',
   'finance.error.profile_name_invalid': 'Enter a valid display name.',
@@ -330,6 +355,106 @@ export const en = {
   'categories.income.investment': 'Investment',
   'categories.income.gift': 'Gift',
   'categories.income.other': 'Other',
+
+  'transactions.addExpense': 'Add expense',
+  'transactions.addIncome': 'Add income',
+  'transactions.period.label': 'Period',
+  'transactions.period.day': 'Day',
+  'transactions.period.week': 'Week',
+  'transactions.period.month': 'Month',
+  'transactions.period.previous': 'Previous period',
+  'transactions.period.next': 'Next period',
+  'transactions.total.expense': 'Total spent',
+  'transactions.total.income': 'Total earned',
+  'transactions.total.filtered': 'Filtered total',
+  'transactions.day.yesterday': 'Yesterday',
+  'transactions.day.count': '{count} transactions',
+  'transactions.day.a11y': '{date}, {count} transactions, total {total}',
+  'transactions.filters.open': 'Filter',
+  'transactions.filters.openActive': 'Filter, {count} active',
+  'transactions.filters.title': 'Filter',
+  'transactions.filters.accounts': 'Account',
+  'transactions.filters.categories': 'Category',
+  'transactions.filters.all': 'All',
+  'transactions.filters.allAccounts': 'All accounts',
+  'transactions.filters.allCategories': 'All categories',
+  'transactions.filters.clear': 'Clear',
+  'transactions.filters.apply': 'Apply',
+  'transactions.filters.activeLabel': 'Active filters',
+  'transactions.filters.remove': 'Remove {label} filter',
+  'transactions.empty.expenseTitle': 'No expenses yet',
+  'transactions.empty.expenseBody':
+    'Add your first expense to start tracking where your money goes.',
+  'transactions.empty.incomeTitle': 'No incomes yet',
+  'transactions.empty.incomeBody':
+    'Add your first income to see what comes in each period.',
+  'transactions.empty.filteredExpenseTitle': 'No expenses in this period',
+  'transactions.empty.filteredExpenseBody':
+    'Try another period or clear your filters.',
+  'transactions.empty.filteredIncomeTitle': 'No incomes in this period',
+  'transactions.empty.filteredIncomeBody':
+    'Try another period or clear your filters.',
+  'transactions.empty.clearFilters': 'Clear filters',
+  'transactions.source.recurring': 'Recurring',
+  'transactions.source.salary': 'Salary',
+  'transactions.source.hourly': 'Hourly',
+  'transactions.source.project': 'Project',
+  'transactions.row.debtSplit': 'Principal {principal} · Interest {interest}',
+  'transactions.form.typeLabel': 'Type',
+  'transactions.form.typeAdjustment': 'Adjustment',
+  'transactions.form.titleNew': 'New transaction',
+  'transactions.form.titleExpense': 'Add expense',
+  'transactions.form.titleIncome': 'Add income',
+  'transactions.form.titleTransfer': 'Add transfer',
+  'transactions.form.titleAdjustment': 'Add adjustment',
+  'transactions.form.titleEdit': 'Edit transaction',
+  'transactions.form.amountLabel': 'Amount (Toman)',
+  'transactions.form.amountPlaceholder': '0',
+  'transactions.form.accountLabel': 'Account',
+  'transactions.form.fromAccountLabel': 'From account',
+  'transactions.form.toAccountLabel': 'To account',
+  'transactions.form.accountPlaceholder': 'Pick an account',
+  'transactions.form.categoryLabel': 'Category',
+  'transactions.form.categoryPlaceholder': 'Pick a category',
+  'transactions.form.noCategory': 'No category',
+  'transactions.form.dateLabel': 'Date',
+  'transactions.form.noteLabel': 'Note (optional)',
+  'transactions.form.notePlaceholder': 'What was this for?',
+  'transactions.form.noteHelper': 'Up to 280 characters.',
+  'transactions.form.pickAccountTitle': 'Pick an account',
+  'transactions.form.pickCategoryTitle': 'Pick a category',
+  'transactions.form.datePickerTitle': 'Pick a date',
+  'transactions.form.save': 'Save',
+  'transactions.form.saveChanges': 'Save changes',
+  'transactions.form.delete': 'Delete transaction',
+  'transactions.form.deleteConfirmTitle': 'Delete transaction?',
+  'transactions.form.deleteConfirmMessage':
+    'This transaction will be permanently deleted. This cannot be undone.',
+  'transactions.form.deleteConfirmTransfer':
+    'Both transfer entries will be permanently deleted. This cannot be undone.',
+  'transactions.form.deleteConfirmRecurring':
+    'This transaction will be deleted and the recurring item will return to due. This cannot be undone.',
+  'transactions.form.deleteConfirmSalary':
+    'This salary entry will be deleted. This period will not be posted again. This cannot be undone.',
+  'transactions.form.deleteConfirmHourly':
+    'This hourly income and its logged hours will be permanently deleted. This cannot be undone.',
+  'transactions.form.deleteConfirm': 'Delete',
+  'transactions.form.noAccountsTitle': 'No active accounts',
+  'transactions.form.noAccountsBody':
+    'Add an active account before recording a transaction.',
+  'transactions.form.archivedAccount': 'Archived account',
+  'transactions.form.archivedCategory': 'Archived category',
+  'transactions.form.archivedAccountHint':
+    'This archived account is kept for history.',
+  'transactions.form.archivedCategoryHint':
+    'This archived category is kept for history.',
+  'transactions.form.saved': 'Transaction saved.',
+  'transactions.form.savedExpense': 'Expense saved.',
+  'transactions.form.savedIncome': 'Income saved.',
+  'transactions.form.savedTransfer': 'Transfer saved.',
+  'transactions.form.savedAdjustment': 'Adjustment saved.',
+  'transactions.form.updated': 'Transaction updated.',
+  'transactions.form.deleted': 'Transaction deleted.',
 
   'auth.signIn.title': 'Sign in',
   'auth.signIn.subtitle': 'Track your money with confidence.',

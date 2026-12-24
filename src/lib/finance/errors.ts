@@ -31,6 +31,25 @@ export const FINANCE_ERROR_KEYS: Record<FinanceErrorCode, TranslationKey> = {
   category_icon_invalid: 'finance.error.category_icon_invalid',
   category_seeded_readonly: 'finance.error.category_seeded_readonly',
 
+  transaction_not_found: 'finance.error.transaction_not_found',
+  transaction_type_invalid: 'finance.error.transaction_type_invalid',
+  transaction_type_mismatch: 'finance.error.transaction_type_mismatch',
+  transaction_amount_required: 'finance.error.transaction_amount_required',
+  transaction_amount_invalid: 'finance.error.transaction_amount_invalid',
+  transaction_amount_zero: 'finance.error.transaction_amount_zero',
+  transaction_date_invalid: 'finance.error.transaction_date_invalid',
+  transaction_date_future: 'finance.error.transaction_date_future',
+  transaction_account_not_found: 'finance.error.transaction_account_not_found',
+  transaction_account_archived: 'finance.error.transaction_account_archived',
+  transaction_transfer_same_account:
+    'finance.error.transaction_transfer_same_account',
+  transaction_category_not_found: 'finance.error.transaction_category_not_found',
+  transaction_category_kind_mismatch:
+    'finance.error.transaction_category_kind_mismatch',
+  transaction_category_archived: 'finance.error.transaction_category_archived',
+  transaction_note_invalid: 'finance.error.transaction_note_invalid',
+  transaction_note_too_long: 'finance.error.transaction_note_too_long',
+
   profile_name_too_long: 'finance.error.profile_name_too_long',
   profile_name_invalid: 'finance.error.profile_name_invalid',
   settings_invalid: 'finance.error.settings_invalid',
