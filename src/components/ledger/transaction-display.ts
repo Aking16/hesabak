@@ -11,11 +11,11 @@ import {
 import type {
   TransactionRowMetaTone,
   TransactionRowTone,
-} from '@/features/transactions/components/transaction-row';
+} from './transaction-row';
 import {
   getCategoryDisplayName,
   getCategoryIconName,
-} from '@/features/categories/components/category-meta';
+} from './category-meta';
 import {
   addPeriods,
   endOfPeriod,

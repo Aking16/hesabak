@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GlassCanvas } from '@/components/shell/glass-canvas';
 import { AppText } from '@/components/ui/app-text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -21,20 +22,22 @@ export function RoutePlaceholderScreen({
 }: RoutePlaceholderScreenProps) {
   const t = useT();
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerClassName="flex-grow p-4">
-      <View className="gap-3">
-        <Badge label={t('placeholder.comingSoon')} tone="primary" />
-        <AppText role="title" accessibilityRole="header">
-          {t(titleKey)}
-        </AppText>
-        <EmptyState
-          icon={icon('square.stack.3d.up', 'account_balance_wallet')}
-          message={t(bodyKey)}
-        />
-      </View>
-    </ScrollView>
+    <GlassCanvas>
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="flex-grow p-4">
+        <View className="gap-3">
+          <Badge label={t('placeholder.comingSoon')} tone="primary" />
+          <AppText role="title" accessibilityRole="header">
+            {t(titleKey)}
+          </AppText>
+          <EmptyState
+            icon={icon('square.stack.3d.up', 'account_balance_wallet')}
+            message={t(bodyKey)}
+          />
+        </View>
+      </ScrollView>
+    </GlassCanvas>
   );
 }
 
@@ -54,8 +57,8 @@ export function FormSheetPlaceholderScreen({
   const t = useT();
   const insets = useSafeAreaInsets();
   return (
-    <View
-      className="flex-1 gap-4 bg-background px-4"
+    <GlassCanvas
+      className="gap-4 px-4"
       style={{ paddingTop: Math.max(insets.top, 16), paddingBottom: Math.max(insets.bottom, 16) }}>
       <View className="flex-row items-center justify-between gap-3">
         <AppText role="heading" accessibilityRole="header" className="flex-1">
@@ -69,6 +72,6 @@ export function FormSheetPlaceholderScreen({
         icon={icon('square.and.pencil', 'edit')}
         message={t(bodyKey)}
       />
-    </View>
+    </GlassCanvas>
   );
 }

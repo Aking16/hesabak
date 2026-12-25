@@ -51,7 +51,7 @@ export function CalendarPicker({ value, onChange }: CalendarPickerProps) {
       </AppText>
       <View
         testID="onboarding-calendar-sample-box"
-        className="gap-1 rounded-control border border-border bg-surface px-4 py-3">
+        className="gap-1 rounded-control border border-hairline bg-glass px-4 py-3">
         <AppText role="caption" tone="muted">
           {t('onboarding.calendar.sampleLabel')}
         </AppText>

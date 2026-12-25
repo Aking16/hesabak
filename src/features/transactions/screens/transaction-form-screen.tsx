@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GlassCanvas } from '@/components/shell/glass-canvas';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { ErrorState, Skeleton } from '@/components/ui/states';
@@ -195,9 +196,8 @@ export function TransactionFormScreen({
   const isIos = Platform.OS === 'ios';
 
   return (
-    <View
+    <GlassCanvas
       testID="transaction-form-screen"
-      className="flex-1 bg-background"
       style={isIos ? undefined : { paddingTop: Math.max(insets.top, 16) }}>
       {!isIos ? (
         <View className="flex-row items-center justify-between gap-3 px-4 pb-2">
@@ -235,6 +235,6 @@ export function TransactionFormScreen({
           onDeleted={handleDeleted}
         />
       ) : null}
-    </View>
+    </GlassCanvas>
   );
 }

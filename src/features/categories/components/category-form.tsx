@@ -1,5 +1,13 @@
 import { Pressable, View } from 'react-native';
 
+import {
+  CATEGORY_COLOR_CLASSES,
+  CATEGORY_COLOR_LABEL_KEYS,
+  CATEGORY_COLOR_OPTIONS,
+  CATEGORY_ICON_LABEL_KEYS,
+  CATEGORY_ICON_NAMES,
+  CATEGORY_ICON_OPTIONS,
+} from '@/components/ledger/category-meta';
 import { AppIcon, icon } from '@/components/ui/app-icon';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -14,15 +22,6 @@ import type {
   FinanceResult,
 } from '@/lib/finance/types';
 import { useI18n } from '@/lib/i18n';
-
-import {
-  CATEGORY_COLOR_CLASSES,
-  CATEGORY_COLOR_LABEL_KEYS,
-  CATEGORY_COLOR_OPTIONS,
-  CATEGORY_ICON_LABEL_KEYS,
-  CATEGORY_ICON_NAMES,
-  CATEGORY_ICON_OPTIONS,
-} from './category-meta';
 
 const CHECK_ICON = icon('checkmark', 'check');
 
@@ -99,7 +98,7 @@ export function CategoryForm({
                   'relative h-11 w-11 items-center justify-center rounded-chip border',
                   selected
                     ? 'border-primary bg-primary-soft'
-                    : 'border-border bg-surface-sunken',
+                    : 'border-border bg-glass-sunken',
                 ].join(' ')}>
                 <AppIcon
                   name={CATEGORY_ICON_NAMES[option]}
@@ -137,7 +136,7 @@ export function CategoryForm({
                   'min-h-11 flex-row items-center gap-2 rounded-chip border px-2 py-1.5',
                   selected
                     ? 'border-primary bg-primary-soft'
-                    : 'border-border bg-surface-sunken',
+                    : 'border-border bg-glass-sunken',
                 ].join(' ')}>
                 <View
                   className={[

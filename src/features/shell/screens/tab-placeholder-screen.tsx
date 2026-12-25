@@ -1,7 +1,8 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { Platform, ScrollView } from 'react-native';
 
+import { GlassCanvas } from '@/components/shell/glass-canvas';
 import { QuickAddFab } from '@/components/shell/quick-add-fab';
 import { QuickAddSheet } from '@/components/shell/quick-add-sheet';
 import { icon, type AppIconName } from '@/components/ui/app-icon';
@@ -64,7 +65,7 @@ export function TabPlaceholderScreen({ bodyKey, iconName, quickAdd }: TabPlaceho
         />
       ) : null}
 
-      <View className="flex-1 bg-background">
+      <GlassCanvas>
         <ScrollView
           className="flex-1"
           contentContainerClassName={
@@ -86,7 +87,7 @@ export function TabPlaceholderScreen({ bodyKey, iconName, quickAdd }: TabPlaceho
         {quickAdd?.mode === 'sheet' ? (
           <QuickAddSheet visible={sheetVisible} onDismiss={() => setSheetVisible(false)} />
         ) : null}
-      </View>
+      </GlassCanvas>
     </>
   );
 }

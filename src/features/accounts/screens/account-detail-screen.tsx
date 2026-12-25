@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { AccountBalanceDisplay } from '@/components/ledger/account-balance';
+import { GlassCanvas } from '@/components/shell/glass-canvas';
 import { AppIcon, IconTile, icon } from '@/components/ui/app-icon';
 import { AppText } from '@/components/ui/app-text';
 import { AppBottomSheet } from '@/components/ui/bottom-sheet';
@@ -12,7 +14,6 @@ import { ListGroup } from '@/components/ui/list';
 import { SectionHeader } from '@/components/ui/section-header';
 import { ErrorState } from '@/components/ui/states';
 import { useToast } from '@/components/ui/toast';
-import { AccountBalanceDisplay } from '@/features/accounts/components/account-balance';
 import { AccountForm } from '@/features/accounts/components/account-form';
 import {
   ACCOUNT_TYPE_ICONS,
@@ -108,21 +109,19 @@ export function AccountDetailScreen({ accountId }: AccountDetailScreenProps) {
 
   if (status === 'loading') {
     return (
-      <View
+      <GlassCanvas
         testID="account-detail-screen"
-        className="flex-1 items-center justify-center bg-background p-6">
+        className="items-center justify-center p-6">
         <AppText role="body" tone="muted">
           {t('common.loading')}
         </AppText>
-      </View>
+      </GlassCanvas>
     );
   }
 
   if (status === 'error' || (status === 'ready' && (error || !account))) {
     return (
-      <View
-        testID="account-detail-screen"
-        className="flex-1 justify-center bg-background">
+      <GlassCanvas testID="account-detail-screen" className="justify-center">
         <ErrorState
           message={t(getFinanceErrorKey(error ?? 'account_not_found'))}
           retryLabel={t('common.retry')}
@@ -130,14 +129,14 @@ export function AccountDetailScreen({ accountId }: AccountDetailScreenProps) {
             void reload();
           }}
         />
-      </View>
+      </GlassCanvas>
     );
   }
 
   if (!account) return null;
 
   return (
-    <View testID="account-detail-screen" className="flex-1 bg-background">
+    <GlassCanvas testID="account-detail-screen">
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
@@ -345,7 +344,7 @@ export function AccountDetailScreen({ accountId }: AccountDetailScreenProps) {
           router.back();
         }}
       />
-    </View>
+    </GlassCanvas>
   );
 }
 

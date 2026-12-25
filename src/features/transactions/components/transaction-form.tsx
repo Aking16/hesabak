@@ -8,11 +8,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { getCategoryDisplayName } from '@/components/ledger/category-meta';
 import { AmountInput } from '@/components/ui/amount-input';
 import { AppIcon, icon } from '@/components/ui/app-icon';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { DatePickerSheet } from '@/components/ui/date-picker-sheet';
+import { GlassSurface } from '@/components/ui/glass-surface';
 import {
   PickerSheet,
   type PickerOption,
@@ -20,7 +22,6 @@ import {
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { EmptyState } from '@/components/ui/states';
 import { TextField } from '@/components/ui/text-field';
-import { getCategoryDisplayName } from '@/features/categories/components/category-meta';
 import {
   useTransactionForm,
   type TransactionFormMode,
@@ -91,7 +92,7 @@ function PickerTrigger({
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={shown ? `${label}: ${shown}` : label}
-        className="min-h-11 flex-row items-center justify-between gap-2 rounded-control border border-border-strong bg-surface-sunken px-3 py-2"
+        className="min-h-11 flex-row items-center justify-between gap-2 rounded-control border border-border-strong bg-glass-sunken px-3 py-2 active:bg-glass-raised"
         testID={testID}>
         <AppText
           role="body"
@@ -439,8 +440,12 @@ export function TransactionForm({
           />
         </ScrollView>
 
-        <View
-          className="gap-2 border-t border-border bg-surface px-4 pt-3"
+        <GlassSurface
+          tier="chrome"
+          radius="none"
+          variant="raised"
+          sheen={false}
+          className="gap-2 border-x-0 border-b-0 px-4 pt-3"
           style={{ paddingBottom: Math.max(insets.bottom, 16) }}>
           <Button
             onPress={() => {
@@ -477,7 +482,7 @@ export function TransactionForm({
               {t('common.cancel')}
             </Button>
           ) : null}
-        </View>
+        </GlassSurface>
       </KeyboardAvoidingView>
 
       <PickerSheet

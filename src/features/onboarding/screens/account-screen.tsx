@@ -4,9 +4,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  View,
 } from 'react-native';
 
+import { GlassCanvas } from '@/components/shell/glass-canvas';
 import { useLedger } from '@/lib/finance/ledger-context';
 
 import { OnboardingAccountForm } from '../components/onboarding-account-form';
@@ -27,7 +27,7 @@ function AccountScreenContent({ draft }: AccountScreenContentProps) {
   const { updateAccountDraft, clearDraft } = useOnboardingDraft();
 
   return (
-    <View testID="onboarding-account-screen" className="flex-1 bg-background">
+    <GlassCanvas testID="onboarding-account-screen">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -51,7 +51,7 @@ function AccountScreenContent({ draft }: AccountScreenContentProps) {
           />
         </ScrollView>
       </KeyboardAvoidingView>
-    </View>
+    </GlassCanvas>
   );
 }
 
