@@ -1,3 +1,4 @@
+export { isolateLtrRun } from './bidi';
 export {
   formatCurrency,
   formatDate,
