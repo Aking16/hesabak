@@ -21,6 +21,7 @@ import type {
   FinanceResult,
   LedgerData,
   OnboardingInput,
+  SettleRecurringInput,
   TransactionUpdateInput,
 } from './types';
 
@@ -61,6 +62,10 @@ export type LedgerContextValue = {
     input: TransactionUpdateInput
   ): Promise<FinanceResult<LedgerData>>;
   deleteTransaction(id: string): Promise<FinanceResult<LedgerData>>;
+  settleRecurringOccurrence(
+    ruleId: string,
+    input: SettleRecurringInput
+  ): Promise<FinanceResult<LedgerData>>;
 };
 
 const LedgerContext = createContext<LedgerContextValue | null>(null);
@@ -238,6 +243,19 @@ export function LedgerProvider({
     (id: string) => mutate(() => repository.deleteTransaction(id)),
     [mutate, repository]
   );
+  const settleRecurringOccurrence = useCallback(
+    (
+      ruleId: string,
+      input: SettleRecurringInput
+    ): Promise<FinanceResult<LedgerData>> => {
+      const settle = repository.settleRecurringOccurrence;
+      if (!settle) {
+        return Promise.resolve({ ok: false, error: 'write_failed' });
+      }
+      return mutate(() => settle.call(repository, ruleId, input));
+    },
+    [mutate, repository]
+  );
 
   const value = useMemo<LedgerContextValue>(
     () => ({
@@ -259,6 +277,7 @@ export function LedgerProvider({
       saveTransaction,
       updateTransaction,
       deleteTransaction,
+      settleRecurringOccurrence,
     }),
     [
       data,
@@ -279,6 +298,7 @@ export function LedgerProvider({
       saveTransaction,
       updateTransaction,
       deleteTransaction,
+      settleRecurringOccurrence,
     ]
   );
 

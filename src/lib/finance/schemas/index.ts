@@ -61,6 +61,12 @@ export {
 } from './primitives';
 export { validateSettingsPatch } from './settings-schema';
 export {
+  validateSettleRecurringInput,
+  validateSettlementAccount,
+  type SettlementValidationData,
+  type SettlementValidationOptions,
+} from './recurring-schema';
+export {
   TRANSACTION_INPUT_TYPES,
   validateTransactionAccountId,
   validateTransactionAmount,

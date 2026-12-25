@@ -1,6 +1,8 @@
 import type { IdPrefix } from '@/lib/id';
 
 import type { FinanceRepository } from '../api/finance-repository';
+import { todayDateString } from '../calendar';
+import { materializeSalaries } from '../selectors';
 import {
   archiveAccount,
   archiveCategory,
@@ -11,6 +13,7 @@ import {
   saveAccount,
   saveCategory,
   saveTransaction,
+  settleRecurringOccurrence,
   unarchiveAccount,
   unarchiveCategory,
   updateAccount,
@@ -27,11 +30,13 @@ import type {
   CategoryInput,
   CategoryUpdateInput,
   CreateTransactionInput,
+  DateString,
   FinanceErrorCode,
   FinanceResult,
   ISODateTime,
   LedgerData,
   OnboardingInput,
+  SettleRecurringInput,
   SettingsPatch,
   TransactionUpdateInput,
 } from '../types';
@@ -40,12 +45,18 @@ export type MockFinanceRepository = FinanceRepository & {
   getStored(): LedgerData | null;
   failNextLoad(error?: FinanceErrorCode): void;
   failNextMutation(error?: FinanceErrorCode): void;
+  settleRecurringOccurrence(
+    ruleId: string,
+    input: SettleRecurringInput
+  ): Promise<FinanceResult<LedgerData>>;
 };
 
 export type MockFinanceRepositoryOptions = {
   initial?: LedgerData | null;
   /** Injectable clock; defaults to the real current time like the real adapter. */
   now?: () => ISODateTime;
+  /** Injectable local day for salary materialization; defaults to device today. */
+  today?: () => DateString;
 };
 
 /**
@@ -63,6 +74,7 @@ export function createMockFinanceRepository(
 
   const nextId = (prefix: IdPrefix) => `${prefix}_mock_${++idCounter}`;
   const now = options.now ?? (() => new Date().toISOString() as ISODateTime);
+  const today = options.today ?? (() => todayDateString());
   const context = (): MutationContext =>
     createMutationContext(now(), nextId);
 
@@ -98,6 +110,10 @@ export function createMockFinanceRepository(
         const error = nextLoadError;
         nextLoadError = null;
         return { ok: false, error };
+      }
+      if (stored) {
+        const materialized = materializeSalaries(stored, today());
+        if (materialized !== stored) stored = materialized;
       }
       return { ok: true, data: stored };
     },
@@ -161,6 +177,11 @@ export function createMockFinanceRepository(
     },
     deleteTransaction(id: string) {
       return mutate((data, ctx) => deleteTransaction(data, id, ctx));
+    },
+    settleRecurringOccurrence(ruleId: string, input: SettleRecurringInput) {
+      return mutate((data, ctx) =>
+        settleRecurringOccurrence(data, ruleId, input, ctx)
+      );
     },
   };
 }

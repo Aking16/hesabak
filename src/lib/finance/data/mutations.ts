@@ -7,7 +7,7 @@
 
 import { createId, type IdPrefix } from '@/lib/id';
 
-import { todayDateString } from '../calendar';
+import { addPeriods, todayDateString } from '../calendar';
 import { SEEDED_CATEGORY_BLUEPRINTS, seededCategoryId } from '../seeds';
 import {
   validateAccountInput,
@@ -18,11 +18,13 @@ import {
   validateOpeningBalance,
   validateProfileName,
   validateSettingsPatch,
+  validateSettleRecurringInput,
   validateTransactionInput,
 } from '../schemas';
 import { fail, ok } from '../schemas/result';
 import {
   countAccountTransactions,
+  debtRemaining,
   getActiveBoundJobs,
   getActiveBoundRecurringRules,
 } from '../selectors';
@@ -33,6 +35,7 @@ import type {
   Category,
   CategoryUpdateInput,
   DateString,
+  DebtPaymentTransaction,
   ExpenseTransaction,
   FinanceResult,
   FontScale,
@@ -41,7 +44,9 @@ import type {
   Ledger,
   LedgerData,
   OnboardingInput,
+  RecurringRule,
   Settings,
+  SettleRecurringInput,
   ThemeMode,
   Transaction,
   TransferLegTransaction,
@@ -640,11 +645,42 @@ export function deleteTransaction(
     existing.type === 'debt_payment'
   ) {
     if (existing.recurringId !== null) {
+      const recurringId = existing.recurringId;
       const occurrenceDate = existing.occurrenceDate ?? existing.date;
       recurringRules = data.recurringRules.map((rule) => {
-        if (rule.id !== existing.recurringId) return rule;
-        if (occurrenceDate >= rule.currentDueDate) return rule;
-        return { ...rule, currentDueDate: occurrenceDate, updatedAt: now };
+        if (rule.id !== recurringId) return rule;
+
+        let changed = false;
+        let currentDueDate = rule.currentDueDate;
+        if (occurrenceDate < rule.currentDueDate) {
+          currentDueDate = occurrenceDate;
+          changed = true;
+        }
+
+        let completedAt = rule.completedAt;
+        if (rule.completedAt !== null) {
+          if (rule.kind === 'debt') {
+            let paidPrincipal = 0;
+            for (const remaining of transactions) {
+              if (
+                remaining.type === 'debt_payment' &&
+                remaining.recurringId === rule.id
+              ) {
+                paidPrincipal += remaining.principal;
+              }
+            }
+            if (rule.principalTotal - paidPrincipal > 0) {
+              completedAt = null;
+              changed = true;
+            }
+          } else if (rule.endDate === null || occurrenceDate <= rule.endDate) {
+            completedAt = null;
+            changed = true;
+          }
+        }
+
+        if (!changed) return rule;
+        return { ...rule, currentDueDate, completedAt, updatedAt: now };
       });
     }
   }
@@ -654,6 +690,122 @@ export function deleteTransaction(
     transactions,
     recurringRules,
     hourLogs,
+  });
+}
+
+/**
+ * Settles exactly one occurrence of a recurring rule (spec 06).
+ *
+ * Creates the linked transaction (expense for payable bills/subscriptions,
+ * income for receivable ones, debt_payment split for debts), advances the
+ * pointer by `interval × cadence` from the occurrence date, and completes the
+ * rule on full debt payoff, end-date passage, or date-arithmetic overflow.
+ * Any validation failure leaves the ledger completely unchanged.
+ */
+export function settleRecurringOccurrence(
+  data: LedgerData,
+  ruleId: string,
+  rawInput: unknown,
+  context: MutationContext
+): FinanceResult<LedgerData> {
+  const rule = data.recurringRules.find((item) => item.id === ruleId);
+  if (!rule) return fail('recurring_not_found');
+  if (rule.archived) return fail('recurring_archived');
+  if (rule.paused) return fail('recurring_paused');
+  if (rule.completedAt !== null) return fail('recurring_completed');
+
+  const parsed = validateSettleRecurringInput(rawInput, data, rule, {
+    today: validationToday(context.now),
+  });
+  if (!parsed.ok) return parsed;
+  const input: SettleRecurringInput = parsed.data;
+  const now = context.now;
+  const occurrenceDate = input.occurrenceDate;
+
+  let transaction: Transaction;
+  let debtPaidOff = false;
+
+  if (rule.kind === 'debt') {
+    const principal = input.principal ?? 0;
+    const interest = input.interest ?? 0;
+    debtPaidOff = debtRemaining(data, rule) - principal <= 0;
+    const payment: DebtPaymentTransaction = {
+      id: context.newId('txn'),
+      type: 'debt_payment',
+      principal,
+      interest,
+      accountId: rule.accountId,
+      recurringId: rule.id,
+      direction: rule.direction,
+      categoryId: rule.categoryId,
+      occurrenceDate,
+      date: input.settledDate,
+      note: input.note,
+      createdAt: now,
+    };
+    transaction = payment;
+  } else if (rule.direction === 'payable') {
+    const expense: ExpenseTransaction = {
+      id: context.newId('txn'),
+      type: 'expense',
+      amount: input.amount ?? rule.amount,
+      accountId: rule.accountId,
+      categoryId: rule.categoryId,
+      recurringId: rule.id,
+      occurrenceDate,
+      date: input.settledDate,
+      note: input.note,
+      createdAt: now,
+    };
+    transaction = expense;
+  } else {
+    const income: IncomeTransaction = {
+      id: context.newId('txn'),
+      type: 'income',
+      amount: input.amount ?? rule.amount,
+      accountId: rule.accountId,
+      categoryId: rule.categoryId,
+      recurringId: rule.id,
+      occurrenceDate,
+      jobId: null,
+      periodKey: null,
+      hourLogId: null,
+      date: input.settledDate,
+      note: input.note,
+      createdAt: now,
+    };
+    transaction = income;
+  }
+
+  let nextDue: DateString | null = null;
+  let overflow = false;
+  try {
+    nextDue = addPeriods(
+      rule.currentDueDate,
+      rule.cadence,
+      rule.interval,
+      data.ledger.calendar
+    );
+  } catch {
+    overflow = true;
+  }
+
+  const pastEndDate =
+    nextDue !== null && rule.endDate !== null && nextDue > rule.endDate;
+  const completed = debtPaidOff || overflow || pastEndDate;
+  const updatedRule: RecurringRule = {
+    ...rule,
+    ...(nextDue !== null ? { currentDueDate: nextDue } : {}),
+    completedAt: completed ? now : rule.completedAt,
+    updatedAt: now,
+  };
+
+  return ok({
+    ...withLedgerUpdated(data, now),
+    transactions: [...data.transactions, transaction],
+    recurringRules: data.recurringRules.map((item) =>
+      item.id === rule.id ? updatedRule : item
+    ),
   });
 }
 

@@ -7,6 +7,7 @@ import type {
   FinanceResult,
   LedgerData,
   OnboardingInput,
+  SettleRecurringInput,
   SettingsPatch,
   TransactionUpdateInput,
 } from '../types';
@@ -57,4 +58,14 @@ export interface FinanceRepository {
     input: TransactionUpdateInput
   ): Promise<FinanceResult<LedgerData>>;
   deleteTransaction(id: string): Promise<FinanceResult<LedgerData>>;
+
+  /**
+   * Settles the current occurrence of a recurring rule (mark paid).
+   * Implemented by the AsyncStorage and mock repositories; lightweight test
+   * fakes that only exercise other surfaces may omit it.
+   */
+  settleRecurringOccurrence?(
+    ruleId: string,
+    input: SettleRecurringInput
+  ): Promise<FinanceResult<LedgerData>>;
 }

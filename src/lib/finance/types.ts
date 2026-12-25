@@ -361,6 +361,24 @@ export type CreateTransactionInput =
 
 export type TransactionUpdateInput = CreateTransactionInput;
 
+// ── Recurring settlement input ─────────────────────────────────────────────
+
+export type SettleRecurringInput = {
+  /** Must equal the rule's `currentDueDate` (optimistic concurrency). */
+  occurrenceDate: DateString;
+  /** Settlement date; valid and `<= today`. */
+  settledDate: DateString;
+  /** Bill/subscription amount override (integer > 0); defaults to rule amount. */
+  amount?: number;
+  /** Debt principal payment (integer >= 0, <= remaining); defaults to remaining. */
+  principal?: number;
+  /** Debt interest payment (integer >= 0); defaults to 0. */
+  interest?: number;
+  /** Must equal the rule's bound `accountId`. */
+  accountId: string;
+  note: string | null;
+};
+
 // ── Errors ─────────────────────────────────────────────────────────────────
 
 export type FinanceErrorCode =
@@ -405,6 +423,21 @@ export type FinanceErrorCode =
   | 'transaction_category_archived'
   | 'transaction_note_invalid'
   | 'transaction_note_too_long'
+  // Recurring settlement
+  | 'recurring_not_found'
+  | 'recurring_inactive'
+  | 'recurring_archived'
+  | 'recurring_completed'
+  | 'recurring_paused'
+  | 'recurring_occurrence_mismatch'
+  | 'recurring_date_invalid'
+  | 'recurring_date_future'
+  | 'recurring_amount_invalid'
+  | 'recurring_principal_invalid'
+  | 'recurring_interest_invalid'
+  | 'recurring_payment_zero'
+  | 'recurring_account_mismatch'
+  | 'recurring_account_archived'
   // Profile / settings / onboarding
   | 'profile_name_too_long'
   | 'profile_name_invalid'

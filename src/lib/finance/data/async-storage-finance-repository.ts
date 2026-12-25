@@ -5,6 +5,8 @@ import { parseStoredAppearance } from '@/lib/settings/appearance-schema';
 import { APPEARANCE_STORAGE_KEY } from '@/lib/settings/types';
 
 import type { FinanceRepository } from '../api/finance-repository';
+import { todayDateString } from '../calendar';
+import { materializeSalaries } from '../selectors';
 import { parseStoredLedger } from './migrations';
 import {
   archiveAccount,
@@ -16,6 +18,7 @@ import {
   saveAccount,
   saveCategory,
   saveTransaction,
+  settleRecurringOccurrence,
   unarchiveAccount,
   unarchiveCategory,
   updateAccount,
@@ -35,10 +38,12 @@ import type {
   CategoryInput,
   CategoryUpdateInput,
   CreateTransactionInput,
+  DateString,
   FinanceResult,
   ISODateTime,
   LedgerData,
   OnboardingInput,
+  SettleRecurringInput,
   SettingsPatch,
   TransactionUpdateInput,
 } from '../types';
@@ -53,6 +58,8 @@ export type FinanceStorage = {
 export type AsyncStorageFinanceRepositoryOptions = {
   /** Injectable clock for deterministic metadata in tests. */
   now?: () => ISODateTime;
+  /** Injectable local day for salary materialization in tests. */
+  today?: () => DateString;
   /** Injectable id generator for deterministic ids in tests. */
   newId?: (prefix: IdPrefix) => string;
   /** Legacy pre-ledger appearance key (read/folded on onboarding). */
@@ -70,6 +77,7 @@ export type AsyncStorageFinanceRepositoryOptions = {
 export class AsyncStorageFinanceRepository implements FinanceRepository {
   private readonly storage: FinanceStorage;
   private readonly now: () => ISODateTime;
+  private readonly today: () => DateString;
   private readonly newId: (prefix: IdPrefix) => string;
   private readonly legacyAppearanceKey: string;
   private queue: Promise<unknown> = Promise.resolve();
@@ -80,6 +88,7 @@ export class AsyncStorageFinanceRepository implements FinanceRepository {
   ) {
     this.storage = storage;
     this.now = options.now ?? (() => new Date().toISOString());
+    this.today = options.today ?? (() => todayDateString());
     this.newId = options.newId ?? ((prefix) => createId(prefix));
     this.legacyAppearanceKey =
       options.legacyAppearanceKey ?? APPEARANCE_STORAGE_KEY;
@@ -165,7 +174,14 @@ export class AsyncStorageFinanceRepository implements FinanceRepository {
   }
 
   load(): Promise<FinanceResult<LedgerData | null>> {
-    return this.enqueue(() => this.readLedger());
+    return this.enqueue(async () => {
+      const current = await this.readLedger();
+      if (!current.ok) return current;
+      if (current.data === null) return current;
+      const materialized = materializeSalaries(current.data, this.today());
+      if (materialized === current.data) return current;
+      return this.writeLedger(materialized);
+    });
   }
 
   completeOnboarding(
@@ -283,6 +299,15 @@ export class AsyncStorageFinanceRepository implements FinanceRepository {
   deleteTransaction(id: string): Promise<FinanceResult<LedgerData>> {
     return this.mutate((data, context) =>
       deleteTransaction(data, id, context)
+    );
+  }
+
+  settleRecurringOccurrence(
+    ruleId: string,
+    input: SettleRecurringInput
+  ): Promise<FinanceResult<LedgerData>> {
+    return this.mutate((data, context) =>
+      settleRecurringOccurrence(data, ruleId, input, context)
     );
   }
 }
