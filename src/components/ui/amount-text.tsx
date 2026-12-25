@@ -4,6 +4,7 @@ import { useOptionalAppearance } from '@/lib/appearance/appearance-context';
 import {
   formatNumber,
   getCurrencyLabel,
+  isolateLtrRun,
   toDisplayAmount,
   useI18n,
 } from '@/lib/i18n';
@@ -61,31 +62,43 @@ export function AmountText({
   className,
   accessibilityLabel,
 }: AmountTextProps) {
-  const { locale, t } = useI18n();
+  const { locale, t, isRtl } = useI18n();
   const display = useOptionalAppearance()?.currencyDisplay ?? 'toman';
   const meta = KIND_META[kind];
   const absolute = Math.abs(amount);
   const formatted = formattedValue ?? formatNumber(toDisplayAmount(absolute, display), locale);
-  const unit = showUnit ? ` ${getCurrencyLabel(locale, display)}` : '';
+  const unit = showUnit ? getCurrencyLabel(locale, display) : '';
   const visible = `${meta.sign}${formatted}`;
+  const displayed = isRtl ? isolateLtrRun(visible) : visible;
   const a11yLabel =
     accessibilityLabel ??
-    `${meta.labelKey ? `${t(meta.labelKey)} ` : ''}${visible}${unit}`;
+    `${meta.labelKey ? `${t(meta.labelKey)} ` : ''}${visible}${showUnit ? ` ${unit}` : ''}`;
 
   return (
     <View
       accessible
       accessibilityLabel={a11yLabel}
-      className={['flex-row items-center gap-1', className].filter(Boolean).join(' ')}>
-      {meta.icon ? <AppIcon name={meta.icon} size={14} tone={meta.tone} /> : null}
-      <AppText role={role} tone={meta.tone}>
-        {visible}
-        {showUnit ? (
-          <AppText role={role} tone="muted">
-            {unit}
-          </AppText>
-        ) : null}
+      className={['flex-row flex-wrap items-center gap-1', className]
+        .filter(Boolean)
+        .join(' ')}>
+      {meta.icon ? (
+        <AppIcon name={meta.icon} size={14} tone={meta.tone} mirrorInRtl />
+      ) : null}
+      <AppText
+        role={role}
+        tone={meta.tone}
+        style={{ writingDirection: 'ltr' }}
+        className="shrink"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.5}>
+        {displayed}
       </AppText>
+      {showUnit ? (
+        <AppText role={role} tone="muted" numberOfLines={1}>
+          {unit}
+        </AppText>
+      ) : null}
     </View>
   );
 }

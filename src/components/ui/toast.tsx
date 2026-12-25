@@ -64,10 +64,16 @@ export function ToastProvider({ children }: PropsWithChildren) {
 
   const toneClass =
     toast?.tone === 'success'
-      ? 'border-income bg-income-soft'
+      ? 'border-income bg-surface-raised'
       : toast?.tone === 'error'
-        ? 'border-expense bg-expense-soft'
+        ? 'border-expense bg-surface-raised'
         : 'border-border-strong bg-surface-raised';
+  const messageTone =
+    toast?.tone === 'success'
+      ? 'income'
+      : toast?.tone === 'error'
+        ? 'expense'
+        : 'default';
 
   return (
     <ToastContext.Provider value={value}>
@@ -84,7 +90,9 @@ export function ToastProvider({ children }: PropsWithChildren) {
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
             className={['w-full max-w-md rounded-control border px-4 py-3 shadow-raised', toneClass].join(' ')}>
-            <AppText role="label">{toast.message}</AppText>
+            <AppText role="label" tone={messageTone}>
+              {toast.message}
+            </AppText>
           </Animated.View>
         </View>
       ) : null}

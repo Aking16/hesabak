@@ -26,6 +26,7 @@ export const appIconTones = {
   warning: 'warning',
   overBudget: 'overBudget',
   onPrimary: 'primaryForeground',
+  onGradient: 'onGradient',
 } as const;
 
 export type AppIconTone = keyof typeof appIconTones;
@@ -75,8 +76,8 @@ const iconTileStyles = tv({
       neutral: 'bg-surface-sunken',
     },
     size: {
-      sm: 'h-9 w-9 rounded-chip',
-      md: 'h-10 w-10 rounded-chip',
+      sm: 'h-9 w-9 rounded-control',
+      md: 'h-10 w-10 rounded-control',
       lg: 'h-12 w-12 rounded-control',
     },
   },

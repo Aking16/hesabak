@@ -7,8 +7,10 @@ import { typographyMetrics, type TypographyRole } from '@/theme/typography';
 
 /**
  * Typography roles from DESIGN_SYSTEM.md §2.3.
- * `display 34/44`, `title 24/34`, `heading 18/28`, `body 16/26 fa · 16/24 en`,
- * `label 14/22`, `caption 12/18`, `money-row 16/24 semibold tabular`.
+ * `hero 40/52 bold tabular`, `hero-unit 24/32 semibold`, `display 34/44`,
+ * `title 24/34`, `heading 18/28`, `body 16/26 fa · 16/24 en`,
+ * `row-title 15/22 semibold`, `label 14/22`, `meta 13/20`, `caption 12/18`,
+ * `money-row 16/24 semibold tabular`.
  *
  * Numeric metrics come from `src/theme/typography.ts`, multiplied by the app
  * font-size setting and composed with the OS font scale by React Native.
@@ -18,10 +20,14 @@ export const appTextStyles = tv({
   variants: {
     role: {
       display: 'text-display font-vazir-bold',
+      hero: 'text-hero font-vazir-bold',
+      'hero-unit': 'text-hero-unit font-vazir-semibold',
       title: 'text-title font-vazir-bold',
       heading: 'text-heading font-vazir-semibold',
       body: 'text-body font-vazir',
+      'row-title': 'text-row-title font-vazir-semibold',
       label: 'text-label font-vazir-medium',
+      meta: 'text-meta font-vazir',
       caption: 'text-caption font-vazir',
       'money-row': 'text-money-row font-vazir-semibold',
     },
@@ -35,6 +41,7 @@ export const appTextStyles = tv({
       warning: 'text-warning',
       overBudget: 'text-over-budget',
       onPrimary: 'text-primary-foreground',
+      onGradient: 'text-on-gradient',
     },
     align: {
       start: '',
@@ -73,7 +80,10 @@ export function AppText({
     appearance?.fontScale ?? 'medium',
     i18n?.locale ?? 'en'
   );
-  const tabular = role === 'money-row' ? { fontVariant: ['tabular-nums' as const] } : null;
+  const tabular =
+    role === 'money-row' || role === 'hero'
+      ? { fontVariant: ['tabular-nums' as const] }
+      : null;
   // Keep alignment logical. React Native mirrors explicit `left`/`right` when
   // the paragraph direction is RTL on both platforms, so resolving start/end
   // to physical values here would double-flip them. Logical start/end resolve

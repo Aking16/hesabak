@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { AppIcon, type AppIconName, type AppIconTone } from './app-icon';
 import { AppText } from './app-text';
+import { GradientFillAbsolute } from './gradient-fill';
 
 export type ChipProps = {
   label: string;
@@ -26,11 +27,11 @@ export function Chip({
   testID,
   className,
 }: ChipProps) {
-  const tone: AppIconTone = selected ? 'primary' : 'muted';
+  const tone: AppIconTone = selected ? 'onGradient' : 'muted';
   const content = (
     <>
       {icon ? <AppIcon name={icon} size={16} tone={tone} /> : null}
-      <AppText role="label" tone={selected ? 'primary' : 'default'}>
+      <AppText role="label" tone={selected ? 'onGradient' : 'default'}>
         {label}
       </AppText>
       {onRemove ? (
@@ -46,17 +47,18 @@ export function Chip({
     </>
   );
 
+  const containerClass = [
+    'relative min-h-11 flex-row items-center gap-1.5 overflow-hidden rounded-pill border px-3 py-1.5',
+    selected ? 'border-transparent' : 'border-border-strong bg-glass-raised',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   if (!onPress) {
     return (
-      <View
-        testID={testID}
-        className={[
-          'min-h-11 flex-row items-center gap-1.5 rounded-chip border px-3 py-1.5',
-          selected ? 'border-primary bg-primary-soft' : 'border-border-strong bg-surface',
-          className,
-        ]
-          .filter(Boolean)
-          .join(' ')}>
+      <View testID={testID} className={containerClass}>
+        {selected ? <GradientFillAbsolute tone="primary" /> : null}
         {content}
       </View>
     );
@@ -70,14 +72,8 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
       accessibilityLabel={label}
-      className={[
-        'min-h-11 flex-row items-center gap-1.5 rounded-chip border px-3 py-1.5',
-        selected ? 'border-primary bg-primary-soft' : 'border-border-strong bg-surface',
-        disabled ? 'opacity-50' : undefined,
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}>
+      className={[containerClass, disabled ? 'opacity-50' : undefined].filter(Boolean).join(' ')}>
+      {selected ? <GradientFillAbsolute tone="primary" /> : null}
       {content}
     </Pressable>
   );
