@@ -2,14 +2,14 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 import type { ComponentProps, ReactNode } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
+import { TransactionRow } from '@/components/ledger/transaction-row';
 import { icon } from '@/components/ui/app-icon';
 import { Button } from '@/components/ui/button';
 import { PeriodSwitcher } from '@/components/ui/period-switcher';
 import { TransactionDayHeader } from '@/components/ui/transaction-day-header';
-import { formatNumber, I18nProvider } from '@/lib/i18n';
+import { formatNumber, I18nProvider, isolateLtrRun } from '@/lib/i18n';
 
 import { FilterSheet, type FilterSheetOption } from '../components/filter-sheet';
-import { TransactionRow } from '../components/transaction-row';
 
 jest.mock('expo-symbols', () => {
   const React = jest.requireActual<typeof import('react')>('react');
@@ -218,7 +218,9 @@ describe('<TransactionDayHeader />', () => {
 
     const formatted = `−${formatNumber(480000, 'fa')}`;
     expect(screen.getByLabelText(`هزینه ${formatted}`)).toBeOnTheScreen();
-    expect(screen.getByText(formatted).props.numberOfLines).toBeUndefined();
+    const amount = screen.getByText(isolateLtrRun(formatted));
+    expect(amount.props.numberOfLines).toBe(1);
+    expect(amount.props.adjustsFontSizeToFit).toBe(true);
   });
 
   it('merges a caller-provided header label for the whole day header', async () => {
@@ -280,10 +282,13 @@ describe('<TransactionRow />', () => {
     expect(title).toBeOnTheScreen();
     expect(screen.getByText('کارت هدیه · خرید صبحگاهی')).toBeOnTheScreen();
     expect(screen.getByText('بایگانی‌شده')).toBeOnTheScreen();
-    expect(screen.getByText(signedAmount)).toBeOnTheScreen();
-    // Title wraps; money is never truncated.
+    const amount = screen.getByText(isolateLtrRun(signedAmount));
+    expect(amount).toBeOnTheScreen();
+    // Title wraps; money stays on one line and shrinks to fit instead of
+    // wrapping or truncating mid-number.
     expect(title.props.numberOfLines).toBeUndefined();
-    expect(screen.getByText(signedAmount).props.numberOfLines).toBeUndefined();
+    expect(amount.props.numberOfLines).toBe(1);
+    expect(amount.props.adjustsFontSizeToFit).toBe(true);
 
     expect(row.props.accessible).toBe(true);
     expect(row.props.accessibilityRole).toBe('button');
