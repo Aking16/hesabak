@@ -34,10 +34,10 @@ export const Spacing = {
 
 export const Radii = {
   chip: 12,
-  control: 14,
-  card: 20,
-  hero: 24,
-  sheet: 28,
+  control: 16,
+  card: 24,
+  hero: 28,
+  sheet: 32,
   pill: 999,
 } as const;
 

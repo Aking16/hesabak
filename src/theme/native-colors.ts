@@ -20,11 +20,18 @@ export type AppColors = {
   textMuted: string;
   primary: string;
   primaryForeground: string;
+  onGradient: string;
   income: string;
   expense: string;
   transfer: string;
   warning: string;
   overBudget: string;
+  glass: string;
+  glassRaised: string;
+  glassSunken: string;
+  hairline: string;
+  hairlineHighlight: string;
+  scrim: string;
   primarySoft: string;
   incomeSoft: string;
   expenseSoft: string;
@@ -34,48 +41,62 @@ export type AppColors = {
 
 export const nativeColors: Record<'light' | 'dark', AppColors> = {
   light: {
-    background: '#F5F2EC',
+    background: '#F3F1FB',
     surface: '#FFFFFF',
-    surfaceRaised: '#FFFFFF',
-    surfaceSunken: '#ECE7DF',
-    border: '#E2DACD',
-    borderStrong: '#857B6E',
-    text: '#1C1917',
-    textMuted: '#6B6259',
-    primary: '#0B6E75',
+    surfaceRaised: '#FCFAFF',
+    surfaceSunken: '#ECE6FA',
+    border: '#DDD6F0',
+    borderStrong: '#6B5E8C',
+    text: '#16161D',
+    textMuted: '#5A5A68',
+    primary: '#6D28D9',
     primaryForeground: '#FFFFFF',
-    income: '#0F7A4A',
-    expense: '#BE3A2B',
-    transfer: '#2B5BB5',
-    warning: '#9A5B05',
-    overBudget: '#A82A1C',
-    primarySoft: 'rgba(11, 110, 117, 0.12)',
-    incomeSoft: 'rgba(15, 122, 74, 0.12)',
-    expenseSoft: 'rgba(190, 58, 43, 0.12)',
-    warningSoft: 'rgba(154, 91, 5, 0.12)',
-    chart: ['#0B6E75', '#C2740C', '#3B5BDB', '#B5475B', '#5E7F2E', '#8A5A3C'],
+    onGradient: '#FFFFFF',
+    income: '#047857',
+    expense: '#BE123C',
+    transfer: '#3B5BDB',
+    warning: '#92400E',
+    overBudget: '#9F1239',
+    glass: 'rgba(255, 255, 255, 0.72)',
+    glassRaised: 'rgba(255, 255, 255, 0.82)',
+    glassSunken: 'rgba(17, 17, 26, 0.05)',
+    hairline: 'rgba(255, 255, 255, 0.9)',
+    hairlineHighlight: 'rgba(255, 255, 255, 0.95)',
+    scrim: 'rgba(17, 17, 26, 0.32)',
+    primarySoft: 'rgba(109, 40, 217, 0.12)',
+    incomeSoft: 'rgba(4, 120, 87, 0.12)',
+    expenseSoft: 'rgba(190, 18, 60, 0.12)',
+    warningSoft: 'rgba(146, 64, 14, 0.12)',
+    chart: ['#6D28D9', '#2563EB', '#BE185D', '#0F7A4A', '#9A6700', '#0E7490'],
   },
   dark: {
-    background: '#111110',
-    surface: '#1B1A18',
-    surfaceRaised: '#252320',
-    surfaceSunken: '#141312',
-    border: '#332F2A',
-    borderStrong: '#756C60',
-    text: '#F5F2EC',
-    textMuted: '#A9A196',
-    primary: '#5AC8CF',
-    primaryForeground: '#062A2D',
-    income: '#46C886',
-    expense: '#F77E70',
-    transfer: '#84A6F5',
-    warning: '#E6B24E',
-    overBudget: '#F47266',
-    primarySoft: 'rgba(90, 200, 207, 0.12)',
-    incomeSoft: 'rgba(70, 200, 134, 0.12)',
-    expenseSoft: 'rgba(247, 126, 112, 0.12)',
-    warningSoft: 'rgba(230, 178, 78, 0.12)',
-    chart: ['#5AC8CF', '#E0A040', '#84A6F5', '#E2859A', '#9FC168', '#C7997A'],
+    background: '#0B0B12',
+    surface: '#15121F',
+    surfaceRaised: '#201B30',
+    surfaceSunken: '#0F0D17',
+    border: '#2E2944',
+    borderStrong: '#8E86A8',
+    text: '#F5F5F7',
+    textMuted: '#A9A9B8',
+    primary: '#C0A7FF',
+    primaryForeground: '#1A102E',
+    onGradient: '#FFFFFF',
+    income: '#34D399',
+    expense: '#FB7185',
+    transfer: '#7FA6FF',
+    warning: '#FBBF24',
+    overBudget: '#FF6F85',
+    glass: 'rgba(255, 255, 255, 0.07)',
+    glassRaised: 'rgba(255, 255, 255, 0.1)',
+    glassSunken: 'rgba(0, 0, 0, 0.28)',
+    hairline: 'rgba(255, 255, 255, 0.14)',
+    hairlineHighlight: 'rgba(255, 255, 255, 0.3)',
+    scrim: 'rgba(6, 6, 12, 0.58)',
+    primarySoft: 'rgba(192, 167, 255, 0.12)',
+    incomeSoft: 'rgba(52, 211, 153, 0.12)',
+    expenseSoft: 'rgba(251, 113, 133, 0.12)',
+    warningSoft: 'rgba(251, 191, 36, 0.12)',
+    chart: ['#B794FF', '#7C9BFF', '#FF8FB8', '#5FE3C0', '#F6C86B', '#6BCBFF'],
   },
 };
 
