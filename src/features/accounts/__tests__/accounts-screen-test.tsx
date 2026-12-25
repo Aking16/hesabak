@@ -682,6 +682,8 @@ describe('Accounts feature localization and accessibility (AC-10)', () => {
         theme: 'light',
         fontScale: 'medium',
         currencyDisplay: 'toman',
+        digits: 'latin',
+        calendar: 'gregorian',
       },
     });
     const view = await renderScreen(

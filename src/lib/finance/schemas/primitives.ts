@@ -9,7 +9,9 @@ import type {
   CategoryColorKey,
   CategoryIconKey,
   CategoryKind,
+  BudgetPeriod,
   CurrencyDisplay,
+  DigitStyle,
   FontScale,
   Language,
   ThemeMode,
@@ -63,6 +65,8 @@ export const CALENDARS = ['jalali', 'gregorian'] as const satisfies readonly Cal
 export const THEME_MODES = ['system', 'light', 'dark'] as const satisfies readonly ThemeMode[];
 export const FONT_SCALES = ['small', 'medium', 'large'] as const satisfies readonly FontScale[];
 export const CURRENCY_DISPLAYS = ['toman', 'rial'] as const satisfies readonly CurrencyDisplay[];
+export const DIGIT_STYLES = ['latin', 'persian'] as const satisfies readonly DigitStyle[];
+export const BUDGET_PERIODS = ['daily', 'weekly', 'monthly'] as const satisfies readonly BudgetPeriod[];
 
 // Control characters and bidi overrides can visually reorder or hide text.
 // ZWNJ (\u200C), newline and tab are preserved.
@@ -113,6 +117,10 @@ export function isFontScale(value: unknown): value is FontScale {
 
 export function isCurrencyDisplay(value: unknown): value is CurrencyDisplay {
   return isOneOf(value, CURRENCY_DISPLAYS);
+}
+
+export function isDigitStyle(value: unknown): value is DigitStyle {
+  return isOneOf(value, DIGIT_STYLES);
 }
 
 /** Removes bidi overrides/control chars and trims outer whitespace. */

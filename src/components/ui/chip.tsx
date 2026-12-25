@@ -5,6 +5,8 @@ import { AppText } from './app-text';
 
 export type ChipProps = {
   label: string;
+  /** Optional muted companion value shown after the label (e.g. a balance). */
+  detail?: string;
   selected?: boolean;
   onPress?: () => void;
   onRemove?: () => void;
@@ -17,6 +19,7 @@ export type ChipProps = {
 
 export function Chip({
   label,
+  detail,
   selected = false,
   onPress,
   onRemove,
@@ -33,6 +36,11 @@ export function Chip({
       <AppText role="label" tone={selected ? 'primary' : 'default'}>
         {label}
       </AppText>
+      {detail ? (
+        <AppText role="caption" tone="muted" tabular>
+          {detail}
+        </AppText>
+      ) : null}
       {onRemove ? (
         <Pressable
           onPress={onRemove}
@@ -69,7 +77,7 @@ export function Chip({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
-      accessibilityLabel={label}
+      accessibilityLabel={detail ? `${label}, ${detail}` : label}
       className={[
         'min-h-11 flex-row items-center gap-1.5 rounded-chip border px-3 py-1.5',
         selected ? 'border-primary bg-primary-soft' : 'border-border-strong bg-surface',

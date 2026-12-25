@@ -1,30 +1,27 @@
 import { TAB_DEFINITIONS } from '../tab-config';
 
 describe('TAB_DEFINITIONS', () => {
-  it('lists exactly the five tabs in the spec order', () => {
+  it('lists exactly the four tabs in the spec order', () => {
     expect(TAB_DEFINITIONS.map((tab) => tab.name)).toEqual([
       'home',
-      'expenses',
-      'incomes',
-      'analysis',
-      'settings',
+      'activity',
+      'budgets',
+      'accounts',
     ]);
     expect(TAB_DEFINITIONS.map((tab) => tab.href)).toEqual([
       '/home',
-      '/expenses',
-      '/incomes',
-      '/analysis',
-      '/settings',
+      '/activity',
+      '/budgets',
+      '/accounts',
     ]);
   });
 
   it('uses the spec label keys for every tab', () => {
     expect(TAB_DEFINITIONS.map((tab) => tab.labelKey)).toEqual([
-      'tabs.home',
-      'tabs.expenses',
-      'tabs.incomes',
-      'tabs.analysis',
-      'tabs.settings',
+      'tabs.overview',
+      'tabs.activity',
+      'tabs.budgets',
+      'tabs.accounts',
     ]);
   });
 
@@ -40,13 +37,12 @@ describe('TAB_DEFINITIONS', () => {
     const selectedFlips = TAB_DEFINITIONS.filter((tab) => tab.sf.default !== tab.sf.selected);
     expect(selectedFlips.map((tab) => tab.name)).toEqual([
       'home',
-      'expenses',
-      'incomes',
-      'analysis',
-      'settings',
+      'activity',
+      'budgets',
+      'accounts',
     ]);
     expect(TAB_DEFINITIONS[0].md).toEqual({ default: 'home', selected: 'home_filled' });
-    expect(TAB_DEFINITIONS[1].md).toEqual({ default: 'north_east', selected: 'arrow_outward' });
+    expect(TAB_DEFINITIONS[1].md).toEqual({ default: 'receipt_long', selected: 'receipt_long' });
   });
 
   it('keeps the explore tab removed from labels and symbols', () => {

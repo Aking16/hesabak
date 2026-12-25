@@ -1,9 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { FormSheetPlaceholderScreen } from '@/features/shell/screens/route-placeholder-screen';
+import { TransactionFormScreen } from '@/features/transactions/screens/transaction-form-screen';
 
+/** `/transactions/[id]` edits a stored transaction (transfer legs edit both). */
 export default function EditTransactionRoute() {
-  useLocalSearchParams<{ id: string }>();
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const transactionId = Array.isArray(id) ? (id[0] ?? '') : (id ?? '');
 
-  return <FormSheetPlaceholderScreen titleKey="routes.transactionsEdit" />;
+  return (
+    <TransactionFormScreen mode="edit" transactionId={transactionId} />
+  );
 }

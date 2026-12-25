@@ -21,6 +21,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 import { TextField } from '@/components/ui/text-field';
 import { useToast } from '@/components/ui/toast';
+import { todayDateString } from '@/lib/finance/calendar';
 import { formatNumber, formatDate, useI18n } from '@/lib/i18n';
 import { nativeColors, resolveScheme } from '@/theme/native-colors';
 
@@ -62,7 +63,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function DesignGalleryScreen() {
-  const { locale, isRtl, t } = useI18n();
+  const { locale, isRtl, digits, t } = useI18n();
   const scheme = resolveScheme(useColorScheme());
   const colors = nativeColors[scheme];
   const { showToast } = useToast();
@@ -73,7 +74,7 @@ export function DesignGalleryScreen() {
   const [pickerVisible, setPickerVisible] = useState(false);
   const [pickerValue, setPickerValue] = useState<'day' | 'week' | 'month'>('month');
   const [dateVisible, setDateVisible] = useState(false);
-  const [dateValue, setDateValue] = useState(() => new Date());
+  const [dateValue, setDateValue] = useState(() => todayDateString());
 
   const handleDemoPress = () => {
     showToast(t('design.toastMessage'), { tone: 'success' });
@@ -125,8 +126,9 @@ export function DesignGalleryScreen() {
             ))}
             <View className="gap-1">
               <AppText role="caption" tone="muted">
-                {formatDate(dateValue, locale, locale === 'fa' ? 'jalali' : 'gregorian')} ·{' '}
-                {formatNumber(12500000, locale)}
+                {formatDate(dateValue, locale, locale === 'fa' ? 'jalali' : 'gregorian', { digits })}
+                {' · '}
+                {formatNumber(12500000, locale, digits)}
               </AppText>
               <AmountText amount={1250000} kind="income" showUnit />
             </View>
@@ -351,7 +353,7 @@ export function DesignGalleryScreen() {
             </View>
             <View className="flex-row items-center gap-2">
               <AppText role="caption" tone="muted">
-                {formatDate(dateValue, locale, locale === 'fa' ? 'jalali' : 'gregorian')}
+                {formatDate(dateValue, locale, locale === 'fa' ? 'jalali' : 'gregorian', { digits })}
               </AppText>
               <AppIcon name={icon('calendar', 'calendar_today')} size={16} tone="muted" />
               <AppText role="caption" tone="muted">
@@ -402,6 +404,8 @@ export function DesignGalleryScreen() {
         onDismiss={() => setDateVisible(false)}
         title={t('design.dateTitle')}
         value={dateValue}
+        calendar={locale === 'fa' ? 'jalali' : 'gregorian'}
+        maximumDate={todayDateString()}
         onConfirm={setDateValue}
       />
     </View>

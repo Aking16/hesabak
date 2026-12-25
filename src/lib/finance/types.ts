@@ -14,6 +14,7 @@ export type CurrencyDisplay = 'toman' | 'rial';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type FontScale = 'small' | 'medium' | 'large';
 export type Language = 'fa' | 'en';
+export type DigitStyle = 'latin' | 'persian';
 
 /** Gregorian ISO day identifier, `YYYY-MM-DD`. */
 export type DateString = string;
@@ -40,6 +41,7 @@ export type Settings = {
   theme: ThemeMode;
   fontScale: FontScale;
   currencyDisplay: CurrencyDisplay;
+  digits: DigitStyle;
   appLockEnabled: boolean;
   updatedAt: ISODateTime;
 };
@@ -313,8 +315,74 @@ export type OnboardingInput = {
 };
 
 export type SettingsPatch = Partial<
-  Pick<Settings, 'language' | 'theme' | 'fontScale' | 'currencyDisplay' | 'appLockEnabled'>
+  Pick<
+    Settings,
+    'language' | 'theme' | 'fontScale' | 'currencyDisplay' | 'digits' | 'appLockEnabled'
+  >
 >;
+
+// ── Transaction inputs ─────────────────────────────────────────────────────
+
+export type ExpenseInput = {
+  type: 'expense';
+  amount: number;
+  accountId: string;
+  categoryId: string | null;
+  date: DateString;
+  note: string | null;
+};
+
+export type IncomeInput = {
+  type: 'income';
+  amount: number;
+  accountId: string;
+  categoryId: string | null;
+  date: DateString;
+  note: string | null;
+};
+
+export type TransferInput = {
+  type: 'transfer';
+  fromAccountId: string;
+  toAccountId: string;
+  amount: number;
+  date: DateString;
+  note: string | null;
+};
+
+export type AdjustmentInput = {
+  type: 'adjustment';
+  amount: number;
+  accountId: string;
+  date: DateString;
+  note: string | null;
+};
+
+export type CreateTransactionInput =
+  | ExpenseInput
+  | IncomeInput
+  | TransferInput
+  | AdjustmentInput;
+
+export type TransactionUpdateInput = CreateTransactionInput;
+
+// ── Budget inputs ──────────────────────────────────────────────────────────
+
+export type BudgetInput =
+  | {
+      scope: 'overall';
+      categoryId: null;
+      period: BudgetPeriod;
+      amount: number;
+    }
+  | {
+      scope: 'category';
+      categoryId: string;
+      period: BudgetPeriod;
+      amount: number;
+    };
+
+export type BudgetUpdateInput = BudgetInput;
 
 // ── Errors ─────────────────────────────────────────────────────────────────
 
@@ -343,6 +411,33 @@ export type FinanceErrorCode =
   | 'category_color_invalid'
   | 'category_icon_invalid'
   | 'category_seeded_readonly'
+  // Transactions
+  | 'transaction_not_found'
+  | 'transaction_type_invalid'
+  | 'transaction_type_mismatch'
+  | 'transaction_amount_required'
+  | 'transaction_amount_invalid'
+  | 'transaction_amount_zero'
+  | 'transaction_date_invalid'
+  | 'transaction_date_future'
+  | 'transaction_account_not_found'
+  | 'transaction_account_archived'
+  | 'transaction_transfer_same_account'
+  | 'transaction_category_not_found'
+  | 'transaction_category_kind_mismatch'
+  | 'transaction_category_archived'
+  | 'transaction_note_invalid'
+  | 'transaction_note_too_long'
+  // Budgets
+  | 'budget_not_found'
+  | 'budget_amount_invalid'
+  | 'budget_period_invalid'
+  | 'budget_scope_invalid'
+  | 'budget_category_required'
+  | 'budget_category_not_found'
+  | 'budget_category_kind_mismatch'
+  | 'budget_category_archived'
+  | 'budget_duplicate'
   // Profile / settings / onboarding
   | 'profile_name_too_long'
   | 'profile_name_invalid'

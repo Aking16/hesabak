@@ -12,6 +12,31 @@ export {
   isActiveRecurringRule,
 } from './accounts';
 export {
+  budgetPeriodUnit,
+  getActiveBudgets,
+  getArchivedBudgets,
+  getBudgets,
+  getBudgetSummaries,
+  getBudgetStatus,
+  getCategorySpending,
+  getPrimaryBudget,
+  type BudgetStatus,
+  type CategorySpending,
+} from './budgets';
+export {
+  getActivityList,
+  getCashflowForRange,
+  getDailyCashflow,
+  type ActivityEntry,
+  type ActivityEntryType,
+  type ActivityFilterKind,
+  type ActivityList,
+  type ActivityListOptions,
+  type ActivitySection,
+  type DailyCashflowPoint,
+  type PeriodCashflow,
+} from './activity';
+export {
   getActiveCategories,
   getArchivedCategories,
   getCategories,
@@ -22,3 +47,13 @@ export {
   getCategoryUsage,
   type CategoryUsage,
 } from './categories';
+export {
+  getTransactionFilterOptions,
+  getTransactionList,
+  type TransactionFilterOptions,
+  type TransactionList,
+  type TransactionListItem,
+  type TransactionListKind,
+  type TransactionListOptions,
+  type TransactionListSection,
+} from './transactions';

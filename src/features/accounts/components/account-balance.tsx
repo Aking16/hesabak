@@ -4,7 +4,6 @@ import { AppIcon, icon, type AppIconName } from '@/components/ui/app-icon';
 import { AppText, type AppTextRole } from '@/components/ui/app-text';
 import { useOptionalAppearance } from '@/lib/appearance/appearance-context';
 import {
-  formatNumber,
   getCurrencyLabel,
   toDisplayAmount,
   useI18n,
@@ -36,13 +35,10 @@ export function AccountBalanceDisplay({
   testID,
   className,
 }: AccountBalanceDisplayProps) {
-  const { locale, t } = useI18n();
+  const { locale, t, formatNumber } = useI18n();
   const display = useOptionalAppearance()?.currencyDisplay ?? 'toman';
   const negative = amount < 0;
-  const formatted = formatNumber(
-    toDisplayAmount(Math.abs(amount), display),
-    locale
-  );
+  const formatted = formatNumber(toDisplayAmount(Math.abs(amount), display));
   const unit = showUnit ? getCurrencyLabel(locale, display) : '';
   const sign = negative ? '−' : '';
   const accessibleText = negative

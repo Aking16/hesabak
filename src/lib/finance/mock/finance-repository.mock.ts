@@ -3,31 +3,46 @@ import type { IdPrefix } from '@/lib/id';
 import type { FinanceRepository } from '../api/finance-repository';
 import {
   archiveAccount,
+  archiveBudget,
   archiveCategory,
   createMutationContext,
   createOnboardingLedger,
   deleteAccount,
+  deleteBudget,
+  deleteTransaction,
   saveAccount,
+  saveBudget,
   saveCategory,
+  saveTransaction,
   unarchiveAccount,
+  unarchiveBudget,
   unarchiveCategory,
   updateAccount,
+  updateBudget,
   updateCategory,
   updateOpeningBalance,
   updateProfileName as applyProfileName,
   updateSettings as applySettingsPatch,
+  updateCalendar as applyCalendar,
+  updateTransaction,
   type MutationContext,
 } from '../data/mutations';
 import type {
   AccountInput,
   AccountUpdateInput,
+  BudgetInput,
+  BudgetUpdateInput,
+  Calendar,
   CategoryInput,
   CategoryUpdateInput,
+  CreateTransactionInput,
   FinanceErrorCode,
   FinanceResult,
+  ISODateTime,
   LedgerData,
   OnboardingInput,
   SettingsPatch,
+  TransactionUpdateInput,
 } from '../types';
 
 export type MockFinanceRepository = FinanceRepository & {
@@ -38,9 +53,9 @@ export type MockFinanceRepository = FinanceRepository & {
 
 export type MockFinanceRepositoryOptions = {
   initial?: LedgerData | null;
+  /** Injectable clock; defaults to the real current time like the real adapter. */
+  now?: () => ISODateTime;
 };
-
-const MOCK_NOW = '2026-02-01T08:00:00.000Z';
 
 /**
  * In-memory finance repository for hooks and screens. It reuses the real pure
@@ -56,8 +71,9 @@ export function createMockFinanceRepository(
   let idCounter = 0;
 
   const nextId = (prefix: IdPrefix) => `${prefix}_mock_${++idCounter}`;
+  const now = options.now ?? (() => new Date().toISOString() as ISODateTime);
   const context = (): MutationContext =>
-    createMutationContext(MOCK_NOW, nextId);
+    createMutationContext(now(), nextId);
 
   async function mutate(
     apply: (
@@ -111,6 +127,9 @@ export function createMockFinanceRepository(
     updateSettings(patch: SettingsPatch) {
       return mutate((data, ctx) => applySettingsPatch(data, patch, ctx));
     },
+    updateCalendar(calendar: Calendar) {
+      return mutate((data, ctx) => applyCalendar(data, calendar, ctx));
+    },
     updateProfileName(name: string) {
       return mutate((data, ctx) => applyProfileName(data, name, ctx));
     },
@@ -145,6 +164,30 @@ export function createMockFinanceRepository(
     },
     unarchiveCategory(id: string) {
       return mutate((data, ctx) => unarchiveCategory(data, id, ctx));
+    },
+    saveTransaction(input: CreateTransactionInput) {
+      return mutate((data, ctx) => saveTransaction(data, input, ctx));
+    },
+    updateTransaction(id: string, input: TransactionUpdateInput) {
+      return mutate((data, ctx) => updateTransaction(data, id, input, ctx));
+    },
+    deleteTransaction(id: string) {
+      return mutate((data, ctx) => deleteTransaction(data, id, ctx));
+    },
+    saveBudget(input: BudgetInput) {
+      return mutate((data, ctx) => saveBudget(data, input, ctx));
+    },
+    updateBudget(id: string, input: BudgetUpdateInput) {
+      return mutate((data, ctx) => updateBudget(data, id, input, ctx));
+    },
+    archiveBudget(id: string) {
+      return mutate((data, ctx) => archiveBudget(data, id, ctx));
+    },
+    unarchiveBudget(id: string) {
+      return mutate((data, ctx) => unarchiveBudget(data, id, ctx));
+    },
+    deleteBudget(id: string) {
+      return mutate((data, ctx) => deleteBudget(data, id, ctx));
     },
   };
 }

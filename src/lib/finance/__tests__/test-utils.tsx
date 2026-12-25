@@ -27,6 +27,8 @@ function appearanceFromLedger(data: LedgerData): AppearanceSettings {
     theme: data.settings.theme,
     fontScale: data.settings.fontScale,
     currencyDisplay: data.settings.currencyDisplay,
+    digits: data.settings.digits,
+    calendar: data.ledger.calendar,
   };
 }
 

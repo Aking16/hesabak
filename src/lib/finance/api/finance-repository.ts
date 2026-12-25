@@ -1,12 +1,17 @@
 import type {
   AccountInput,
   AccountUpdateInput,
+  BudgetInput,
+  BudgetUpdateInput,
+  Calendar,
   CategoryInput,
   CategoryUpdateInput,
+  CreateTransactionInput,
   FinanceResult,
   LedgerData,
   OnboardingInput,
   SettingsPatch,
+  TransactionUpdateInput,
 } from '../types';
 
 /**
@@ -24,6 +29,7 @@ export interface FinanceRepository {
   completeOnboarding(input: OnboardingInput): Promise<FinanceResult<LedgerData>>;
 
   updateSettings(patch: SettingsPatch): Promise<FinanceResult<LedgerData>>;
+  updateCalendar(calendar: Calendar): Promise<FinanceResult<LedgerData>>;
   updateProfileName(name: string): Promise<FinanceResult<LedgerData>>;
 
   saveAccount(input: AccountInput): Promise<FinanceResult<LedgerData>>;
@@ -46,4 +52,22 @@ export interface FinanceRepository {
   ): Promise<FinanceResult<LedgerData>>;
   archiveCategory(id: string): Promise<FinanceResult<LedgerData>>;
   unarchiveCategory(id: string): Promise<FinanceResult<LedgerData>>;
+
+  saveTransaction(
+    input: CreateTransactionInput
+  ): Promise<FinanceResult<LedgerData>>;
+  updateTransaction(
+    id: string,
+    input: TransactionUpdateInput
+  ): Promise<FinanceResult<LedgerData>>;
+  deleteTransaction(id: string): Promise<FinanceResult<LedgerData>>;
+
+  saveBudget(input: BudgetInput): Promise<FinanceResult<LedgerData>>;
+  updateBudget(
+    id: string,
+    input: BudgetUpdateInput
+  ): Promise<FinanceResult<LedgerData>>;
+  archiveBudget(id: string): Promise<FinanceResult<LedgerData>>;
+  unarchiveBudget(id: string): Promise<FinanceResult<LedgerData>>;
+  deleteBudget(id: string): Promise<FinanceResult<LedgerData>>;
 }

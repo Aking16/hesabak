@@ -1,6 +1,7 @@
 import type { FinanceResult, SettingsPatch } from '../types';
 import {
   isCurrencyDisplay,
+  isDigitStyle,
   isFontScale,
   isLanguage,
   isRecord,
@@ -13,6 +14,7 @@ const SETTINGS_PATCH_KEYS: readonly string[] = [
   'theme',
   'fontScale',
   'currencyDisplay',
+  'digits',
   'appLockEnabled',
 ];
 
@@ -43,6 +45,10 @@ export function validateSettingsPatch(raw: unknown): FinanceResult<SettingsPatch
   if ('currencyDisplay' in raw) {
     if (!isCurrencyDisplay(raw.currencyDisplay)) return fail('settings_invalid');
     patch.currencyDisplay = raw.currencyDisplay;
+  }
+  if ('digits' in raw) {
+    if (!isDigitStyle(raw.digits)) return fail('settings_invalid');
+    patch.digits = raw.digits;
   }
   if ('appLockEnabled' in raw) {
     if (typeof raw.appLockEnabled !== 'boolean') return fail('settings_invalid');

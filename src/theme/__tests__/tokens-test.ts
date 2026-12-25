@@ -84,6 +84,9 @@ const SOLID_TOKENS: { key: SolidKey; cssVar: string }[] = [
   { key: 'transfer', cssVar: 'transfer' },
   { key: 'warning', cssVar: 'warning' },
   { key: 'overBudget', cssVar: 'over-budget' },
+  { key: 'incomeAccent', cssVar: 'income-accent' },
+  { key: 'expenseAccent', cssVar: 'expense-accent' },
+  { key: 'warningAccent', cssVar: 'warning-accent' },
 ];
 
 const SOFT_TOKENS: {
@@ -183,6 +186,9 @@ describe('design tokens', () => {
       'color-income-soft': 'rgb(var(--income) / 0.12)',
       'color-expense-soft': 'rgb(var(--expense) / 0.12)',
       'color-warning-soft': 'rgb(var(--warning) / 0.12)',
+      'color-income-accent': 'rgb(var(--income-accent))',
+      'color-expense-accent': 'rgb(var(--expense-accent))',
+      'color-warning-accent': 'rgb(var(--warning-accent))',
     };
 
     for (const [name, value] of Object.entries(expected)) {

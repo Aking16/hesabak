@@ -1,9 +1,10 @@
 import { BottomSheet, RNHostView } from '@expo/ui';
 import type { BottomSheetContentPadding, SnapPoint } from '@expo/ui';
 import type { ReactNode } from 'react';
-import { StyleSheet, View, useColorScheme } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { getNativeColors } from '@/theme/native-colors';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { getNativeColors, resolveScheme } from '@/theme/native-colors';
 
 import { AppText } from './app-text';
 
@@ -33,7 +34,7 @@ export function AppBottomSheet({
   testID,
 }: AppBottomSheetProps) {
   const scheme = useColorScheme();
-  const colors = getNativeColors(scheme);
+  const colors = getNativeColors(resolveScheme(scheme));
 
   return (
     <BottomSheet

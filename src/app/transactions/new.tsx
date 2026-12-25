@@ -1,6 +1,36 @@
-import { FormSheetPlaceholderScreen } from '@/features/shell/screens/route-placeholder-screen';
+import { useLocalSearchParams } from 'expo-router';
 
-/** Skeleton for `/transactions/new?kind=expense|income|transfer|adjustment`. */
+import { TransactionFormScreen } from '@/features/transactions/screens/transaction-form-screen';
+import type { TransactionInputType } from '@/lib/finance/schemas';
+
+const ALLOWED_KINDS: readonly TransactionInputType[] = [
+  'expense',
+  'income',
+  'transfer',
+  'adjustment',
+];
+
+function parseKind(raw: string | string[] | undefined): TransactionInputType {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return ALLOWED_KINDS.includes(value as TransactionInputType)
+    ? (value as TransactionInputType)
+    : 'expense';
+}
+
+/** `/transactions/new?kind=expense|income|transfer|adjustment`. */
 export default function NewTransactionRoute() {
-  return <FormSheetPlaceholderScreen titleKey="routes.transactionsNew" />;
+  const params = useLocalSearchParams<{
+    kind?: string | string[];
+    from?: string | string[];
+  }>();
+  const kind = parseKind(params.kind);
+  const from = Array.isArray(params.from) ? params.from[0] : params.from;
+
+  return (
+    <TransactionFormScreen
+      mode="create"
+      kind={kind}
+      allowTypeSwitch={from === 'quick-add' && kind !== 'adjustment'}
+    />
+  );
 }

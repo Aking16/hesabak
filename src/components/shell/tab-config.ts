@@ -3,64 +3,56 @@ import type { AndroidSymbol, SFSymbol } from 'expo-symbols';
 import { icon, type AppIconName } from '@/components/ui/app-icon';
 import type { TranslationKey } from '@/lib/i18n';
 
-export type TabName = 'home' | 'expenses' | 'incomes' | 'analysis' | 'settings';
+export type TabName = 'home' | 'activity' | 'budgets' | 'accounts';
 
 export type TabDefinition = {
   name: TabName;
-  href: `/home` | `/expenses` | `/incomes` | `/analysis` | `/settings`;
+  href: `/home` | `/activity` | `/budgets` | `/accounts`;
   labelKey: TranslationKey;
-  /** NativeTabs SF Symbol pair (iOS). */
+  /** SF Symbol pair (iOS). */
   sf: { default: SFSymbol; selected: SFSymbol };
-  /** NativeTabs Material Symbol pair (Android). */
+  /** Material Symbol pair (Android / web). */
   md: { default: AndroidSymbol; selected: AndroidSymbol };
-  /** Cross-platform `AppIcon` pair for the custom web tab bar. */
+  /** Cross-platform `AppIcon` pair for the custom tab bar. */
   webIcon: AppIconName;
 };
 
 /**
- * Single source of truth for the five bottom tabs, their order, labels and
- * symbols (docs/specs/00-SCREEN-MAP.md, DESIGN_SYSTEM.md §3). Shared by the
- * native `NativeTabs` bar and the custom web tab bar.
+ * Single source of truth for the four bottom tabs, their mirrored order,
+ * labels and symbols (docs/UI_UX_PLAN.md). The centered quick-log FAB sits
+ * between the second and third tabs.
  */
 export const TAB_DEFINITIONS: readonly TabDefinition[] = [
   {
     name: 'home',
     href: '/home',
-    labelKey: 'tabs.home',
+    labelKey: 'tabs.overview',
     sf: { default: 'house', selected: 'house.fill' },
     md: { default: 'home', selected: 'home_filled' },
     webIcon: icon('house', 'home'),
   },
   {
-    name: 'expenses',
-    href: '/expenses',
-    labelKey: 'tabs.expenses',
-    sf: { default: 'arrow.up.right.circle', selected: 'arrow.up.right.circle.fill' },
-    md: { default: 'north_east', selected: 'arrow_outward' },
-    webIcon: icon('arrow.up.right.circle', 'north_east'),
+    name: 'activity',
+    href: '/activity',
+    labelKey: 'tabs.activity',
+    sf: { default: 'list.bullet.rectangle', selected: 'list.bullet.rectangle.fill' },
+    md: { default: 'receipt_long', selected: 'receipt_long' },
+    webIcon: icon('list.bullet.rectangle', 'receipt_long'),
   },
   {
-    name: 'incomes',
-    href: '/incomes',
-    labelKey: 'tabs.incomes',
-    sf: { default: 'arrow.down.left.circle', selected: 'arrow.down.left.circle.fill' },
-    md: { default: 'south_west', selected: 'south_west' },
-    webIcon: icon('arrow.down.left.circle', 'south_west'),
+    name: 'budgets',
+    href: '/budgets',
+    labelKey: 'tabs.budgets',
+    sf: { default: 'chart.pie', selected: 'chart.pie.fill' },
+    md: { default: 'pie_chart', selected: 'pie_chart' },
+    webIcon: icon('chart.pie', 'pie_chart'),
   },
   {
-    name: 'analysis',
-    href: '/analysis',
-    labelKey: 'tabs.analysis',
-    sf: { default: 'chart.bar', selected: 'chart.bar.fill' },
-    md: { default: 'bar_chart', selected: 'bar_chart' },
-    webIcon: icon('chart.bar', 'bar_chart'),
-  },
-  {
-    name: 'settings',
-    href: '/settings',
-    labelKey: 'tabs.settings',
-    sf: { default: 'gearshape', selected: 'gearshape.fill' },
-    md: { default: 'settings', selected: 'settings' },
-    webIcon: icon('gearshape', 'settings'),
+    name: 'accounts',
+    href: '/accounts',
+    labelKey: 'tabs.accounts',
+    sf: { default: 'wallet.pass', selected: 'wallet.pass.fill' },
+    md: { default: 'account_balance_wallet', selected: 'account_balance_wallet' },
+    webIcon: icon('wallet.pass', 'account_balance_wallet'),
   },
 ];

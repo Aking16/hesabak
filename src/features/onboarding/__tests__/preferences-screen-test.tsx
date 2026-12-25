@@ -111,7 +111,12 @@ describe('<PreferencesScreen />', () => {
 
   it('AC-2/AC-3: renders Persian defaults with localized digits, فارسی selected first and Jalali calendar', async () => {
     await renderPreferences({
-      settings: { ...defaultAppearance, language: 'fa' },
+      settings: {
+        ...defaultAppearance,
+        language: 'fa',
+        digits: 'persian',
+        calendar: 'jalali',
+      },
       initialLanguage: 'fa',
     });
     await screen.findByTestId('onboarding-preferences-screen');

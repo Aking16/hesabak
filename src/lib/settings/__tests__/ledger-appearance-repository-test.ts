@@ -15,6 +15,8 @@ const appearance: AppearanceSettings = {
   theme: 'dark',
   fontScale: 'large',
   currencyDisplay: 'rial',
+  digits: 'persian',
+  calendar: 'jalali',
 };
 
 function createLegacyRepository() {
@@ -47,6 +49,13 @@ function createFinanceRepository(
       data: {
         ...populatedLedgerData,
         settings: { ...populatedLedgerData.settings, ...patch },
+      },
+    })),
+    updateCalendar: jest.fn(async (calendar) => ({
+      ok: true as const,
+      data: {
+        ...populatedLedgerData,
+        ledger: { ...populatedLedgerData.ledger, calendar },
       },
     })),
     updateProfileName: jest.fn(async () => ({
@@ -93,6 +102,38 @@ function createFinanceRepository(
       ok: true as const,
       data: populatedLedgerData,
     })),
+    saveTransaction: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
+    updateTransaction: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
+    deleteTransaction: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
+    saveBudget: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
+    updateBudget: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
+    archiveBudget: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
+    unarchiveBudget: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
+    deleteBudget: jest.fn(async () => ({
+      ok: true as const,
+      data: populatedLedgerData,
+    })),
     ...overrides,
   };
 }
@@ -113,6 +154,8 @@ describe('ledger-backed appearance repository', () => {
         theme: populatedLedgerData.settings.theme,
         fontScale: populatedLedgerData.settings.fontScale,
         currencyDisplay: populatedLedgerData.settings.currencyDisplay,
+        digits: populatedLedgerData.settings.digits,
+        calendar: populatedLedgerData.ledger.calendar,
       },
     });
     expect(finance.load).toHaveBeenCalledTimes(1);
@@ -208,6 +251,8 @@ describe('ledger-backed appearance repository', () => {
         theme: 'light',
         fontScale: populatedLedgerData.settings.fontScale,
         currencyDisplay: 'toman',
+        digits: populatedLedgerData.settings.digits,
+        calendar: populatedLedgerData.ledger.calendar,
       },
     });
   });

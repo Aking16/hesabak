@@ -18,7 +18,29 @@ import type { Locale } from '@/lib/i18n/types';
 import type { ThemeMode } from '@/lib/settings/types';
 
 export function applyThemeMode(theme: ThemeMode): void {
-  // react-native-web has no `setColorScheme`; system theme remains in charge there.
+  if (Platform.OS === 'web') {
+    if (typeof document !== 'undefined') {
+      const root = document.documentElement;
+      if (theme === 'system') {
+        if (root.dataset) delete root.dataset.theme;
+        root.removeAttribute?.('data-theme');
+      } else {
+        if (root.dataset) root.dataset.theme = theme;
+        root.setAttribute?.('data-theme', theme);
+      }
+    }
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      const event = typeof Event === 'function' ? new Event('hesabak-theme-change') : undefined;
+      if (event) window.dispatchEvent(event);
+    }
+    if (typeof Appearance.setColorScheme === 'function') {
+      Appearance.setColorScheme(theme === 'system' ? 'auto' : theme);
+    }
+    return;
+  }
+
+  // react-native-web has no `setColorScheme`; the document attribute above
+  // drives tokens and `useColorScheme` there.
   if (typeof Appearance.setColorScheme !== 'function') return;
   Appearance.setColorScheme(theme === 'system' ? 'auto' : theme);
 }

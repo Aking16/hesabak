@@ -113,10 +113,17 @@ describe('AppearanceProvider', () => {
 
     await expect(pending).resolves.toEqual({
       ok: true,
-      data: { ...defaultAppearance, language: 'fa' },
+      data: {
+        ...defaultAppearance,
+        language: 'fa',
+        digits: 'persian',
+        calendar: 'jalali',
+      },
     });
     expect(repository.getStored()?.language).toBe('fa');
-    expect(repository.updates).toEqual([{ language: 'fa' }]);
+    expect(repository.updates).toEqual([
+      { language: 'fa', digits: 'persian', calendar: 'jalali' },
+    ]);
   });
 
   it('AC-5: non-direction appearance changes never write the native direction preference', async () => {

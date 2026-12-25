@@ -30,12 +30,14 @@ export type LedgerAppearanceRepositoryOptions = {
   legacyRepository?: AppearanceRepository;
 };
 
-function toAppearance(settings: LedgerData['settings']): AppearanceSettings {
+function toAppearance(data: LedgerData): AppearanceSettings {
   return {
-    language: settings.language,
-    theme: settings.theme,
-    fontScale: settings.fontScale,
-    currencyDisplay: settings.currencyDisplay,
+    language: data.settings.language,
+    theme: data.settings.theme,
+    fontScale: data.settings.fontScale,
+    currencyDisplay: data.settings.currencyDisplay,
+    digits: data.settings.digits,
+    calendar: data.ledger.calendar,
   };
 }
 
@@ -72,7 +74,7 @@ export function createLedgerAppearanceRepository(
       if (result.data === null) {
         return legacyRepository.load();
       }
-      return { ok: true, data: toAppearance(result.data.settings) };
+      return { ok: true, data: toAppearance(result.data) };
     },
 
     async update(
@@ -84,14 +86,35 @@ export function createLedgerAppearanceRepository(
         return { ok: false, error: 'invalid_patch' };
       }
 
-      const result = await financeRepository.updateSettings(sanitized);
-      if (result.ok) {
-        return { ok: true, data: toAppearance(result.data.settings) };
+      const { calendar, ...settingsPatch } = sanitized;
+      const hasSettingsPatch = Object.keys(settingsPatch).length > 0;
+
+      let latest: LedgerData | null = null;
+
+      if (hasSettingsPatch) {
+        const result = await financeRepository.updateSettings(settingsPatch);
+        if (!result.ok) {
+          if (result.error === 'ledger_missing') {
+            return legacyRepository.update(sanitized, base);
+          }
+          return { ok: false, error: mapUpdateError(result.error) };
+        }
+        latest = result.data;
       }
-      if (result.error === 'ledger_missing') {
-        return legacyRepository.update(sanitized, base);
+
+      if (calendar !== undefined) {
+        const result = await financeRepository.updateCalendar(calendar);
+        if (!result.ok) {
+          if (result.error === 'ledger_missing') {
+            return legacyRepository.update(sanitized, base);
+          }
+          return { ok: false, error: mapUpdateError(result.error) };
+        }
+        latest = result.data;
       }
-      return { ok: false, error: mapUpdateError(result.error) };
+
+      if (!latest) return { ok: true, data: base };
+      return { ok: true, data: toAppearance(latest) };
     },
   };
 }

@@ -21,15 +21,19 @@ import {
   resolveAppearanceSettings,
 } from '@/lib/settings/appearance-schema';
 import { appearanceRepository as defaultRepository } from '@/lib/settings/ledger-appearance-repository';
-import type {
-  AppearancePatch,
-  AppearanceSettings,
-  CurrencyDisplay,
-  FontScale,
-  Language,
-  SettingsErrorCode,
-  SettingsResult,
-  ThemeMode,
+import type { Calendar } from '@/lib/finance/types';
+import {
+  defaultCalendarForLanguage,
+  defaultDigitsForLanguage,
+  type AppearancePatch,
+  type AppearanceSettings,
+  type CurrencyDisplay,
+  type DigitStyle,
+  type FontScale,
+  type Language,
+  type SettingsErrorCode,
+  type SettingsResult,
+  type ThemeMode,
 } from '@/lib/settings/types';
 import { fontScaleMultiplier as getFontScaleMultiplier } from '@/theme/typography';
 
@@ -41,7 +45,9 @@ function hasChanged(
     previous.language !== next.language ||
     previous.theme !== next.theme ||
     previous.fontScale !== next.fontScale ||
-    previous.currencyDisplay !== next.currencyDisplay
+    previous.currencyDisplay !== next.currencyDisplay ||
+    previous.digits !== next.digits ||
+    previous.calendar !== next.calendar
   );
 }
 
@@ -52,6 +58,8 @@ export type AppearanceContextValue = {
   fontScaleMultiplier: number;
   language: Language;
   currencyDisplay: CurrencyDisplay;
+  digits: DigitStyle;
+  calendar: Calendar;
   /** Locale direction, derived from the selected language. */
   isRtl: boolean;
   /** Persists a patch optimistically and reverts on failure. */
@@ -98,7 +106,28 @@ export function AppearanceProvider({
       }
 
       const previous = settingsRef.current;
-      const next = mergeAppearance(previous, sanitized);
+      // Language switches carry still-default display settings along to the
+      // new language. Explicit overrides (e.g. Persian digits in English, or
+      // Jalali in English) are left untouched.
+      const effectivePatch: AppearancePatch = { ...sanitized };
+      if (
+        effectivePatch.language !== undefined &&
+        effectivePatch.language !== previous.language
+      ) {
+        if (
+          effectivePatch.digits === undefined &&
+          previous.digits === defaultDigitsForLanguage(previous.language)
+        ) {
+          effectivePatch.digits = defaultDigitsForLanguage(effectivePatch.language);
+        }
+        if (
+          effectivePatch.calendar === undefined &&
+          previous.calendar === defaultCalendarForLanguage(previous.language)
+        ) {
+          effectivePatch.calendar = defaultCalendarForLanguage(effectivePatch.language);
+        }
+      }
+      const next = mergeAppearance(previous, effectivePatch);
 
       if (!hasChanged(previous, next)) {
         return { ok: true, data: previous };
@@ -117,7 +146,7 @@ export function AppearanceProvider({
 
       commit(next);
 
-      const result = await repository.update(sanitized, previous);
+      const result = await repository.update(effectivePatch, previous);
       if (result.ok) {
         return result;
       }
@@ -127,21 +156,30 @@ export function AppearanceProvider({
       const current = settingsRef.current;
       const rolledBack: AppearanceSettings = {
         language:
-          current.language === next.language && sanitized.language !== undefined
+          current.language === next.language && effectivePatch.language !== undefined
             ? previous.language
             : current.language,
         theme:
-          current.theme === next.theme && sanitized.theme !== undefined
+          current.theme === next.theme && effectivePatch.theme !== undefined
             ? previous.theme
             : current.theme,
         fontScale:
-          current.fontScale === next.fontScale && sanitized.fontScale !== undefined
+          current.fontScale === next.fontScale && effectivePatch.fontScale !== undefined
             ? previous.fontScale
             : current.fontScale,
         currencyDisplay:
-          current.currencyDisplay === next.currencyDisplay && sanitized.currencyDisplay !== undefined
+          current.currencyDisplay === next.currencyDisplay &&
+          effectivePatch.currencyDisplay !== undefined
             ? previous.currencyDisplay
             : current.currencyDisplay,
+        digits:
+          current.digits === next.digits && effectivePatch.digits !== undefined
+            ? previous.digits
+            : current.digits,
+        calendar:
+          current.calendar === next.calendar && effectivePatch.calendar !== undefined
+            ? previous.calendar
+            : current.calendar,
       };
 
       if (hasChanged(current, rolledBack)) {
@@ -188,6 +226,8 @@ export function AppearanceProvider({
       fontScaleMultiplier: getFontScaleMultiplier(settings.fontScale),
       language: settings.language,
       currencyDisplay: settings.currencyDisplay,
+      digits: settings.digits,
+      calendar: settings.calendar,
       isRtl: resolveLaunchIsRtl(settings.language),
       updateAppearance,
       reload,

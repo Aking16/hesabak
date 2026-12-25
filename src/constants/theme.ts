@@ -10,7 +10,31 @@ export const Fonts = {
   medium: 'VazirmatnUI-Medium',
   semibold: 'VazirmatnUI-SemiBold',
   bold: 'VazirmatnUI-Bold',
+  inter: 'Inter_400Regular',
+  interMedium: 'Inter_500Medium',
+  interSemibold: 'Inter_600SemiBold',
+  interBold: 'Inter_700Bold',
 } as const;
+
+export type LocaleFontWeight = 'regular' | 'medium' | 'semibold' | 'bold';
+
+/** Locale-aware font family: Vazirmatn for Persian, Inter for English. */
+export function localeFontFamily(
+  locale: 'fa' | 'en',
+  weight: LocaleFontWeight = 'regular'
+): string {
+  if (locale === 'fa') return Fonts[weight];
+  switch (weight) {
+    case 'bold':
+      return Fonts.interBold;
+    case 'semibold':
+      return Fonts.interSemibold;
+    case 'medium':
+      return Fonts.interMedium;
+    default:
+      return Fonts.inter;
+  }
+}
 
 /** 4-pt spacing grid (DESIGN_SYSTEM.md §2.4). */
 export const Spacing = {

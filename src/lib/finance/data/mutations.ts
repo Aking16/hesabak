@@ -7,16 +7,20 @@
 
 import { createId, type IdPrefix } from '@/lib/id';
 
+import { todayDateString } from '../calendar';
 import { SEEDED_CATEGORY_BLUEPRINTS, seededCategoryId } from '../seeds';
 import {
   validateAccountInput,
   validateAccountUpdateInput,
+  validateBudgetInput,
   validateCategoryInput,
   validateCategoryUpdateInput,
   validateOnboardingInput,
   validateOpeningBalance,
   validateProfileName,
   validateSettingsPatch,
+  validateTransactionInput,
+  isCalendar,
 } from '../schemas';
 import { fail, ok } from '../schemas/result';
 import {
@@ -27,17 +31,26 @@ import {
 import type {
   Account,
   AccountUpdateInput,
+  AdjustmentTransaction,
   Category,
   CategoryUpdateInput,
+  DateString,
+  ExpenseTransaction,
   FinanceResult,
   FontScale,
   ISODateTime,
+  IncomeTransaction,
   Ledger,
   LedgerData,
   OnboardingInput,
   Settings,
   ThemeMode,
+  Transaction,
+  TransferLegTransaction,
   CurrencyDisplay,
+  Budget,
+  BudgetInput,
+  DigitStyle,
 } from '../types';
 
 export type MutationContext = {
@@ -49,6 +62,7 @@ export type OnboardingAppearanceDefaults = {
   theme: ThemeMode;
   fontScale: FontScale;
   currencyDisplay: CurrencyDisplay;
+  digits?: DigitStyle;
 };
 
 function withLedgerUpdated(data: LedgerData, now: ISODateTime): LedgerData {
@@ -110,6 +124,9 @@ export function createOnboardingLedger(
     theme: appearanceDefaults?.theme ?? 'system',
     fontScale: appearanceDefaults?.fontScale ?? 'medium',
     currencyDisplay: appearanceDefaults?.currencyDisplay ?? 'toman',
+    digits:
+      appearanceDefaults?.digits ??
+      (input.language === 'fa' ? 'persian' : 'latin'),
     appLockEnabled: false,
     updatedAt: now,
   };
@@ -159,6 +176,23 @@ export function updateProfileName(
     ledger: {
       ...data.ledger,
       profileName: parsed.data,
+      updatedAt: context.now,
+    },
+  });
+}
+
+export function updateCalendar(
+  data: LedgerData,
+  rawCalendar: unknown,
+  context: MutationContext
+): FinanceResult<LedgerData> {
+  if (!isCalendar(rawCalendar)) return fail('settings_invalid');
+  if (data.ledger.calendar === rawCalendar) return ok(data);
+  return ok({
+    ...data,
+    ledger: {
+      ...data.ledger,
+      calendar: rawCalendar,
       updatedAt: context.now,
     },
   });
@@ -392,6 +426,407 @@ export function unarchiveCategory(
     item.id === categoryId ? { ...item, archived: false } : item
   );
   return ok({ ...withLedgerUpdated(data, context.now), categories });
+}
+
+function validationToday(now: ISODateTime): DateString {
+  return todayDateString(new Date(now));
+}
+
+export function saveTransaction(
+  data: LedgerData,
+  rawInput: unknown,
+  context: MutationContext
+): FinanceResult<LedgerData> {
+  const parsed = validateTransactionInput(rawInput, data, {
+    today: validationToday(context.now),
+  });
+  if (!parsed.ok) return parsed;
+  const input = parsed.data;
+  const now = context.now;
+  let created: Transaction[];
+
+  switch (input.type) {
+    case 'expense': {
+      const transaction: ExpenseTransaction = {
+        id: context.newId('txn'),
+        type: 'expense',
+        amount: input.amount,
+        accountId: input.accountId,
+        categoryId: input.categoryId,
+        recurringId: null,
+        occurrenceDate: null,
+        date: input.date,
+        note: input.note,
+        createdAt: now,
+      };
+      created = [transaction];
+      break;
+    }
+    case 'income': {
+      const transaction: IncomeTransaction = {
+        id: context.newId('txn'),
+        type: 'income',
+        amount: input.amount,
+        accountId: input.accountId,
+        categoryId: input.categoryId,
+        recurringId: null,
+        occurrenceDate: null,
+        jobId: null,
+        periodKey: null,
+        hourLogId: null,
+        date: input.date,
+        note: input.note,
+        createdAt: now,
+      };
+      created = [transaction];
+      break;
+    }
+    case 'transfer': {
+      const transferId = context.newId('transfer');
+      const outLeg: TransferLegTransaction = {
+        id: context.newId('txn'),
+        type: 'transfer',
+        amount: input.amount,
+        accountId: input.fromAccountId,
+        transferId,
+        direction: 'out',
+        date: input.date,
+        note: input.note,
+        createdAt: now,
+      };
+      const inLeg: TransferLegTransaction = {
+        id: context.newId('txn'),
+        type: 'transfer',
+        amount: input.amount,
+        accountId: input.toAccountId,
+        transferId,
+        direction: 'in',
+        date: input.date,
+        note: input.note,
+        createdAt: now,
+      };
+      created = [outLeg, inLeg];
+      break;
+    }
+    case 'adjustment': {
+      const transaction: AdjustmentTransaction = {
+        id: context.newId('txn'),
+        type: 'adjustment',
+        amount: input.amount,
+        accountId: input.accountId,
+        date: input.date,
+        note: input.note,
+        createdAt: now,
+      };
+      created = [transaction];
+      break;
+    }
+  }
+
+  return ok({
+    ...withLedgerUpdated(data, now),
+    transactions: [...data.transactions, ...created],
+  });
+}
+
+export function updateTransaction(
+  data: LedgerData,
+  transactionId: string,
+  rawInput: unknown,
+  context: MutationContext
+): FinanceResult<LedgerData> {
+  const existing = data.transactions.find((item) => item.id === transactionId);
+  if (!existing) return fail('transaction_not_found');
+
+  const parsed = validateTransactionInput(rawInput, data, {
+    today: validationToday(context.now),
+    existing,
+  });
+  if (!parsed.ok) return parsed;
+  const input = parsed.data;
+  const now = context.now;
+
+  if (existing.type === 'expense' && input.type === 'expense') {
+    const updated: ExpenseTransaction = {
+      ...existing,
+      amount: input.amount,
+      accountId: input.accountId,
+      categoryId: input.categoryId,
+      date: input.date,
+      note: input.note,
+    };
+    return ok({
+      ...withLedgerUpdated(data, now),
+      transactions: data.transactions.map((item) =>
+        item.id === transactionId ? updated : item
+      ),
+    });
+  }
+
+  if (existing.type === 'income' && input.type === 'income') {
+    const updated: IncomeTransaction = {
+      ...existing,
+      amount: input.amount,
+      accountId: input.accountId,
+      categoryId: input.categoryId,
+      date: input.date,
+      note: input.note,
+    };
+    return ok({
+      ...withLedgerUpdated(data, now),
+      transactions: data.transactions.map((item) =>
+        item.id === transactionId ? updated : item
+      ),
+    });
+  }
+
+  if (existing.type === 'adjustment' && input.type === 'adjustment') {
+    const updated: AdjustmentTransaction = {
+      ...existing,
+      amount: input.amount,
+      accountId: input.accountId,
+      date: input.date,
+      note: input.note,
+    };
+    return ok({
+      ...withLedgerUpdated(data, now),
+      transactions: data.transactions.map((item) =>
+        item.id === transactionId ? updated : item
+      ),
+    });
+  }
+
+  if (existing.type === 'transfer' && input.type === 'transfer') {
+    const transactions = data.transactions.map((item) => {
+      if (item.type !== 'transfer' || item.transferId !== existing.transferId) {
+        return item;
+      }
+      if (item.direction === 'out') {
+        return {
+          ...item,
+          amount: input.amount,
+          accountId: input.fromAccountId,
+          date: input.date,
+          note: input.note,
+        };
+      }
+      return {
+        ...item,
+        amount: input.amount,
+        accountId: input.toAccountId,
+        date: input.date,
+        note: input.note,
+      };
+    });
+    return ok({ ...withLedgerUpdated(data, now), transactions });
+  }
+
+  return fail('transaction_type_mismatch');
+}
+
+export function deleteTransaction(
+  data: LedgerData,
+  transactionId: string,
+  context: MutationContext
+): FinanceResult<LedgerData> {
+  const existing = data.transactions.find((item) => item.id === transactionId);
+  if (!existing) return fail('transaction_not_found');
+  const now = context.now;
+
+  const removedIds = new Set<string>([existing.id]);
+  if (existing.type === 'transfer') {
+    for (const item of data.transactions) {
+      if (item.type === 'transfer' && item.transferId === existing.transferId) {
+        removedIds.add(item.id);
+      }
+    }
+  }
+
+  const transactions = data.transactions.filter(
+    (item) => !removedIds.has(item.id)
+  );
+
+  const removedIncomeIds = new Set<string>();
+  const removedHourLogIds = new Set<string>();
+  for (const item of data.transactions) {
+    if (!removedIds.has(item.id) || item.type !== 'income') continue;
+    removedIncomeIds.add(item.id);
+    if (item.hourLogId !== null) removedHourLogIds.add(item.hourLogId);
+  }
+  const hourLogs = data.hourLogs.filter(
+    (log) =>
+      !removedIncomeIds.has(log.incomeTransactionId) &&
+      !removedHourLogIds.has(log.id)
+  );
+
+  let recurringRules = data.recurringRules;
+  if (
+    existing.type === 'expense' ||
+    existing.type === 'income' ||
+    existing.type === 'debt_payment'
+  ) {
+    if (existing.recurringId !== null) {
+      const occurrenceDate = existing.occurrenceDate ?? existing.date;
+      recurringRules = data.recurringRules.map((rule) => {
+        if (rule.id !== existing.recurringId) return rule;
+        if (occurrenceDate >= rule.currentDueDate) return rule;
+        return { ...rule, currentDueDate: occurrenceDate, updatedAt: now };
+      });
+    }
+  }
+
+  return ok({
+    ...withLedgerUpdated(data, now),
+    transactions,
+    recurringRules,
+    hourLogs,
+  });
+}
+
+function findActiveBudgetDuplicate(
+  data: LedgerData,
+  input: BudgetInput,
+  excludeId?: string
+): boolean {
+  for (const budget of data.budgets) {
+    if (budget.archived) continue;
+    if (excludeId && budget.id === excludeId) continue;
+    if (
+      budget.scope === input.scope &&
+      budget.period === input.period &&
+      (budget.categoryId ?? null) === (input.categoryId ?? null)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function saveBudget(
+  data: LedgerData,
+  rawInput: unknown,
+  context: MutationContext
+): FinanceResult<LedgerData> {
+  const parsed = validateBudgetInput(rawInput, data);
+  if (!parsed.ok) return parsed;
+  const input = parsed.data;
+  if (findActiveBudgetDuplicate(data, input)) return fail('budget_duplicate');
+
+  const now = context.now;
+  const budget: Budget = {
+    id: context.newId('budget'),
+    scope: input.scope,
+    categoryId: input.categoryId,
+    period: input.period,
+    amount: input.amount,
+    archived: false,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  return ok({
+    ...withLedgerUpdated(data, now),
+    budgets: [...data.budgets, budget],
+  });
+}
+
+export function updateBudget(
+  data: LedgerData,
+  budgetId: string,
+  rawInput: unknown,
+  context: MutationContext
+): FinanceResult<LedgerData> {
+  const existing = data.budgets.find((item) => item.id === budgetId);
+  if (!existing) return fail('budget_not_found');
+
+  const parsed = validateBudgetInput(rawInput, data);
+  if (!parsed.ok) return parsed;
+  const input = parsed.data;
+  if (
+    !existing.archived &&
+    findActiveBudgetDuplicate(data, input, budgetId)
+  ) {
+    return fail('budget_duplicate');
+  }
+
+  const now = context.now;
+  const budgets = data.budgets.map((item) =>
+    item.id === budgetId
+      ? {
+          ...item,
+          scope: input.scope,
+          categoryId: input.categoryId,
+          period: input.period,
+          amount: input.amount,
+          updatedAt: now,
+        }
+      : item
+  );
+  return ok({ ...withLedgerUpdated(data, now), budgets });
+}
+
+export function archiveBudget(
+  data: LedgerData,
+  budgetId: string,
+  context: MutationContext
+): FinanceResult<LedgerData> {
+  const existing = data.budgets.find((item) => item.id === budgetId);
+  if (!existing) return fail('budget_not_found');
+  if (existing.archived) return ok(data);
+
+  const now = context.now;
+  const budgets = data.budgets.map((item) =>
+    item.id === budgetId ? { ...item, archived: true, updatedAt: now } : item
+  );
+  return ok({ ...withLedgerUpdated(data, now), budgets });
+}
+
+export function unarchiveBudget(
+  data: LedgerData,
+  budgetId: string,
+  context: MutationContext
+): FinanceResult<LedgerData> {
+  const existing = data.budgets.find((item) => item.id === budgetId);
+  if (!existing) return fail('budget_not_found');
+  if (!existing.archived) return ok(data);
+
+  const input: BudgetInput =
+    existing.scope === 'overall'
+      ? {
+          scope: 'overall',
+          categoryId: null,
+          period: existing.period,
+          amount: existing.amount,
+        }
+      : {
+          scope: 'category',
+          categoryId: existing.categoryId ?? '',
+          period: existing.period,
+          amount: existing.amount,
+        };
+  if (findActiveBudgetDuplicate(data, input, budgetId)) {
+    return fail('budget_duplicate');
+  }
+
+  const now = context.now;
+  const budgets = data.budgets.map((item) =>
+    item.id === budgetId ? { ...item, archived: false, updatedAt: now } : item
+  );
+  return ok({ ...withLedgerUpdated(data, now), budgets });
+}
+
+export function deleteBudget(
+  data: LedgerData,
+  budgetId: string,
+  context: MutationContext
+): FinanceResult<LedgerData> {
+  const existing = data.budgets.find((item) => item.id === budgetId);
+  if (!existing) return fail('budget_not_found');
+
+  return ok({
+    ...withLedgerUpdated(data, context.now),
+    budgets: data.budgets.filter((item) => item.id !== budgetId),
+  });
 }
 
 export function createMutationContext(

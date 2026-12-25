@@ -2,12 +2,16 @@ import {
   APPEARANCE_DEFAULTS,
   APPEARANCE_SCHEMA_VERSION,
   CURRENCY_DISPLAYS,
+  DIGIT_STYLES,
   FONT_SCALES,
   LANGUAGES,
   THEME_MODES,
+  defaultCalendarForLanguage,
+  defaultDigitsForLanguage,
   type AppearancePatch,
   type AppearanceSettings,
   type CurrencyDisplay,
+  type DigitStyle,
   type FontScale,
   type Language,
   type ThemeMode,
@@ -17,7 +21,15 @@ export type StoredAppearance = AppearanceSettings & {
   schemaVersion: typeof APPEARANCE_SCHEMA_VERSION;
 };
 
-const PATCH_KEYS = ['language', 'theme', 'fontScale', 'currencyDisplay'] as const;
+const CURRENCIES: readonly string[] = ['jalali', 'gregorian'];
+const PATCH_KEYS = [
+  'language',
+  'theme',
+  'fontScale',
+  'currencyDisplay',
+  'digits',
+  'calendar',
+] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -43,7 +55,22 @@ export function isLanguage(value: unknown): value is Language {
   return isOneOf(value, LANGUAGES);
 }
 
-function isCompleteAppearance(value: Record<string, unknown>): value is AppearanceSettings {
+export function isDigitStyle(value: unknown): value is DigitStyle {
+  return isOneOf(value, DIGIT_STYLES);
+}
+
+export function isCalendarSetting(
+  value: unknown
+): value is AppearanceSettings['calendar'] {
+  return isOneOf(value, CURRENCIES);
+}
+
+function isBaseAppearanceComplete(
+  value: Record<string, unknown>
+): value is Record<string, unknown> & Pick<
+  AppearanceSettings,
+  'language' | 'theme' | 'fontScale' | 'currencyDisplay'
+> {
   return (
     isLanguage(value.language) &&
     isThemeMode(value.theme) &&
@@ -53,9 +80,10 @@ function isCompleteAppearance(value: Record<string, unknown>): value is Appearan
 }
 
 /**
- * Parses the stored appearance record. Returns `null` for corrupt JSON,
- * unknown schema versions, or invalid field values — callers surface an error
- * instead of silently resetting the user's choice.
+ * Parses the stored appearance record. Base fields are required; `digits` and
+ * `calendar` were added later and default from the stored language when an
+ * older record omits them. Returns `null` for corrupt JSON, unknown schema
+ * versions, or invalid field values.
  */
 export function parseStoredAppearance(raw: string): AppearanceSettings | null {
   let parsed: unknown;
@@ -68,7 +96,13 @@ export function parseStoredAppearance(raw: string): AppearanceSettings | null {
   if (!isRecord(parsed) || parsed.schemaVersion !== APPEARANCE_SCHEMA_VERSION) {
     return null;
   }
-  if (!isCompleteAppearance(parsed)) {
+  if (!isBaseAppearanceComplete(parsed)) {
+    return null;
+  }
+  if (parsed.digits !== undefined && !isDigitStyle(parsed.digits)) {
+    return null;
+  }
+  if (parsed.calendar !== undefined && !isCalendarSetting(parsed.calendar)) {
     return null;
   }
 
@@ -77,6 +111,14 @@ export function parseStoredAppearance(raw: string): AppearanceSettings | null {
     theme: parsed.theme,
     fontScale: parsed.fontScale,
     currencyDisplay: parsed.currencyDisplay,
+    digits:
+      parsed.digits !== undefined
+        ? (parsed.digits as DigitStyle)
+        : defaultDigitsForLanguage(parsed.language),
+    calendar:
+      parsed.calendar !== undefined
+        ? (parsed.calendar as AppearanceSettings['calendar'])
+        : defaultCalendarForLanguage(parsed.language),
   };
 }
 
@@ -109,6 +151,14 @@ export function parseAppearancePatch(raw: unknown): AppearancePatch | null {
     if (!isCurrencyDisplay(raw.currencyDisplay)) return null;
     patch.currencyDisplay = raw.currencyDisplay;
   }
+  if ('digits' in raw) {
+    if (!isDigitStyle(raw.digits)) return null;
+    patch.digits = raw.digits;
+  }
+  if ('calendar' in raw) {
+    if (!isCalendarSetting(raw.calendar)) return null;
+    patch.calendar = raw.calendar;
+  }
   return patch;
 }
 
@@ -121,6 +171,8 @@ export function mergeAppearance(
   if (patch.theme !== undefined) next.theme = patch.theme;
   if (patch.fontScale !== undefined) next.fontScale = patch.fontScale;
   if (patch.currencyDisplay !== undefined) next.currencyDisplay = patch.currencyDisplay;
+  if (patch.digits !== undefined) next.digits = patch.digits;
+  if (patch.calendar !== undefined) next.calendar = patch.calendar;
   return next;
 }
 
@@ -132,11 +184,14 @@ export function resolveAppearanceSettings(
   stored: Partial<AppearanceSettings> | null | undefined,
   deviceLanguage: Language
 ): AppearanceSettings {
+  const language = stored?.language ?? deviceLanguage;
   return {
-    language: stored?.language ?? deviceLanguage,
+    language,
     theme: stored?.theme ?? APPEARANCE_DEFAULTS.theme,
     fontScale: stored?.fontScale ?? APPEARANCE_DEFAULTS.fontScale,
     currencyDisplay: stored?.currencyDisplay ?? APPEARANCE_DEFAULTS.currencyDisplay,
+    digits: stored?.digits ?? defaultDigitsForLanguage(language),
+    calendar: stored?.calendar ?? defaultCalendarForLanguage(language),
   };
 }
 
@@ -147,6 +202,8 @@ export function serializeStoredAppearance(settings: AppearanceSettings): string 
     theme: settings.theme,
     fontScale: settings.fontScale,
     currencyDisplay: settings.currencyDisplay,
+    digits: settings.digits,
+    calendar: settings.calendar,
   };
   return JSON.stringify(record);
 }
