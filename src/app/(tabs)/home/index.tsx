@@ -1,12 +1,5 @@
-import { icon } from '@/components/ui/app-icon';
-import { TabPlaceholderScreen } from '@/features/shell/screens/tab-placeholder-screen';
+import { DashboardScreen } from '@/features/dashboard/screens/dashboard-screen';
 
 export default function HomeScreen() {
-  return (
-    <TabPlaceholderScreen
-      bodyKey="home.placeholderBody"
-      iconName={icon('house', 'home')}
-      quickAdd={{ mode: 'sheet' }}
-    />
-  );
+  return <DashboardScreen />;
 }
