@@ -1,4 +1,4 @@
-# Hesabak Design System — "Warm ledger, firouzeh"
+# Hesabak Design System — "Nocturne Glass / Daylight Glass"
 
 The implementation contract for every screen, component, and token in Hesabak.
 It distils [`UI_UX_PLAN.md`](./UI_UX_PLAN.md) into rules the codebase can enforce.
@@ -28,54 +28,106 @@ When this document and an older spec disagree, the latest decision in
 10. **Persian/RTL is the primary locale.** Logical properties, Persian digits,
     Jalali calendar, Vazirmatn, ZWNJ intact.
 
-**Banned:** account wall, fake demo data, everything-is-a-card, purple-gradient
-hero, hand-rolled screen headers, floating-pill tab bar, web modal / X-only
-sheet, emoji icons, spinner blink, keyboard-hidden submit, colour-only status,
-mixed Persian/Latin digits, count-up animation on every number, legacy
-`shadow*`/`elevation`.
+**Banned:** account wall, fake demo data, everything-is-a-card, hand-rolled
+screen headers, floating-pill tab bar, web modal / X-only sheet, emoji icons,
+spinner blink, keyboard-hidden submit, colour-only status, mixed Persian/Latin
+digits, count-up animation on every number, legacy `shadow*`/`elevation`.
+Also banned in the glass layer: ad-hoc `BlurView`s outside `GlassSurface`,
+more than one Android `BlurTargetView` per screen, blur on inline text or
+individual icons, gradient text, and raw gradient stop arrays outside
+`src/theme/gradients.ts`.
 
 ---
 
 ## 2. Visual direction
 
-- **Canvas:** warm paper/stone. **Primary:** firouzeh teal `#0B6E75` light /
-  `#5AC8CF` dark.
-- **Saffron** (`#C2740C` family) appears only in the app icon, splash, and
-  onboarding art. Never reuse it as a warning token.
-- **Colour carries money meaning and state.** Structure comes from the type
-  ramp, spacing, grouping, and hairlines.
+- **Canvas:** deep nocturne `#0B0B12` in dark (fresh-install default), soft
+  lavender mist `#F3F1FB` in light. Static amethyst (`#8B5CF6`), indigo
+  (`#6366F1`), and rose (`#EC4899`) orbital glows sit behind the content and
+  never animate — 20–28% peak alpha in dark, 12–16% in light.
+- **Glass:** translucent frosted cards with a high blur, a hairline border, and
+  a subtle top-start sheen carry structure (`rgba(255,255,255,0.07)` over dark
+  nocturne; `rgba(255,255,255,0.72)` with a soft `17 17 26` shadow over light
+  mist). Blur is container-level only (`GlassSurface`); opaque solid tokens
+  remain for sheets, toasts, and the Reduce Transparency fallback.
+- **Gradient:** primary actions and active states use the approved
+  `#7C3AED → #5B4BE8 → #4F46E5` wash with white `onGradient` text; destructive
+  actions use `#BE185D → #BE123C`. The hero card adds an ~18% primary-alpha
+  sheen. Gradients also appear on the segmented thumb, selected chips, progress
+  fill, FAB, and web tab bar. Text, icons, and small controls stay solid and
+  legible.
+- **Colour carries money meaning and state.** Income / expense / transfer /
+  warning tokens stay distinct from the primary gradient so status is never
+  colour-only or confused with an action.
 
 ### 2.1 Tokens
 
 `src/global.css` is the canonical source (CSS variables, light and dark).
 `src/theme/native-colors.ts` is a read-only TS mirror for APIs that need a hex
 value (NativeTabs, router theme, status bar, charts, symbol tint, Reanimated
-static colours). `src/constants/theme.ts` keeps only non-colour constants.
+static colours). Gradient and glass rendering tokens live in
+`src/theme/gradients.ts` and `src/theme/glass.ts`. `src/constants/theme.ts`
+keeps only non-colour constants.
 
 | Token | Light | Dark | Notes |
 | --- | --- | --- | --- |
-| `background` | `#F5F2EC` | `#111110` | app canvas |
-| `surface` | `#FFFFFF` | `#1B1A18` | cards, sheets, rows |
-| `surface-raised` | `#FFFFFF` | `#252320` | raised / selected surface |
-| `surface-sunken` | `#ECE7DF` | `#141312` | inputs, tracks |
-| `border` | `#E2DACD` | `#332F2A` | decorative hairline only |
-| `border-strong` | `#857B6E` | `#756C60` | functional border, ≥3:1 |
-| `text` | `#1C1917` | `#F5F2EC` | primary ink |
-| `text-muted` | `#6B6259` | `#A9A196` | secondary ink, ≥4.5:1 |
-| `primary` | `#0B6E75` | `#5AC8CF` | firouzeh |
-| `primary-foreground` | `#FFFFFF` | `#062A2D` | text on primary |
-| `income` | `#0F7A4A` | `#46C886` | positive money |
-| `expense` | `#BE3A2B` | `#F77E70` | negative money |
-| `transfer` | `#2B5BB5` | `#84A6F5` | transfers |
-| `warning` | `#9A5B05` | `#E6B24E` | at-limit, caution |
-| `over-budget` | `#A82A1C` | `#F47266` | over limit |
+| `background` | `#F3F1FB` | `#0B0B12` | app canvas behind the orbital backdrop |
+| `surface` | `#FFFFFF` | `#15121F` | opaque fallback / sheet surface |
+| `surface-raised` | `#FCFAFF` | `#201B30` | sheets, toasts, raised opaque panels |
+| `surface-sunken` | `#ECE6FA` | `#0F0D17` | opaque sunken fallback |
+| `border` | `#DDD6F0` | `#2E2944` | decorative hairline only |
+| `border-strong` | `#6B5E8C` | `#8E86A8` | functional border, ≥3:1 |
+| `text` | `#16161D` | `#F5F5F7` | primary ink |
+| `text-muted` | `#5A5A68` | `#A9A9B8` | secondary ink, ≥4.5:1 |
+| `primary` | `#6D28D9` | `#C0A7FF` | solid primary ink / focus accent |
+| `primary-foreground` | `#FFFFFF` | `#1A102E` | text on solid primary |
+| `on-gradient` | `#FFFFFF` | `#FFFFFF` | text/icons on action gradients |
+| `income` | `#047857` | `#34D399` | positive money |
+| `expense` | `#BE123C` | `#FB7185` | negative money |
+| `transfer` | `#3B5BDB` | `#7FA6FF` | transfers |
+| `warning` | `#92400E` | `#FBBF24` | at-limit, caution |
+| `over-budget` | `#9F1239` | `#FF6F85` | over limit |
+
+Glass tokens (Tailwind: `bg-glass`, `bg-glass-raised`, `bg-glass-sunken`,
+`border-hairline`, `border-hairline-highlight`, `bg-scrim`):
+
+| Token | Light | Dark | Notes |
+| --- | --- | --- | --- |
+| `glass` | `rgba(255,255,255,0.72)` | `rgba(255,255,255,0.07)` | default card tint over blur |
+| `glass-raised` | `rgba(255,255,255,0.82)` | `rgba(255,255,255,0.1)` | raised / secondary control tint |
+| `glass-sunken` | `rgba(17,17,26,0.05)` | `rgba(0,0,0,0.28)` | inputs, tracks, segmented rail, net tile |
+| `hairline` | `rgba(255,255,255,0.9)` | `rgba(255,255,255,0.14)` | glass border / separator |
+| `hairline-highlight` | `rgba(255,255,255,0.95)` | `rgba(255,255,255,0.3)` | specular top edge |
+| `scrim` | `rgba(17,17,26,0.32)` | `rgba(6,6,12,0.58)` | modal / sheet scrim |
 
 Soft tints (`primary-soft`, `income-soft`, `expense-soft`, `warning-soft`) use
-10–12% alpha for icon tiles and chips. Text always uses solid semantic tokens.
+12% alpha for icon tiles and chips. Text always uses solid semantic tokens.
 
-Chart palette (fixed order): light `#0B6E75`, `#C2740C`, `#3B5BDB`, `#B5475B`,
-`#5E7F2E`, `#8A5A3C`; dark `#5AC8CF`, `#E0A040`, `#84A6F5`, `#E2859A`,
-`#9FC168`, `#C7997A`. All ≥3.2:1 on their surface.
+Gradients (consumed only through `GradientFill`):
+
+| Token | Stops | Notes |
+| --- | --- | --- |
+| `primary` | `#7C3AED`, `#5B4BE8`, `#4F46E5` | primary actions, selected states; horizontal start→end, mirrored in RTL |
+| `destructive` | `#BE185D`, `#BE123C` | destructive actions |
+| `heroSheen` | `#7C3AED` 18% → `#4F46E5` 10% → transparent | decorative hero-card overlay |
+| `cardSheen` | white alpha wash (light 46%→8%→0, dark 8%→2%→0) | subtle card top-start highlight |
+| `edgeHighlight` | white transparent → highlight → transparent | specular edge accent |
+
+Orbit glow colours (static SVG radial gradients in `AuroraBackdrop`): both
+schemes use `#8B5CF6`, `#6366F1`, `#EC4899`; peaks are 28% / 24% / 20% in dark
+and 16% / 14% / 12% in light. The dark base glow is `#7C3AED`, light `#FFFFFF`.
+
+Glass rendering (`src/theme/glass.ts`): `card` / `hero` / `chrome` blur tiers
+(intensity increases with elevation, Android divides by
+`ANDROID_BLUR_REDUCTION_FACTOR = 3.5`), expo-blur `light` / `dark` tints, and a
+`fallbackTint` used when blur is unavailable (light
+`rgba(255,255,255,0.88)`, dark `rgba(11,11,18,0.82)`). `shouldUseBlur` allows
+blur on iOS/web, requires a mounted Android `BlurTargetView` on Android, and
+always returns false when Reduce Transparency is enabled.
+
+Chart palette (fixed order): light `#6D28D9`, `#2563EB`, `#BE185D`, `#0F7A4A`,
+`#9A6700`, `#0E7490`; dark `#B794FF`, `#7C9BFF`, `#FF8FB8`, `#5FE3C0`,
+`#F6C86B`, `#6BCBFF`. All ≥3.2:1 on their surface.
 
 ### 2.2 Token rules
 
@@ -83,13 +135,22 @@ Chart palette (fixed order): light `#0B6E75`, `#C2740C`, `#3B5BDB`, `#B5475B`,
   semantic classes or `nativeColors` from the theme module.
 - **Contrast:** all text pairs ≥4.5:1 (≥3:1 for large text); functional UI
   borders, focus rings, and icon fills ≥3:1 in light and dark. Decorative
-  hairlines (`border`, separators) are exempt. Enforced by Jest.
+  hairlines (`border`, separators) are exempt. `onGradient` text must pass
+  4.5:1 on every primary and destructive gradient stop; worst-case orb + glass
+  composite is also checked. Enforced by Jest.
 - **Parity:** a Jest test parses `src/global.css` and compares every colour
-  variable with `native-colors.ts`.
-- **Theme selection:** forced Light/Dark calls `Appearance.setColorScheme()` at
-  the root and drives `useColorScheme()`; `system` follows the OS live. Native
-  surfaces (tabs, headers, status bar) get matching colours from
-  `native-colors.ts` and the router `ThemeProvider`.
+  variable with `native-colors.ts`. Gradient stop and glass fallback
+  invariants are covered by their own unit tests.
+- **Glass contract:** each data screen wraps its content in one `GlassCanvas`
+  (single Android `BlurTargetView` around the static `AuroraBackdrop`).
+  `GlassSurface` owns blur + tint + sheen + hairline; it falls back to a
+  translucent tint where blur is unavailable (old Android / missing target)
+  and swaps to an opaque solid surface under Reduce Transparency.
+- **Theme selection:** fresh installs default to dark; stored settings are
+  unchanged. Forced Light/Dark calls `Appearance.setColorScheme()` at the root
+  and drives `useColorScheme()`; `system` follows the OS live. Native surfaces
+  (tabs, headers, status bar, sheets) keep their native components and receive
+  matching colours from `native-colors.ts` and the router `ThemeProvider`.
 
 ### 2.3 Typography
 
@@ -102,12 +163,16 @@ Chart palette (fixed order): light `#0B6E75`, `#C2740C`, `#3B5BDB`, `#B5475B`,
 
 | Role | Size / line-height | Weight | Use |
 | --- | --- | --- | --- |
-| `display` | 34 / 44 | 700 | Home balance, account balance |
+| `hero` | 40 / 52 | 700, tabular | Home total balance (primary ink + subtle shadow) |
+| `hero-unit` | 24 / 32 | 600 | hero currency suffix (60% of hero size) |
+| `display` | 34 / 44 | 700 | large account balances |
 | `title` | 24 / 34 | 700 | empty-state / sheet heroes |
 | `heading` | 18 / 28 | 600 | section headings, sheet titles |
 | `body` | 16 / 26 fa, 16 / 24 en | 400 | default text, inputs |
-| `label` | 14 / 22 | 500–600 | row titles, buttons, emphasis |
-| `caption` | 12 / 18 | 400–500 | dates, helper text, badges |
+| `row-title` | 15 / 22 | 600 | list and row titles |
+| `label` | 14 / 22 | 500–600 | buttons, links, emphasis |
+| `meta` | 13 / 20 | 400 | row metadata, hero label |
+| `caption` | 12 / 18 | 400–500 | dates, helper text, badges, labels above totals |
 | `money-row` | 16 / 24 | 600, tabular | trailing amounts |
 
 - App font-size multiplier (`small` 0.9 / `medium` 1.0 / `large` 1.15, Phase 1)
@@ -118,15 +183,17 @@ Chart palette (fixed order): light `#0B6E75`, `#C2740C`, `#3B5BDB`, `#B5475B`,
 
 ### 2.4 Space, radius, elevation
 
-- **Spacing:** 4-pt grid — 4, 8, 12, 16, 20, 24, 32, 48. Screen gutter 16; card
-  padding 16 (hero 20); section gap 28–32; group gap 12; row gap 4–8; row
-  min-height 56.
-- **Radius:** chip 12; input/button 14; card 20; hero 24; sheet top 28; pill 999.
-  Use `borderCurve: 'continuous'`; nested corners stay concentric.
-- **Elevation:** three levels only. Light: hairline + `boxShadow:
-  "0 1px 2px rgb(28 25 23 / .06), 0 8px 24px rgb(28 25 23 / .05)"`; raised and
-  sheets `0 12px 32px rgb(28 25 23 / .14)`. Dark: no shadows; step surfaces
-  `background → surface → surface-raised`. Never legacy `shadow*`/`elevation`.
+- **Spacing:** 4-pt grid — 4, 8, 12, 16, 20, 24, 32. Screen gutter 16; card
+  padding 20; band gap 24; card content gap 12; row gap 12; row min-height 56.
+- **Radius:** chip 12; tile/control 16; card 24 (hero tier shares 24, `hero`
+  28 token retained); sheet 32; pill 999. Use `borderCurve: 'continuous'`;
+  nested corners stay concentric.
+- **Elevation:** glass depth comes from blur, tint step (`glass` →
+  `glass-raised`), sheen, and hairline border, never stacked shadows. Light
+  cards use the neutral `shadow-card` token (`rgb(17 17 26 / 0.06)`); dark
+  cards rely on glass and hairline with no shadow. The primary FAB carries
+  `shadow-glow` on its wrapper so the shadow is not clipped by the rounded
+  clip. Never legacy `shadow*`/`elevation`.
 
 ### 2.5 Icons and imagery
 
@@ -142,15 +209,16 @@ Chart palette (fixed order): light `#0B6E75`, `#C2740C`, `#3B5BDB`, `#B5475B`,
 
 ### 2.6 Brand
 
-- Wordmark **«حسابک»** in Vazirmatn Bold with a small geometric monogram, firouzeh
-  on warm paper, saffron only as a micro-accent. No illustration.
+- Wordmark **«حسابک»** in Vazirmatn Bold with a small geometric monogram, white
+  on the charcoal/nocturne glass canvas and deep violet on light glass. No
+  illustration.
 - Config/bundle name `Hesabak`; in-app wordmark «حسابک» (English wordmark
   `Hesabak` in English copy).
 - Icon deliverables: 1024 app icon, Android adaptive foreground/background/
   monochrome, splash mark, favicon. Logo/monogram concepts are approved before
   wiring the final assets.
-- Native splash uses the paper/canvas background with the mark; no Expo blue,
-  no animated gradient.
+- Native splash uses the `#0B0B12` canvas background with the mark (matching
+  the Android adaptive icon background); no Expo blue, no animated gradient.
 
 ### 2.7 Motion and haptics
 
@@ -213,10 +281,18 @@ route sheet + `@expo/ui` pickers only.
 
 **Primitives in `src/components/ui/`:**
 
-- `AppText` — typography roles, token colours, `accessibilityRole` pass-through
-- `Button` — primary / secondary / ghost / destructive; `sm` / `md` / `lg`;
-  `loading`; pressed scale; min 44×44 pt (48 dp Android)
-- `IconButton` — ≥44 pt target, required translated `accessibilityLabel`
+- `AppText` — typography roles, token colours (`onGradient` for gradient fills),
+  `accessibilityRole` pass-through
+- `Button` — gradient primary / glass secondary / ghost / gradient
+  destructive; `sm` / `md` / `lg`; `loading`; pressed scale; min 44×44 pt
+  (48 dp Android)
+- `IconButton` — ≥44 pt target, required translated `accessibilityLabel`;
+  gradient primary, glass secondary, ghost
+- `GlassCanvas` — screen scaffold: canvas + `AuroraBackdrop` inside one
+  Android `BlurTargetView`, exposing the target ref via `GlassCanvasContext`
+- `GlassSurface` / `GradientFill` — container glass (blur, tint, sheen,
+  hairline, fallback, Reduce Transparency) and token gradients with RTL
+  mirroring
 - `TextField` — visible label, helper/error, live-region error, secure reveal
 - `AmountInput` — numeric keypad, Toman suffix, inline validation
 - `Card` — surface only; no nested card-on-card by default
@@ -359,18 +435,21 @@ spacing, or typography.
 ## 9. Verification
 
 **Automated (Phase 0):** typecheck, lint, Jest, token parity CSS ↔ TS, contrast
-ratios for all text and functional-UI pairs, dictionary parity, primitive
-role/label/state tests.
+ratios for all text and functional-UI pairs, gradient stop contrast + RTL
+mirroring, `shouldUseBlur` / Reduce Transparency fallback, dictionary parity,
+primitive role/label/state tests.
 
 **Manual device matrix (per feature):** Android + iOS; 320-pt width; 200% OS +
-app large; RTL/LTR (fa/en); light/dark; Reduce Motion; screen reader; keyboard
-open on forms; long Persian strings; large Rial-sized amounts; negative balance;
-(Phase 1+) Rial display. Phase 0 hardware is an Android phone; iOS remains
-verified by construction until an iOS device/simulator is available.
+app large; RTL/LTR (fa/en); light/dark; Reduce Motion; Reduce Transparency;
+Android API 31+ blur vs pre-31/tint-only fallback; screen reader; keyboard
+open on forms; long Persian strings; large Rial-sized amounts; negative
+balance; (Phase 1+) Rial display. Phase 0 hardware is an Android phone; iOS
+remains verified by construction until an iOS device/simulator is available.
 
 **Dev design gallery:** a dev-only route (`/__design`) shows tokens, type ramp,
-primitives, the `@expo/ui` spike, and the four-state components in the selected
-theme/locale for review. It is not linked from the tab shell.
+glass tiers/sheens, gradients, primitives, the `@expo/ui` spike, and the
+four-state components in the selected theme/locale for review. It is not linked
+from the tab shell.
 
 ---
 

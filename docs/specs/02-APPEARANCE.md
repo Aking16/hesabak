@@ -11,7 +11,8 @@ and the settings read/write path early.
 
 ### In scope
 
-- **Theme:** `system | light | dark` (default `system`), applied app-wide:
+- **Theme:** `system | light | dark` (fresh-install default `dark`; existing
+  stored values unchanged), applied app-wide:
   forced Light/Dark calls `Appearance.setColorScheme()` at the root and drives
   `useColorScheme()`; Expo Router navigation theme, status bar, native
   headers/tabs, and semantic color tokens follow. `system` follows the OS
@@ -53,8 +54,8 @@ and the settings read/write path early.
 
 ## User stories
 
-- As a dark-mode user, I want the app to follow my phone by default and let me
-  force light or dark.
+- As a user, I want the app to open in the signature dark glass theme by
+  default while still letting me force light, dark, or follow my phone.
 - As a Persian reader, I want a proper Persian font and larger text without
   clipping.
 - As a bilingual user, I want to switch the interface language without changing
@@ -75,7 +76,7 @@ type AppearancePatch = Partial<Pick<Settings,
 ```
 
 - Reads: `settings` from `LedgerData` (context/provider at root).
-- Before a ledger exists (onboarding), in-memory defaults apply: theme `system`,
+- Before a ledger exists (onboarding), in-memory defaults apply: theme `dark`,
   font scale `medium`, currency display `toman`; language comes from the
   onboarding draft/provider.
 - No other entity is modified by any appearance setting.
@@ -122,6 +123,17 @@ type AppearancePatch = Partial<Pick<Settings,
   that need hex values (D48). No hardcoded hex in components or features; Jest
   tests enforce CSS↔TS parity and AA contrast. `src/constants/theme.ts` holds
   only non-colour constants.
+- Visual system: **Nocturne Glass** (dark, fresh-install default) and
+  **Daylight Glass** (light) per D55. Screens wrap content in `GlassCanvas`
+  (one Android `BlurTargetView` + static `AuroraBackdrop`); `GlassSurface` owns
+  container blur/tint/sheen/hairline with a tint-only fallback on old Android
+  or missing blur target, and an opaque solid surface when Reduce Transparency
+  is on. Primary/destructive actions and active states use `GradientFill`
+  tokens (`#7C3AED → #5B4BE8 → #4F46E5`, destructive `#BE185D → #BE123C`, white
+  `onGradient` text), mirrored horizontally in RTL. Gradient/glass tokens live
+  in `src/theme/gradients.ts` and `src/theme/glass.ts`.
+- Native tabs, headers, status bar, and sheets keep their native components
+  and are tinted from the new palette; no navigation architecture change.
 - Font: root loads Vazirmatn UI via `expo-font`; until loaded, hold the splash
   (no flash of fallback). If loading fails, fall back to system font and
   continue (log-free, no crash).
@@ -138,9 +150,10 @@ type AppearancePatch = Partial<Pick<Settings,
 
 ## Acceptance criteria
 
-- **AC-1** *(unit/component)* — Defaults are `theme: system`, `fontScale:
-  medium`, `currencyDisplay: toman`; language follows stored settings, else
-  device detection `fa` → `fa` else `en`.
+- **AC-1** *(unit/component)* — Defaults are `theme: dark` (fresh install only;
+  stored themes stay as saved), `fontScale: medium`, `currencyDisplay: toman`;
+  language follows stored settings, else device detection `fa` → `fa` else
+  `en`.
 - **AC-2** *(component)* — Changing theme updates `Appearance.setColorScheme()`,
   router theme, status bar, native tabs/headers, and semantic tokens; `system`
   follows `useColorScheme()` changes.
@@ -167,6 +180,10 @@ type AppearancePatch = Partial<Pick<Settings,
 - **AC-10** *(unit)* — No source file references a restart/reload surface
   (`reloadAppAsync`, restart prompt) and no source file imports or depends on
   `expo-updates`.
+- **AC-11** *(unit/component)* — Glass and gradient tokens resolve from
+  `src/global.css`/`native-colors.ts`; primary gradient stops mirror in RTL;
+  `GlassSurface` falls back to tint-only when blur is unavailable and to an
+  opaque solid surface when Reduce Transparency is enabled.
 
 ---
 
@@ -235,4 +252,4 @@ device/simulator.
 - [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md), [`LOCALIZATION.md`](../LOCALIZATION.md),
   [`DATA_MODEL.md`](../DATA_MODEL.md),
   [`DECISIONS.md`](../DECISIONS.md) (D04, D10, D12, D23, D37, D39e, D48, D49,
-  D53), `specs/10-SETTINGS.md`.
+  D53, D55), `specs/10-SETTINGS.md`.
