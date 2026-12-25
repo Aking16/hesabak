@@ -12,10 +12,14 @@ import type { FontScale } from '@/lib/settings/types';
 
 export const TYPOGRAPHY_ROLES = {
   display: { fontSize: 34, lineHeight: 44 },
+  hero: { fontSize: 40, lineHeight: 52 },
+  'hero-unit': { fontSize: 24, lineHeight: 32 },
   title: { fontSize: 24, lineHeight: 34 },
   heading: { fontSize: 18, lineHeight: 28 },
   body: { fontSize: 16, lineHeight: 24 },
+  'row-title': { fontSize: 15, lineHeight: 22 },
   label: { fontSize: 14, lineHeight: 22 },
+  meta: { fontSize: 13, lineHeight: 20 },
   caption: { fontSize: 12, lineHeight: 18 },
   'money-row': { fontSize: 16, lineHeight: 24 },
 } as const;

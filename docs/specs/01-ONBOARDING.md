@@ -74,7 +74,7 @@ Created on completion:
 
 - `ledger`: `schemaVersion: 1`, `profileName`, `calendar`, `currency: 'toman'`,
   `onboardingComplete: true`, timestamps.
-- `settings`: `language`, `theme: 'system'`, `fontScale: 'medium'`,
+- `settings`: `language`, `theme: 'dark'`, `fontScale: 'medium'`,
   `currencyDisplay: 'toman'`, `appLockEnabled: false`.
 - `accounts`: one account with `archived: false`, `sortOrder: 0`.
 - `categories`: all seeded expense and income categories (D39b) with `sortOrder`.

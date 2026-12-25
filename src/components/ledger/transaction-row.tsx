@@ -75,7 +75,7 @@ export function TransactionRow({
   const grouped = Boolean(accessibilityLabel);
   const rowClassName = [
     'min-h-14 flex-row items-center gap-3 px-4 py-3',
-    onPress ? 'active:bg-surface-sunken' : undefined,
+    onPress ? 'active:bg-glass-raised' : undefined,
     className,
   ]
     .filter(Boolean)

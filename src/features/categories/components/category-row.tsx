@@ -1,5 +1,11 @@
 import { View } from 'react-native';
 
+import {
+  getCategoryColorClass,
+  getCategoryDisplayName,
+  getCategoryIconName,
+  isSeededCategory,
+} from '@/components/ledger/category-meta';
 import { IconTile, icon } from '@/components/ui/app-icon';
 import { AppText } from '@/components/ui/app-text';
 import { Badge } from '@/components/ui/badge';
@@ -7,13 +13,6 @@ import { Button } from '@/components/ui/button';
 import type { CategoryUsage } from '@/lib/finance/selectors';
 import type { Category } from '@/lib/finance/types';
 import { useI18n } from '@/lib/i18n';
-
-import {
-  getCategoryColorClass,
-  getCategoryDisplayName,
-  getCategoryIconName,
-  isSeededCategory,
-} from './category-meta';
 
 const ARCHIVED_BADGE_ICON = icon('archivebox.fill', 'inventory_2');
 

@@ -2,6 +2,7 @@ import { Host, Picker, Switch } from '@expo/ui';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, View, useColorScheme } from 'react-native';
 
+import { GlassCanvas } from '@/components/shell/glass-canvas';
 import { AmountInput } from '@/components/ui/amount-input';
 import { AmountText } from '@/components/ui/amount-text';
 import { AppIcon, IconTile, icon } from '@/components/ui/app-icon';
@@ -12,6 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { DatePickerSheet } from '@/components/ui/date-picker-sheet';
+import { GlassSurface } from '@/components/ui/glass-surface';
+import { GradientFill } from '@/components/ui/gradient-fill';
 import { IconButton } from '@/components/ui/icon-button';
 import { ListGroup, ListRow } from '@/components/ui/list';
 import { PickerSheet } from '@/components/ui/picker-sheet';
@@ -35,19 +38,17 @@ const TOKEN_KEYS = [
   'text',
   'textMuted',
   'primary',
-  'primaryForeground',
-  'income',
-  'expense',
-  'transfer',
-  'warning',
-  'overBudget',
+  'glass',
+  'glassRaised',
+  'glassSunken',
+  'hairline',
 ] as const;
 
 const TYPE_ROLES: { role: AppTextRole; label: string; sample: string; sampleEn: string }[] = [
   { role: 'display', label: 'display · 34/44 · 700', sample: '۱۲٬۵۰۰٬۰۰۰', sampleEn: '12,500,000' },
   { role: 'title', label: 'title · 24/34 · 700', sample: 'حسابک', sampleEn: 'Hesabak' },
   { role: 'heading', label: 'heading · 18/28 · 600', sample: 'بخش‌های اصلی', sampleEn: 'Main sections' },
-  { role: 'body', label: 'body · 16/26 fa · 16/24 en · 400', sample: 'دفترچه حساب گرم', sampleEn: 'Warm ledger' },
+  { role: 'body', label: 'body · 16/26 fa · 16/24 en · 400', sample: 'شیشهٔ شبانه', sampleEn: 'Nocturne glass' },
   { role: 'label', label: 'label · 14/22 · 500', sample: 'برچسب کنار مبلغ', sampleEn: 'Row label' },
   { role: 'caption', label: 'caption · 12/18 · 400', sample: 'توضیح کوتاه', sampleEn: 'Helper caption' },
   { role: 'money-row', label: 'money-row · 16/24 · 600', sample: '−۴۸۰٬۰۰۰', sampleEn: '-480,000' },
@@ -83,7 +84,7 @@ export function DesignGalleryScreen() {
   const sample = locale === 'fa' ? (value: string, fallback: string) => value : (_value: string, fallback: string) => fallback;
 
   return (
-    <View className="flex-1 bg-background">
+    <GlassCanvas>
       <ScrollView className="flex-1" contentContainerClassName="gap-8 p-4 pb-16">
         <Section title={t('design.tokens')}>
           <View className="flex-row flex-wrap gap-2">
@@ -111,6 +112,53 @@ export function DesignGalleryScreen() {
                 </AppText>
               </View>
             ))}
+          </View>
+        </Section>
+
+        <Section title={t('design.glass')}>
+          <Card size="hero" className="gap-1.5">
+            <AppText role="label" tone="muted">
+              {t('design.glassHero')}
+            </AppText>
+            <AppText role="title">{t('design.sampleTitle')}</AppText>
+          </Card>
+          <GlassSurface radius="card" className="gap-1 p-4">
+            <AppText role="label" tone="muted">
+              {t('design.glassCard')}
+            </AppText>
+            <AppText role="body">{t('design.sampleSubtitle')}</AppText>
+          </GlassSurface>
+          <View className="flex-row gap-3">
+            <GlassSurface radius="card" variant="raised" className="flex-1 gap-1 p-4">
+              <AppText role="caption" tone="muted">
+                {t('design.glassRaised')}
+              </AppText>
+              <AppText role="label">{t('design.sampleTitle')}</AppText>
+            </GlassSurface>
+            <GlassSurface radius="card" variant="sunken" className="flex-1 gap-1 p-4">
+              <AppText role="caption" tone="muted">
+                {t('design.glassSunken')}
+              </AppText>
+              <AppText role="label">{t('design.sampleTitle')}</AppText>
+            </GlassSurface>
+          </View>
+          <View className="flex-row gap-3">
+            <View className="flex-1 gap-1">
+              <View className="h-12 overflow-hidden rounded-control">
+                <GradientFill tone="primary" style={{ flex: 1 }} />
+              </View>
+              <AppText role="caption" tone="muted">
+                {t('design.gradientPrimary')}
+              </AppText>
+            </View>
+            <View className="flex-1 gap-1">
+              <View className="h-12 overflow-hidden rounded-control">
+                <GradientFill tone="destructive" style={{ flex: 1 }} />
+              </View>
+              <AppText role="caption" tone="muted">
+                {t('design.gradientDestructive')}
+              </AppText>
+            </View>
           </View>
         </Section>
 
@@ -407,6 +455,6 @@ export function DesignGalleryScreen() {
         maximumDate={todayDateString()}
         onConfirm={setDateValue}
       />
-    </View>
+    </GlassCanvas>
   );
 }

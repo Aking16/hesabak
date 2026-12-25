@@ -11,6 +11,10 @@ export type EmptyStateProps = {
   actionLabel?: string;
   onAction?: () => void;
   tone?: 'primary' | 'income' | 'expense' | 'warning' | 'neutral';
+  /** Tighter padding and a smaller glyph for empty states nested in cards. */
+  compact?: boolean;
+  testID?: string;
+  actionTestID?: string;
   className?: string;
 };
 
@@ -21,24 +25,32 @@ export function EmptyState({
   actionLabel,
   onAction,
   tone = 'primary',
+  compact = false,
+  testID,
+  actionTestID,
   className,
 }: EmptyStateProps) {
   return (
     <View
-      className={['items-center justify-center gap-3 px-6 py-10', className]
+      testID={testID}
+      className={[
+        'items-center justify-center',
+        compact ? 'gap-2 px-2 py-4' : 'gap-3 px-6 py-10',
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}>
-      <IconTile icon={icon} tone={tone} size="lg" />
+      <IconTile icon={icon} tone={tone} size={compact ? 'md' : 'lg'} />
       {title ? (
-        <AppText role="title" align="center">
+        <AppText role={compact ? 'heading' : 'title'} align="center">
           {title}
         </AppText>
       ) : null}
-      <AppText role="body" tone="muted" align="center">
+      <AppText role={compact ? 'meta' : 'body'} tone="muted" align="center">
         {message}
       </AppText>
       {actionLabel && onAction ? (
-        <Button onPress={onAction} className="mt-2">
+        <Button onPress={onAction} testID={actionTestID} className="mt-2">
           {actionLabel}
         </Button>
       ) : null}
@@ -98,7 +110,7 @@ export function Skeleton({ width = '100%', height = 16, radius = 'chip', classNa
       {...rest}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className={['bg-surface-sunken', RADIUS_CLASS[radius], className].filter(Boolean).join(' ')}
+      className={['bg-glass-sunken', RADIUS_CLASS[radius], className].filter(Boolean).join(' ')}
       style={[{ width, height }, style]}
     />
   );

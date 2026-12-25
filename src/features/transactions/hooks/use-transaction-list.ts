@@ -12,8 +12,9 @@ import {
 } from '@/lib/finance/selectors';
 import type { TransactionListKind } from '@/lib/finance/selectors';
 
+import type { TransactionListPeriod } from '@/components/ledger/transaction-display';
+
 import type { FilterSelection } from '../components/filter-sheet';
-import type { TransactionListPeriod } from '../transaction-display';
 
 export type UseTransactionListOptions = {
   kind: TransactionListKind;

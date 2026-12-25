@@ -1,8 +1,15 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { useAppearance } from '@/lib/appearance/appearance-context';
 import { createAppearanceWrapper } from '@/lib/appearance/__tests__/test-utils';
+import { isolateLtrRun } from '@/lib/i18n';
 import {
   defaultAppearance,
   persianDarkAppearance,
@@ -164,6 +171,33 @@ describe('Rial display in money primitives (AC-7)', () => {
     );
 
     expect(screen.getByLabelText('هزینه −۴٬۸۰۰٬۰۰۰ ریال')).toBeOnTheScreen();
+  });
+
+  it('isolates signed amounts LTR and renders the currency unit as a separate muted run', async () => {
+    const { Wrapper } = createAppearanceWrapper({
+      settings: persianDarkAppearance,
+    });
+    await render(
+      <Wrapper>
+        <AmountText amount={-480000} kind="expense" showUnit />
+      </Wrapper>
+    );
+
+    const container = screen.getByLabelText('هزینه −۴٬۸۰۰٬۰۰۰ ریال');
+    const amount = within(container).getByText(
+      isolateLtrRun('−۴٬۸۰۰٬۰۰۰')
+    );
+    expect(StyleSheet.flatten(amount.props.style)).toMatchObject({
+      writingDirection: 'ltr',
+    });
+    expect(amount.props.numberOfLines).toBe(1);
+    expect(amount.props.adjustsFontSizeToFit).toBe(true);
+    expect(amount.props.className).toContain('text-expense');
+    const unit = within(container).getByText('ریال');
+    expect(unit.props.className).toContain('text-text-muted');
+    expect(StyleSheet.flatten(unit.props.style)).toMatchObject({
+      writingDirection: 'rtl',
+    });
   });
 
   it('restores exact Toman display when Rial display is turned off', async () => {

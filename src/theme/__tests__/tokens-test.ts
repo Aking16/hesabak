@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { gradients } from '../gradients';
 import { nativeColors, type AppColors } from '../native-colors';
 
 const CSS_PATH = join(__dirname, '..', '..', 'global.css');
@@ -63,9 +64,17 @@ function rgbaToTuple(value: string): [number, number, number, number] {
   return [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4])];
 }
 
+type GlassColorKey =
+  | 'glass'
+  | 'glassRaised'
+  | 'glassSunken'
+  | 'hairline'
+  | 'hairlineHighlight'
+  | 'scrim';
+
 type SolidKey = Exclude<
   keyof AppColors,
-  'primarySoft' | 'incomeSoft' | 'expenseSoft' | 'warningSoft' | 'chart'
+  GlassColorKey | 'primarySoft' | 'incomeSoft' | 'expenseSoft' | 'warningSoft' | 'chart'
 >;
 
 const SOLID_TOKENS: { key: SolidKey; cssVar: string }[] = [
@@ -79,6 +88,7 @@ const SOLID_TOKENS: { key: SolidKey; cssVar: string }[] = [
   { key: 'textMuted', cssVar: 'text-muted' },
   { key: 'primary', cssVar: 'primary' },
   { key: 'primaryForeground', cssVar: 'primary-foreground' },
+  { key: 'onGradient', cssVar: 'on-gradient' },
   { key: 'income', cssVar: 'income' },
   { key: 'expense', cssVar: 'expense' },
   { key: 'transfer', cssVar: 'transfer' },
@@ -96,6 +106,15 @@ const SOFT_TOKENS: {
   { key: 'warningSoft', base: 'warning' },
 ];
 
+const GLASS_TOKENS: { key: GlassColorKey; cssVar: string }[] = [
+  { key: 'glass', cssVar: 'glass' },
+  { key: 'glassRaised', cssVar: 'glass-raised' },
+  { key: 'glassSunken', cssVar: 'glass-sunken' },
+  { key: 'hairline', cssVar: 'hairline' },
+  { key: 'hairlineHighlight', cssVar: 'hairline-highlight' },
+  { key: 'scrim', cssVar: 'scrim' },
+];
+
 const CHART_CSS_COUNT = 6;
 
 function luminance(hex: string): number {
@@ -111,6 +130,14 @@ function luminance(hex: string): number {
 function contrast(foreground: string, background: string): number {
   const [lighter, darker] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
   return (lighter + 0.05) / (darker + 0.05);
+}
+
+function blendHex(top: string, bottom: string, alpha: number): string {
+  const fg = hexToRgb(top);
+  const bg = hexToRgb(bottom);
+  return rgbToHex(
+    fg.map((channel, index) => Math.round(channel * alpha + bg[index] * (1 - alpha))) as Rgb
+  );
 }
 
 describe('design tokens', () => {
@@ -139,6 +166,14 @@ describe('design tokens', () => {
         }).toEqual({ scheme, cssVar, css: expected });
       });
 
+      for (const { key, cssVar } of GLASS_TOKENS) {
+        expect({ scheme, key, css: rgbaToTuple(css[cssVar]) }).toEqual({
+          scheme,
+          key,
+          css: rgbaToTuple(ts[key]),
+        });
+      }
+
       for (const { key, base } of SOFT_TOKENS) {
         const baseRgb = hexToRgb(ts[base]);
         expect({ scheme, key, ts: rgbaToTuple(ts[key]) }).toEqual({
@@ -151,6 +186,7 @@ describe('design tokens', () => {
       // Every colour channel variable in CSS must be mirrored in TS.
       const expectedCssVars = [
         ...SOLID_TOKENS.map((token) => token.cssVar),
+        ...GLASS_TOKENS.map((token) => token.cssVar),
         ...Array.from({ length: CHART_CSS_COUNT }, (_, index) => `chart-${index + 1}`),
       ].sort();
       expect(Object.keys(css).sort()).toEqual(expectedCssVars);
@@ -174,6 +210,13 @@ describe('design tokens', () => {
       'color-text-muted': 'rgb(var(--text-muted))',
       'color-primary': 'rgb(var(--primary))',
       'color-primary-foreground': 'rgb(var(--primary-foreground))',
+      'color-on-gradient': 'rgb(var(--on-gradient))',
+      'color-glass': 'var(--glass)',
+      'color-glass-raised': 'var(--glass-raised)',
+      'color-glass-sunken': 'var(--glass-sunken)',
+      'color-hairline': 'var(--hairline)',
+      'color-hairline-highlight': 'var(--hairline-highlight)',
+      'color-scrim': 'var(--scrim)',
       'color-income': 'rgb(var(--income))',
       'color-expense': 'rgb(var(--expense))',
       'color-transfer': 'rgb(var(--transfer))',
@@ -253,6 +296,39 @@ describe('contrast ratios (WCAG 2.2)', () => {
           surface: surface.label,
           passes: ratio >= 3,
         }).toEqual({ scheme, surface: surface.label, passes: true });
+      }
+    });
+
+    it(`${scheme}: onGradient text passes 4.5:1 on every action gradient stop`, () => {
+      const palette = nativeColors[scheme];
+      const stops = [
+        ...gradients[scheme].primary.colors,
+        ...gradients[scheme].destructive.colors,
+      ];
+      for (const stop of stops) {
+        const ratio = contrast(palette.onGradient, stop);
+        expect({ scheme, stop, passes: ratio >= 4.5 }).toEqual({
+          scheme,
+          stop,
+          passes: true,
+        });
+      }
+    });
+
+    it(`${scheme}: muted ink stays legible over the brightest glass + orb composite`, () => {
+      const palette = nativeColors[scheme];
+      const orbit = gradients[scheme].orbit;
+      const glassAlpha = rgbaToTuple(palette.glass)[3];
+      const orbPeak = scheme === 'dark' ? 0.28 : 0.16;
+      const orb = blendHex(orbit.amethyst, palette.background, orbPeak);
+      const glass = blendHex('#FFFFFF', orb, glassAlpha);
+      for (const token of ['text', 'textMuted', 'primary'] as const) {
+        const ratio = contrast(palette[token], glass);
+        expect({ scheme, token, passes: ratio >= 4.5 }).toEqual({
+          scheme,
+          token,
+          passes: true,
+        });
       }
     });
 

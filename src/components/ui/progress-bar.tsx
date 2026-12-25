@@ -10,6 +10,8 @@ import Animated, {
 
 import { useTheme } from '@/hooks/use-theme';
 
+import { GradientFill } from './gradient-fill';
+
 export type ProgressBarTone = 'primary' | 'income' | 'warning' | 'expense';
 
 export type ProgressBarProps = {
@@ -62,17 +64,22 @@ export function ProgressBar({
         ...(accessibilityValueText ? { text: accessibilityValueText } : {}),
       }}
       className={[
-        'h-2 w-full overflow-hidden rounded-pill bg-surface-sunken',
+        'h-2.5 w-full overflow-hidden rounded-pill border border-hairline bg-glass-sunken',
         className,
       ]
         .filter(Boolean)
         .join(' ')}>
       <Animated.View
         style={[
-          { height: '100%', borderRadius: 999, backgroundColor: colors[tone] },
+          { height: '100%', overflow: 'hidden', borderRadius: 999 },
           fillStyle,
-        ]}
-      />
+        ]}>
+        {tone === 'primary' ? (
+          <GradientFill tone="primary" style={{ flex: 1 }} />
+        ) : (
+          <View style={{ flex: 1, backgroundColor: colors[tone] }} />
+        )}
+      </Animated.View>
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { GlassCanvas } from '@/components/shell/glass-canvas';
 import { AppText } from '@/components/ui/app-text';
 import { AppBottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
@@ -114,21 +115,19 @@ export function CategoriesScreen() {
 
   if (status === 'loading') {
     return (
-      <View
+      <GlassCanvas
         testID="categories-screen"
-        className="flex-1 items-center justify-center bg-background p-6">
+        className="items-center justify-center p-6">
         <AppText role="body" tone="muted">
           {t('common.loading')}
         </AppText>
-      </View>
+      </GlassCanvas>
     );
   }
 
   if (status === 'error' || (status === 'ready' && error)) {
     return (
-      <View
-        testID="categories-screen"
-        className="flex-1 justify-center bg-background">
+      <GlassCanvas testID="categories-screen" className="justify-center">
         <ErrorState
           message={t(getFinanceErrorKey(error ?? 'read_failed'))}
           retryLabel={t('common.retry')}
@@ -136,7 +135,7 @@ export function CategoriesScreen() {
             void reload();
           }}
         />
-      </View>
+      </GlassCanvas>
     );
   }
 
@@ -154,7 +153,7 @@ export function CategoriesScreen() {
   ];
 
   return (
-    <View testID="categories-screen" className="flex-1 bg-background">
+    <GlassCanvas testID="categories-screen">
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
@@ -262,7 +261,7 @@ export function CategoriesScreen() {
           showToast(t('categories.archive.done'), { tone: 'success' });
         }}
       />
-    </View>
+    </GlassCanvas>
   );
 }
 

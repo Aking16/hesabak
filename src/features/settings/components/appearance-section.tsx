@@ -162,7 +162,7 @@ export function AppearanceSection() {
 
       <View
         testID="appearance-currency-preview"
-        className="flex-row flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-3">
+        className="flex-row flex-wrap items-center justify-between gap-3 rounded-card border border-hairline bg-glass px-4 py-3">
         <AppText role="caption" tone="muted">
           {t('settings.appearance.currency.sample')}
         </AppText>

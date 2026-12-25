@@ -86,7 +86,7 @@ function FilterOptionRow({
       accessibilityLabel={accessibilityLabel}
       className={[
         'min-h-14 flex-row items-center gap-3 px-3 py-2.5',
-        selected ? 'bg-primary-soft' : 'bg-surface active:bg-surface-sunken',
+        selected ? 'bg-primary-soft' : 'bg-transparent active:bg-glass-raised',
       ].join(' ')}>
       <View className="flex-1 gap-1">
         <AppText role="label" tone={selected ? 'primary' : 'default'}>
@@ -129,10 +129,10 @@ function FilterSection({
       </AppText>
       <View
         accessibilityRole="radiogroup"
-        className="overflow-hidden rounded-control border border-border bg-surface">
+        className="overflow-hidden rounded-control border border-hairline bg-glass-sunken">
         {options.map((option, index) => (
           <Fragment key={option.id ?? 'all'}>
-            {index > 0 ? <View className="h-px bg-border ms-4" /> : null}
+            {index > 0 ? <View className="ms-4 h-px bg-hairline" /> : null}
             <FilterOptionRow
               option={option}
               selected={option.id === selectedId}

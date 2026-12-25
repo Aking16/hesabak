@@ -5,15 +5,16 @@ import { tv, type VariantProps } from 'tailwind-variants';
 import { useTheme } from '@/hooks/use-theme';
 
 import { AppText } from './app-text';
+import { GradientFillAbsolute } from './gradient-fill';
 
 export const buttonStyles = tv({
-  base: 'flex-row items-center justify-center gap-2 rounded-control px-4 min-h-11 android:min-h-12',
+  base: 'relative flex-row items-center justify-center gap-2 overflow-hidden rounded-control px-4 min-h-11 android:min-h-12',
   variants: {
     variant: {
-      primary: 'bg-primary',
-      secondary: 'border border-border-strong bg-surface',
+      primary: 'border border-transparent',
+      secondary: 'border border-border-strong bg-glass-raised',
       ghost: 'bg-transparent',
-      destructive: 'bg-expense',
+      destructive: 'border border-transparent',
     },
     size: {
       sm: 'px-3 py-2',
@@ -32,11 +33,11 @@ export const buttonStyles = tv({
 
 type ButtonVariant = NonNullable<VariantProps<typeof buttonStyles>['variant']>;
 
-const BUTTON_TEXT_TONE: Record<ButtonVariant, 'onPrimary' | 'default' | 'primary'> = {
-  primary: 'onPrimary',
+const BUTTON_TEXT_TONE: Record<ButtonVariant, 'onGradient' | 'default' | 'primary'> = {
+  primary: 'onGradient',
   secondary: 'default',
   ghost: 'primary',
-  destructive: 'onPrimary',
+  destructive: 'onGradient',
 };
 
 export type ButtonProps = Omit<PressableProps, 'children' | 'style' | 'disabled'> & {
@@ -67,10 +68,8 @@ export function Button({
   const colors = useTheme();
   const isDisabled = disabled || loading;
   const textTone = BUTTON_TEXT_TONE[variant];
-  const spinnerColor =
-    variant === 'primary' || variant === 'destructive'
-      ? colors.primaryForeground
-      : colors.primary;
+  const usesGradient = variant === 'primary' || variant === 'destructive';
+  const spinnerColor = usesGradient ? colors.onGradient : colors.primary;
 
   return (
     <Pressable
@@ -94,6 +93,7 @@ export function Button({
         if (!pressed || isDisabled) return null;
         return reduceMotion ? { opacity: 0.85 } : { transform: [{ scale: 0.97 }] };
       }}>
+      {usesGradient ? <GradientFillAbsolute tone={variant} /> : null}
       {loading ? <ActivityIndicator size="small" color={spinnerColor} /> : null}
       {typeof children === 'string' || typeof children === 'number' ? (
         <AppText role="label" tone={textTone}>

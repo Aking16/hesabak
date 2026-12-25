@@ -52,7 +52,7 @@ export function LanguagePicker({
               }}
               className={[
                 'min-h-12 flex-row items-center justify-between gap-3 rounded-control border px-4 py-3',
-                selected ? 'border-primary bg-primary-soft' : 'border-border bg-surface',
+                selected ? 'border-primary bg-primary-soft' : 'border-border-strong bg-glass',
               ].join(' ')}>
               <AppText role="heading" className="flex-1">
                 {t(LANGUAGE_LABEL_KEYS[language])}

@@ -64,7 +64,7 @@ export function QuickAddSheet({ visible, onDismiss }: QuickAddSheetProps) {
             accessibilityRole="button"
             accessibilityLabel={t(row.labelKey)}
             testID={`quick-add-${row.kind}`}
-            className="min-h-16 flex-row items-center gap-3 rounded-control px-2 active:bg-surface-sunken">
+            className="min-h-16 flex-row items-center gap-3 rounded-control px-2 active:bg-glass-raised">
             <IconTile icon={row.icon} tone={row.tone} size="lg" mirrorInRtl />
             <AppText role="heading" className="flex-1">
               {t(row.labelKey)}

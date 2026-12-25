@@ -16,7 +16,7 @@ import { typographyMetrics } from '@/theme/typography';
 import { AppText, type AppTextRole } from './app-text';
 
 const fieldContainerStyles = tv({
-  base: 'w-full flex-row items-center gap-2 rounded-control border bg-surface-sunken px-3 min-h-11 android:min-h-12',
+  base: 'w-full flex-row items-center gap-2 rounded-control border bg-glass-sunken px-3 min-h-11 android:min-h-12',
   variants: {
     state: {
       default: 'border-border-strong',

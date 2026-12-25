@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { getCategoryDisplayName } from '@/components/ledger/category-meta';
 import { AppText } from '@/components/ui/app-text';
 import { AppBottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
@@ -12,8 +13,6 @@ import type {
   FinanceResult,
 } from '@/lib/finance/types';
 import { useI18n } from '@/lib/i18n';
-
-import { getCategoryDisplayName } from './category-meta';
 
 export type CategoryArchiveSheetProps = {
   visible: boolean;

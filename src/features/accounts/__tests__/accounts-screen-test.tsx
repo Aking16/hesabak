@@ -816,8 +816,9 @@ describe('Accounts feature localization and accessibility (AC-10)', () => {
     const nameText = screen.getByText(longName);
     expect(nameText.props.numberOfLines).toBeUndefined();
     expect(nameText.props.allowFontScaling).not.toBe(false);
+    // Row titles use the 15/22 `row-title` role (×1.15 large font scale).
     expect(StyleSheet.flatten(nameText.props.style)).toMatchObject({
-      fontSize: 16.1,
+      fontSize: 17.25,
       lineHeight: 25.3,
     });
 

@@ -1,12 +1,12 @@
 import { View } from 'react-native';
 
+import { AccountBalanceDisplay } from '@/components/ledger/account-balance';
 import { IconTile, icon } from '@/components/ui/app-icon';
 import { Badge } from '@/components/ui/badge';
 import { ListRow } from '@/components/ui/list';
 import type { AccountOverviewRow } from '@/features/accounts/hooks/use-accounts-overview';
 import { useI18n } from '@/lib/i18n';
 
-import { AccountBalanceDisplay } from './account-balance';
 import {
   ACCOUNT_TYPE_ICONS,
   ACCOUNT_TYPE_LABEL_KEYS,

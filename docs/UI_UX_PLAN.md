@@ -1,5 +1,11 @@
 # Hesabak UI/UX Design Plan — "Warm ledger, firouzeh"
 
+> **Visual direction superseded by D55.** The approved theme is now
+> **Nocturne Glass / Daylight Glass** (glassmorphic dark default, light variant,
+> gradient primaries). See [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) §2 and D55
+> in [`DECISIONS.md`](./DECISIONS.md) for the live palette, radii, and glass
+> rules; the product rules, UX flows and phases below remain the plan.
+
 Approved visual direction and UX plan for the Hesabak Expo/React Native app.
 Discussion artifact only — no code has been changed yet. Implementation starts on
 `feature/design-foundation` and follows the phases in §7.

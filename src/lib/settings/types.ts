@@ -26,7 +26,7 @@ export const APPEARANCE_STORAGE_KEY = 'hesabak:v1:appearance';
 
 /** Field defaults; language defaults from device detection instead. */
 export const APPEARANCE_DEFAULTS = {
-  theme: 'system',
+  theme: 'dark',
   fontScale: 'medium',
   currencyDisplay: 'toman',
 } as const satisfies Omit<AppearanceSettings, 'language'>;

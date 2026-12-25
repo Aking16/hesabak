@@ -1,13 +1,15 @@
-import { View, type ViewProps } from 'react-native';
+import type { ViewProps } from 'react-native';
 import { tv, type VariantProps } from 'tailwind-variants';
 
+import { GlassSurface } from './glass-surface';
+
 const cardStyles = tv({
-  base: 'bg-surface border border-border dark:shadow-none',
+  base: 'gap-0 shadow-card dark:shadow-none',
   variants: {
     size: {
-      default: 'rounded-card p-4 shadow-card',
-      hero: 'rounded-hero p-5 shadow-card',
-      plain: 'rounded-card p-0',
+      default: 'p-5',
+      hero: 'p-5',
+      plain: 'p-0',
     },
   },
   defaultVariants: {
@@ -18,14 +20,30 @@ const cardStyles = tv({
 export type CardProps = ViewProps &
   VariantProps<typeof cardStyles> & {
     className?: string;
+    /** Explicit sheen override; defaults on for hero cards. */
+    sheen?: boolean;
+    variant?: 'glass' | 'raised' | 'sunken';
   };
 
-export function Card({ size = 'default', className, style, ...rest }: CardProps) {
+export function Card({
+  size = 'default',
+  className,
+  style,
+  sheen,
+  variant = 'glass',
+  ...rest
+}: CardProps) {
+  const tier = size === 'hero' ? 'hero' : 'card';
+  const radius = 'card';
   return (
-    <View
+    <GlassSurface
       {...rest}
+      tier={tier}
+      radius={radius}
+      variant={variant}
+      sheen={sheen ?? size === 'hero'}
       className={cardStyles({ size, class: className })}
-      style={[{ borderCurve: 'continuous' }, style]}
+      style={style}
     />
   );
 }

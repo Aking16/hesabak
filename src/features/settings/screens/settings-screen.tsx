@@ -1,5 +1,6 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 
+import { GlassCanvas } from '@/components/shell/glass-canvas';
 import { AppearanceSection } from '@/features/settings/components/appearance-section';
 
 /**
@@ -8,14 +9,14 @@ import { AppearanceSection } from '@/features/settings/components/appearance-sec
  */
 export function SettingsScreen() {
   return (
-    <View className="flex-1 bg-background">
+    <GlassCanvas>
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="gap-6 p-4 pb-28">
         <AppearanceSection />
       </ScrollView>
-    </View>
+    </GlassCanvas>
   );
 }
 

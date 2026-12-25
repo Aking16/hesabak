@@ -12,6 +12,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { TAB_DEFINITIONS } from '@/components/shell/tab-config';
 import { AppIcon, type AppIconName } from '@/components/ui/app-icon';
 import { AppText } from '@/components/ui/app-text';
+import { GlassSurface } from '@/components/ui/glass-surface';
+import { GradientFill } from '@/components/ui/gradient-fill';
 import { MaxContentWidth } from '@/constants/theme';
 import { useT } from '@/lib/i18n';
 
@@ -45,11 +47,22 @@ export function TabButton({ children, isFocused, icon: tabIcon, ...props }: TabB
       {...props}
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
-      style={({ pressed }) => [styles.tabButton, pressed ? styles.pressed : null]}>
-      <AppIcon name={tabIcon} size={22} tone={isFocused ? 'primary' : 'muted'} />
+      style={({ pressed }) => [
+        styles.tabButton,
+        isFocused ? styles.tabButtonFocused : null,
+        pressed ? styles.pressed : null,
+      ]}>
+      {isFocused ? (
+        <GradientFill
+          tone="primary"
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
+      <AppIcon name={tabIcon} size={22} tone={isFocused ? 'onGradient' : 'muted'} />
       <AppText
         role="caption"
-        tone={isFocused ? 'primary' : 'muted'}
+        tone={isFocused ? 'onGradient' : 'muted'}
         className={isFocused ? 'font-vazir-semibold' : 'font-vazir-medium'}>
         {children}
       </AppText>
@@ -60,9 +73,15 @@ export function TabButton({ children, isFocused, icon: tabIcon, ...props }: TabB
 export function CustomTabList(props: TabListProps) {
   return (
     <View {...props} style={styles.tabListContainer}>
-      <View className="w-full flex-row items-stretch justify-around gap-1 border-t border-border bg-surface px-2 py-2">
+      <GlassSurface
+        tier="chrome"
+        radius="card"
+        variant="raised"
+        sheen={false}
+        className="w-full flex-row items-stretch justify-around gap-1 p-1.5"
+        style={styles.tabSurface}>
         {props.children}
-      </View>
+      </GlassSurface>
     </View>
   );
 }
@@ -78,8 +97,16 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 12,
+    paddingTop: 8,
+    paddingBottom: 12,
+  },
+  tabSurface: {
+    maxWidth: MaxContentWidth,
   },
   tabButton: {
+    position: 'relative',
+    overflow: 'hidden',
     minHeight: 48,
     minWidth: 56,
     flex: 1,
@@ -90,6 +117,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 8,
     borderRadius: 12,
+  },
+  tabButtonFocused: {
+    borderWidth: 0,
   },
   pressed: {
     opacity: 0.7,

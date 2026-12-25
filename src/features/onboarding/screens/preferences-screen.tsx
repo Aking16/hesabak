@@ -1,7 +1,8 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 
+import { GlassCanvas } from '@/components/shell/glass-canvas';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
@@ -59,7 +60,7 @@ export function PreferencesScreen() {
   }
 
   return (
-    <View testID="onboarding-preferences-screen" className="flex-1 bg-background">
+    <GlassCanvas testID="onboarding-preferences-screen">
       <ScrollView
         className="flex-1"
         contentContainerClassName="gap-6 p-5 pb-10"
@@ -84,7 +85,7 @@ export function PreferencesScreen() {
           {t('common.continue')}
         </Button>
       </ScrollView>
-    </View>
+    </GlassCanvas>
   );
 }
 

@@ -8,7 +8,19 @@ import {
   View,
 } from 'react-native';
 
+import {
+  getCategoryDisplayName,
+} from '@/components/ledger/category-meta';
+import {
+  formatDayHeaderAccessibilityLabel,
+  formatDayLabel,
+  formatPeriodLabel,
+  getTransactionRowDisplay,
+  type TransactionListPeriod,
+} from '@/components/ledger/transaction-display';
+import { TransactionRow } from '@/components/ledger/transaction-row';
 import { QuickAddFab } from '@/components/shell/quick-add-fab';
+import { GlassCanvas } from '@/components/shell/glass-canvas';
 import { AmountText } from '@/components/ui/amount-text';
 import { icon } from '@/components/ui/app-icon';
 import { AppText } from '@/components/ui/app-text';
@@ -23,9 +35,6 @@ import {
   Skeleton,
 } from '@/components/ui/states';
 import { TransactionDayHeader } from '@/components/ui/transaction-day-header';
-import {
-  getCategoryDisplayName,
-} from '@/features/categories/components/category-meta';
 import { useOptionalAppearance } from '@/lib/appearance/appearance-context';
 import { getFinanceErrorKey } from '@/lib/finance/errors';
 import type {
@@ -39,15 +48,7 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 
 import { FilterSheet, type FilterSheetOption } from '../components/filter-sheet';
-import { TransactionRow } from '../components/transaction-row';
 import { useTransactionList } from '../hooks/use-transaction-list';
-import {
-  formatDayHeaderAccessibilityLabel,
-  formatDayLabel,
-  formatPeriodLabel,
-  getTransactionRowDisplay,
-  type TransactionListPeriod,
-} from '../transaction-display';
 
 export type TransactionListScreenProps = {
   kind: TransactionListKind;
@@ -386,7 +387,7 @@ export function TransactionListScreen({ kind }: TransactionListScreenProps) {
         {safeList.count > 0 ? (
           <View
             testID="transaction-list-total"
-            className="flex-row items-center justify-between gap-3 rounded-control bg-surface-sunken px-4 py-3">
+            className="flex-row items-center justify-between gap-3 rounded-control border border-hairline bg-glass px-4 py-3">
             <AppText role="label" tone="muted">
               {totalLabel}
             </AppText>
@@ -408,7 +409,7 @@ export function TransactionListScreen({ kind }: TransactionListScreenProps) {
         ListHeaderComponent={header}
         ListFooterComponent={<View className="h-28" />}
         ItemSeparatorComponent={() => (
-          <View className="ms-4 h-px bg-border" />
+          <View className="ms-4 h-px bg-hairline" />
         )}
         ListEmptyComponent={
           <View className="px-4 pb-6">
@@ -508,7 +509,7 @@ export function TransactionListScreen({ kind }: TransactionListScreenProps) {
         />
       ) : null}
 
-      <View testID="transaction-list-screen" className="flex-1 bg-background">
+      <GlassCanvas testID="transaction-list-screen">
         {content}
 
         {showAndroidFab ? (
@@ -539,7 +540,7 @@ export function TransactionListScreen({ kind }: TransactionListScreenProps) {
             testID="transaction-filter-sheet"
           />
         ) : null}
-      </View>
+      </GlassCanvas>
     </>
   );
 }

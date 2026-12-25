@@ -20,7 +20,7 @@ export type AppBottomSheetProps = {
 
 /**
  * Wrapper around the `@expo/ui` universal BottomSheet. RN content is hosted
- * through `RNHostView`; the sheet background follows the warm-ledger tokens.
+ * through `RNHostView`; the sheet background follows the active theme tokens.
  */
 export function AppBottomSheet({
   visible,
@@ -42,11 +42,11 @@ export function AppBottomSheet({
       showDragIndicator={showDragIndicator}
       snapPoints={snapPoints}
       contentPadding={contentPadding}
-      containerColor={colors.surface}
+      containerColor={colors.surfaceRaised}
       testID={testID}>
       <RNHostView matchContents={{ vertical: true }}>
         <View style={styles.host}>
-          <View className="bg-surface gap-4 px-4 pb-6 pt-2">
+          <View className="gap-4 border-t border-hairline bg-surface-raised px-4 pb-6 pt-2">
             {title ? (
               <AppText role="heading" accessibilityRole="header">
                 {title}

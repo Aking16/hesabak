@@ -12,6 +12,14 @@ export {
   isActiveRecurringRule,
 } from './accounts';
 export {
+  activeBudgetsForPeriod,
+  budgetSpent,
+  budgetStatus,
+  topCategoryBudgets,
+  type BudgetStatus,
+  type BudgetStatusResult,
+} from './budgets';
+export {
   getActiveCategories,
   getArchivedCategories,
   getCategories,
@@ -22,6 +30,27 @@ export {
   getCategoryUsage,
   type CategoryUsage,
 } from './categories';
+export {
+  getDashboardSummary,
+  getPeriodTotals,
+  getRecentTransactions,
+  type DashboardAccountBalance,
+  type DashboardBudgetRow,
+  type DashboardDueItem,
+  type DashboardPeriod,
+  type DashboardPeriodTotals,
+  type DashboardSummary,
+} from './dashboard';
+export {
+  materializeSalaries,
+} from './jobs';
+export {
+  debtRemaining,
+  debtsSummary,
+  dueInNextDays,
+  isDue,
+  isOverdue,
+} from './recurring';
 export {
   getTransactionFilterOptions,
   getTransactionList,

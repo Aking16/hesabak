@@ -14,9 +14,9 @@ import {
 } from '../types';
 
 describe('appearance defaults and resolution', () => {
-  it('AC-1: defaults theme to system, font scale to medium, and currency display to Toman', () => {
+  it('AC-1: defaults theme to dark, font scale to medium, and currency display to Toman', () => {
     expect(APPEARANCE_DEFAULTS).toEqual({
-      theme: 'system',
+      theme: 'dark',
       fontScale: 'medium',
       currencyDisplay: 'toman',
     });
@@ -27,13 +27,13 @@ describe('appearance defaults and resolution', () => {
   it('AC-1: falls back to device language (fa → fa, else en) when nothing is stored', () => {
     expect(resolveAppearanceSettings(null, 'fa')).toEqual({
       language: 'fa',
-      theme: 'system',
+      theme: 'dark',
       fontScale: 'medium',
       currencyDisplay: 'toman',
     });
     expect(resolveAppearanceSettings(undefined, 'en')).toEqual({
       language: 'en',
-      theme: 'system',
+      theme: 'dark',
       fontScale: 'medium',
       currencyDisplay: 'toman',
     });
