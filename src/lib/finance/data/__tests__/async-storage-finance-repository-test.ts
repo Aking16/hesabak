@@ -69,13 +69,14 @@ function cloneLedger(data: LedgerData): LedgerData {
 
 function createRepository(
   initial: Record<string, string> = {},
-  options: { now?: () => string } = {}
+  options: { now?: () => string; today?: () => string } = {}
 ) {
   const memory = createMemoryStorage(initial);
   let counter = 0;
   let currentNow = options.now ?? (() => FIXTURE_TIMESTAMP);
   const repository = new AsyncStorageFinanceRepository(memory.storage, {
     now: () => currentNow(),
+    today: options.today ?? (() => '2026-01-01'),
     newId: (prefix) => `${prefix}_${(counter += 1)}`,
   });
   return {
@@ -590,6 +591,7 @@ describe('AsyncStorageFinanceRepository settings and profile', () => {
     const advancingMemory = createMemoryStorage(storedLedger(populatedLedgerData));
     const advancing = new AsyncStorageFinanceRepository(advancingMemory.storage, {
       now: () => new Date(base + (tick += 1) * 1000).toISOString(),
+      today: () => '2026-01-01',
       newId: (prefix) => `${prefix}_test`,
     });
 
@@ -883,5 +885,141 @@ describe('AsyncStorageFinanceRepository transactions (AC-1, AC-2, AC-3, AC-6, AC
       })
     ).resolves.toEqual({ ok: false, error: 'ledger_missing' });
     expect(control.setCalls).toEqual([]);
+  });
+});
+
+describe('AsyncStorageFinanceRepository salary materialization and settlement', () => {
+  it('materializes due salaries on load and persists only when changed', async () => {
+    const { repository, control } = createRepository(
+      storedLedger(populatedLedgerData),
+      { today: () => '2026-02-01' }
+    );
+
+    const loaded = await loadLedger(repository);
+
+    expect(loaded.transactions.find((item) => item.id === 'txn_salary_job_monthly_2026-01-01')).toEqual({
+      id: 'txn_salary_job_monthly_2026-01-01',
+      type: 'income',
+      amount: 8000000,
+      accountId: 'acct_bank',
+      categoryId: 'income:salary',
+      recurringId: null,
+      occurrenceDate: null,
+      jobId: 'job_monthly',
+      periodKey: '2026-01-01',
+      hourLogId: null,
+      date: '2026-01-25',
+      note: null,
+      createdAt: populatedLedgerData.ledger.updatedAt,
+    });
+    expect(
+      loaded.jobs.find((item) => item.id === 'job_monthly')
+    ).toMatchObject({
+      postedPeriodKeys: ['2026-01-01'],
+      updatedAt: populatedLedgerData.ledger.updatedAt,
+    });
+    expect(control.setCalls).toEqual([LEDGER_STORAGE_KEY]);
+    expect(JSON.parse(control.data[LEDGER_STORAGE_KEY] ?? '')).toEqual(loaded);
+
+    const writesAfterFirstLoad = control.setCalls.length;
+    const again = await loadLedger(repository);
+    expect(again).toEqual(loaded);
+    expect(control.setCalls).toHaveLength(writesAfterFirstLoad);
+  });
+
+  it('does not write on load when no salary is due, and fails closed when materialization cannot persist', async () => {
+    const idle = createRepository(storedLedger(populatedLedgerData), {
+      today: () => '2026-01-24',
+    });
+    const unchanged = await loadLedger(idle.repository);
+    expect(unchanged.jobs.find((item) => item.id === 'job_monthly')?.postedPeriodKeys).toEqual([]);
+    expect(idle.control.setCalls).toEqual([]);
+
+    const failing = createRepository(storedLedger(populatedLedgerData), {
+      today: () => '2026-02-01',
+    });
+    failing.control.failWrites = true;
+    await expect(failing.repository.load()).resolves.toEqual({
+      ok: false,
+      error: 'write_failed',
+    });
+    expect(failing.control.data[LEDGER_STORAGE_KEY]).toBe(
+      JSON.stringify(populatedLedgerData)
+    );
+  });
+
+  it('settles a recurring occurrence, persists it, and rejects stale or invalid inputs without writing', async () => {
+    const now = '2026-02-20T12:00:00.000Z';
+    const { repository, control } = createRepository(
+      storedLedger(populatedLedgerData),
+      { now: () => now, today: () => '2026-02-20' }
+    );
+    // Materialize due salaries on load before the user settles an occurrence.
+    const loaded = await loadLedger(repository);
+    expect(
+      loaded.jobs.find((item) => item.id === 'job_monthly')?.postedPeriodKeys
+    ).toEqual(['2026-01-01']);
+    control.setCalls.length = 0;
+
+    const settled = expectOk(
+      await repository.settleRecurringOccurrence('rule_bill_cash', {
+        occurrenceDate: '2026-02-15',
+        settledDate: '2026-02-18',
+        amount: 150000,
+        accountId: 'acct_cash',
+        note: '  February rent ',
+      })
+    );
+    expect(settled.transactions.find((item) => item.id === 'txn_1')).toEqual({
+      id: 'txn_1',
+      type: 'expense',
+      amount: 150000,
+      accountId: 'acct_cash',
+      categoryId: 'expense:bills',
+      recurringId: 'rule_bill_cash',
+      occurrenceDate: '2026-02-15',
+      date: '2026-02-18',
+      note: 'February rent',
+      createdAt: now,
+    });
+    expect(
+      settled.recurringRules.find((item) => item.id === 'rule_bill_cash')
+    ).toMatchObject({
+      currentDueDate: '2026-03-15',
+      updatedAt: now,
+    });
+    expect(control.setCalls).toEqual([LEDGER_STORAGE_KEY]);
+    expect(JSON.parse(control.data[LEDGER_STORAGE_KEY] ?? '')).toEqual(settled);
+    expect(await loadLedger(repository)).toEqual(settled);
+
+    const writesBefore = control.setCalls.length;
+    await expect(
+      repository.settleRecurringOccurrence('rule_bill_cash', {
+        occurrenceDate: '2026-02-15',
+        settledDate: '2026-02-18',
+        amount: 150000,
+        accountId: 'acct_cash',
+        note: null,
+      })
+    ).resolves.toEqual({ ok: false, error: 'recurring_occurrence_mismatch' });
+    await expect(
+      repository.settleRecurringOccurrence('rule_bill_cash', {
+        occurrenceDate: '2026-03-15',
+        settledDate: '2026-02-18',
+        amount: 0,
+        accountId: 'acct_cash',
+        note: null,
+      })
+    ).resolves.toEqual({ ok: false, error: 'recurring_amount_invalid' });
+    await expect(
+      repository.settleRecurringOccurrence('rule_missing', {
+        occurrenceDate: '2026-02-15',
+        settledDate: '2026-02-18',
+        accountId: 'acct_cash',
+        note: null,
+      })
+    ).resolves.toEqual({ ok: false, error: 'recurring_not_found' });
+    expect(control.setCalls).toHaveLength(writesBefore);
+    expect(JSON.parse(control.data[LEDGER_STORAGE_KEY] ?? '')).toEqual(settled);
   });
 });

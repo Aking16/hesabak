@@ -445,3 +445,121 @@ describe('LedgerProvider transaction commands (AC-1, AC-2, AC-3)', () => {
     expect(repository.getStored()).toBe(populatedLedgerData);
   });
 });
+
+describe('LedgerProvider.settleRecurringOccurrence', () => {
+  const NOW = '2026-02-20T12:00:00.000Z';
+
+  it('settles an occurrence through the repository and commits the snapshot', async () => {
+    const repository = createMockFinanceRepository({
+      initial: populatedLedgerData,
+      now: () => NOW,
+      today: () => '2026-02-20',
+    });
+    const { getLedger } = await renderLedger({
+      initialData: populatedLedgerData,
+      repository,
+    });
+
+    let settled!: FinanceResult<LedgerData>;
+    await act(async () => {
+      settled = await getLedger().settleRecurringOccurrence('rule_bill_cash', {
+        occurrenceDate: '2026-02-15',
+        settledDate: '2026-02-18',
+        amount: 150000,
+        accountId: 'acct_cash',
+        note: '  February rent ',
+      });
+    });
+    const settledData = expectOk(settled);
+
+    await waitFor(() => {
+      expect(getLedger().data).toEqual(settledData);
+    });
+    expect(getLedger().status).toBe('ready');
+    expect(repository.getStored()).toEqual(settledData);
+    expect(settledData.transactions[settledData.transactions.length - 1]).toMatchObject({
+      id: 'txn_mock_1',
+      type: 'expense',
+      amount: 150000,
+      accountId: 'acct_cash',
+      categoryId: 'expense:bills',
+      recurringId: 'rule_bill_cash',
+      occurrenceDate: '2026-02-15',
+      date: '2026-02-18',
+      note: 'February rent',
+    });
+    expect(
+      settledData.recurringRules.find((item) => item.id === 'rule_bill_cash')
+    ).toMatchObject({
+      currentDueDate: '2026-03-15',
+      updatedAt: NOW,
+    });
+  });
+
+  it('keeps the committed snapshot on validation and repository failures', async () => {
+    const repository = createMockFinanceRepository({
+      initial: populatedLedgerData,
+      now: () => NOW,
+      today: () => '2026-02-20',
+    });
+    const { getLedger } = await renderLedger({
+      initialData: populatedLedgerData,
+      repository,
+    });
+    const before = getLedger().data;
+
+    let stale!: FinanceResult<LedgerData>;
+    await act(async () => {
+      stale = await getLedger().settleRecurringOccurrence('rule_bill_cash', {
+        occurrenceDate: '2026-02-16',
+        settledDate: '2026-02-18',
+        accountId: 'acct_cash',
+        note: null,
+      });
+    });
+    expect(stale).toEqual({ ok: false, error: 'recurring_occurrence_mismatch' });
+    expect(getLedger().data).toBe(before);
+    expect(repository.getStored()).toBe(populatedLedgerData);
+
+    repository.failNextMutation('write_failed');
+    let failed!: FinanceResult<LedgerData>;
+    await act(async () => {
+      failed = await getLedger().settleRecurringOccurrence('rule_bill_cash', {
+        occurrenceDate: '2026-02-15',
+        settledDate: '2026-02-18',
+        amount: 150000,
+        accountId: 'acct_cash',
+        note: null,
+      });
+    });
+    expect(failed).toEqual({ ok: false, error: 'write_failed' });
+    expect(getLedger().data).toBe(before);
+    expect(getLedger().status).toBe('ready');
+    expect(repository.getStored()).toBe(populatedLedgerData);
+  });
+
+  it('returns write_failed when a repository does not implement settlement', async () => {
+    const repository = createMockFinanceRepository({
+      initial: populatedLedgerData,
+    });
+    repository.settleRecurringOccurrence = undefined as never;
+    const { getLedger } = await renderLedger({
+      initialData: populatedLedgerData,
+      repository,
+    });
+
+    let result!: FinanceResult<LedgerData>;
+    await act(async () => {
+      result = await getLedger().settleRecurringOccurrence('rule_bill_cash', {
+        occurrenceDate: '2026-02-15',
+        settledDate: '2026-02-18',
+        amount: 150000,
+        accountId: 'acct_cash',
+        note: null,
+      });
+    });
+    expect(result).toEqual({ ok: false, error: 'write_failed' });
+    expect(getLedger().data).toBe(populatedLedgerData);
+    expect(repository.getStored()).toBe(populatedLedgerData);
+  });
+});
