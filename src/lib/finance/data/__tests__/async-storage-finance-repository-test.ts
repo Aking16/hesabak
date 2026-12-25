@@ -144,6 +144,7 @@ describe('AsyncStorageFinanceRepository load and onboarding', () => {
       theme: 'system',
       fontScale: 'medium',
       currencyDisplay: 'toman',
+      digits: 'persian',
       appLockEnabled: false,
       updatedAt: FIXTURE_TIMESTAMP,
     });
@@ -199,6 +200,7 @@ describe('AsyncStorageFinanceRepository load and onboarding', () => {
       theme: 'dark',
       fontScale: 'large',
       currencyDisplay: 'rial',
+      digits: 'persian',
       appLockEnabled: false,
       updatedAt: FIXTURE_TIMESTAMP,
     });

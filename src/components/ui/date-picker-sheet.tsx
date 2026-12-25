@@ -1,7 +1,8 @@
 import { Host, Picker } from '@expo/ui';
 import { useState } from 'react';
-import { View, useColorScheme } from 'react-native';
+import { View } from 'react-native';
 
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import {
   daysInMonth,
   fromCalendarDate,
@@ -49,10 +50,14 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-function formatYear(year: number, locale: Locale): string {
-  // A year is an identifier rather than a quantity: keep locale digits but
+function formatYear(
+  year: number,
+  locale: Locale,
+  digits: 'latin' | 'persian' | undefined
+): string {
+  // A year is an identifier rather than a quantity: keep the active digits but
   // never insert thousands grouping separators (e.g. `۱۴۰۵`, not `۱٬۴۰۵`).
-  return formatNumber(year, locale).replace(/[٬,]/g, '');
+  return formatNumber(year, locale, digits).replace(/[٬,]/g, '');
 }
 
 function clampInt(value: number, fallback: number, min: number, max: number): number {
@@ -115,7 +120,7 @@ export function DatePickerSheet({
   maximumDate,
   testID,
 }: DatePickerSheetProps) {
-  const { t, locale, isRtl } = useI18n();
+  const { t, locale, isRtl, digits } = useI18n();
   const scheme = useColorScheme();
   const colors = getNativeColors(scheme);
 
@@ -249,7 +254,7 @@ export function DatePickerSheet({
   })();
 
   const previewDate = selectedDate ?? maxDate;
-  const previewText = formatDate(previewDate, locale, calendar);
+  const previewText = formatDate(previewDate, locale, calendar, { digits });
 
   const handleToday = () => {
     setDraft(toDraft(today));
@@ -291,7 +296,7 @@ export function DatePickerSheet({
               {days.map((day) => (
                 <Picker.Item
                   key={day}
-                  label={formatNumber(day, locale)}
+                  label={formatNumber(day, locale, digits)}
                   value={day}
                 />
               ))}
@@ -327,7 +332,7 @@ export function DatePickerSheet({
               {years.map((year) => (
                 <Picker.Item
                   key={year}
-                  label={formatYear(year, locale)}
+                  label={formatYear(year, locale, digits)}
                   value={year}
                 />
               ))}

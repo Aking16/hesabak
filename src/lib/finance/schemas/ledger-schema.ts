@@ -40,6 +40,7 @@ import {
   isCategoryIcon,
   isCategoryKind,
   isCurrencyDisplay,
+  isDigitStyle,
   isFontScale,
   isIsoDateTime,
   isLanguage,
@@ -185,6 +186,13 @@ export function validateSettingsRecord(raw: unknown): FinanceResult<Settings> {
   if (!isThemeMode(raw.theme)) return corrupt();
   if (!isFontScale(raw.fontScale)) return corrupt();
   if (!isCurrencyDisplay(raw.currencyDisplay)) return corrupt();
+  if (raw.digits !== undefined && !isDigitStyle(raw.digits)) return corrupt();
+  const digits =
+    raw.digits !== undefined
+      ? raw.digits
+      : raw.language === 'fa'
+        ? 'persian'
+        : 'latin';
   if (typeof raw.appLockEnabled !== 'boolean') return corrupt();
   if (!isIsoDateTime(raw.updatedAt)) return corrupt();
 
@@ -193,6 +201,7 @@ export function validateSettingsRecord(raw: unknown): FinanceResult<Settings> {
     theme: raw.theme,
     fontScale: raw.fontScale,
     currencyDisplay: raw.currencyDisplay,
+    digits,
     appLockEnabled: raw.appLockEnabled,
     updatedAt: raw.updatedAt,
   });

@@ -3,27 +3,36 @@ import type { IdPrefix } from '@/lib/id';
 import type { FinanceRepository } from '../api/finance-repository';
 import {
   archiveAccount,
+  archiveBudget,
   archiveCategory,
   createMutationContext,
   createOnboardingLedger,
   deleteAccount,
+  deleteBudget,
   deleteTransaction,
   saveAccount,
+  saveBudget,
   saveCategory,
   saveTransaction,
   unarchiveAccount,
+  unarchiveBudget,
   unarchiveCategory,
   updateAccount,
+  updateBudget,
   updateCategory,
   updateOpeningBalance,
   updateProfileName as applyProfileName,
   updateSettings as applySettingsPatch,
+  updateCalendar as applyCalendar,
   updateTransaction,
   type MutationContext,
 } from '../data/mutations';
 import type {
   AccountInput,
   AccountUpdateInput,
+  BudgetInput,
+  BudgetUpdateInput,
+  Calendar,
   CategoryInput,
   CategoryUpdateInput,
   CreateTransactionInput,
@@ -118,6 +127,9 @@ export function createMockFinanceRepository(
     updateSettings(patch: SettingsPatch) {
       return mutate((data, ctx) => applySettingsPatch(data, patch, ctx));
     },
+    updateCalendar(calendar: Calendar) {
+      return mutate((data, ctx) => applyCalendar(data, calendar, ctx));
+    },
     updateProfileName(name: string) {
       return mutate((data, ctx) => applyProfileName(data, name, ctx));
     },
@@ -161,6 +173,21 @@ export function createMockFinanceRepository(
     },
     deleteTransaction(id: string) {
       return mutate((data, ctx) => deleteTransaction(data, id, ctx));
+    },
+    saveBudget(input: BudgetInput) {
+      return mutate((data, ctx) => saveBudget(data, input, ctx));
+    },
+    updateBudget(id: string, input: BudgetUpdateInput) {
+      return mutate((data, ctx) => updateBudget(data, id, input, ctx));
+    },
+    archiveBudget(id: string) {
+      return mutate((data, ctx) => archiveBudget(data, id, ctx));
+    },
+    unarchiveBudget(id: string) {
+      return mutate((data, ctx) => unarchiveBudget(data, id, ctx));
+    },
+    deleteBudget(id: string) {
+      return mutate((data, ctx) => deleteBudget(data, id, ctx));
     },
   };
 }

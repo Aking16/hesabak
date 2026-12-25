@@ -1,7 +1,8 @@
 import { Host, Picker } from '@expo/ui';
 import { useState } from 'react';
-import { View, useColorScheme } from 'react-native';
+import { View } from 'react-native';
 
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useI18n } from '@/lib/i18n';
 import { getNativeColors, resolveScheme } from '@/theme/native-colors';
 

@@ -28,12 +28,14 @@ export {
 export {
   ACCOUNT_NAME_MAX_LENGTH,
   ACCOUNT_TYPES,
+  BUDGET_PERIODS,
   CALENDARS,
   CATEGORY_COLORS,
   CATEGORY_ICONS,
   CATEGORY_KINDS,
   CATEGORY_NAME_MAX_LENGTH,
   CURRENCY_DISPLAYS,
+  DIGIT_STYLES,
   FONT_SCALES,
   ID_MAX_LENGTH,
   LANGUAGES,
@@ -48,6 +50,7 @@ export {
   isCategoryIcon,
   isCategoryKind,
   isCurrencyDisplay,
+  isDigitStyle,
   isFontScale,
   isIsoDateTime,
   isLanguage,
@@ -59,6 +62,9 @@ export {
   isValidId,
   isValidMoneyAmount,
 } from './primitives';
+export {
+  validateBudgetInput,
+} from './budget-schema';
 export { validateSettingsPatch } from './settings-schema';
 export {
   TRANSACTION_INPUT_TYPES,

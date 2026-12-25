@@ -35,7 +35,7 @@ import type {
   LedgerData,
   Transaction,
 } from '@/lib/finance/types';
-import { formatDate, useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 
 export const NO_CATEGORY_VALUE = 'none';
 
@@ -130,7 +130,7 @@ export function TransactionForm({
   onCancel,
   onDelete,
 }: TransactionFormProps) {
-  const { t, locale } = useI18n();
+  const { t, formatDate } = useI18n();
   const insets = useSafeAreaInsets();
   const {
     type,
@@ -284,7 +284,7 @@ export function TransactionForm({
     }
   }
 
-  const formattedDate = formatDate(date, locale, data.ledger.calendar, {
+  const formattedDate = formatDate(date, {
     dateStyle: 'medium',
   });
 

@@ -1,5 +1,5 @@
 import type { Calendar } from '@/lib/finance/types';
-import type { CurrencyDisplay } from '@/lib/settings/types';
+import type { CurrencyDisplay, DigitStyle } from '@/lib/settings/types';
 
 import type { Locale } from './types';
 
@@ -13,6 +13,11 @@ const CALENDAR_EXTENSION: Record<Calendar, string> = {
   gregorian: 'gregory',
 };
 
+const DIGIT_EXTENSION: Record<DigitStyle, string> = {
+  latin: 'latn',
+  persian: 'arabext',
+};
+
 const CURRENCY_LABEL: Record<CurrencyDisplay, Record<Locale, string>> = {
   toman: {
     fa: 'تومان',
@@ -24,11 +29,38 @@ const CURRENCY_LABEL: Record<CurrencyDisplay, Record<Locale, string>> = {
   },
 };
 
+/** Locale digits are the default when no explicit display preference is given. */
+export function defaultDigitsForLocale(locale: Locale): DigitStyle {
+  return locale === 'fa' ? 'persian' : 'latin';
+}
+
+function withUnicodeExtensions(
+  locale: Locale,
+  options: { calendar?: Calendar; digits?: DigitStyle }
+): string {
+  const extensions: string[] = [];
+  if (options.calendar) extensions.push(`ca-${CALENDAR_EXTENSION[options.calendar]}`);
+  if (options.digits) extensions.push(`nu-${DIGIT_EXTENSION[options.digits]}`);
+  return extensions.length > 0
+    ? `${INTL_LOCALE[locale]}-u-${extensions.join('-')}`
+    : INTL_LOCALE[locale];
+}
+
+function resolveIntlLocale(locale: Locale, options: { calendar?: Calendar; digits?: DigitStyle }): string {
+  const digits = options.digits ?? defaultDigitsForLocale(locale);
+  return withUnicodeExtensions(locale, { ...options, digits });
+}
+
 /**
- * Formats a number with the locale's digits and grouping separators.
+ * Formats a number with the chosen digit system and grouping separators.
+ * Omit `digits` to follow the locale (fa → Persian digits, en → Latin).
  */
-export function formatNumber(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(INTL_LOCALE[locale]).format(value);
+export function formatNumber(
+  value: number,
+  locale: Locale,
+  digits?: DigitStyle
+): string {
+  return new Intl.NumberFormat(resolveIntlLocale(locale, { digits })).format(value);
 }
 
 /**
@@ -50,13 +82,16 @@ export function getCurrencyLabel(locale: Locale, display: CurrencyDisplay = 'tom
 export function formatCurrency(
   value: number,
   locale: Locale,
-  display: CurrencyDisplay = 'toman'
+  display: CurrencyDisplay = 'toman',
+  digits?: DigitStyle
 ): string {
-  return `${formatNumber(toDisplayAmount(value, display), locale)} ${getCurrencyLabel(locale, display)}`;
+  const displayed = Math.round(toDisplayAmount(value, display));
+  return `${formatNumber(displayed, locale, digits)} ${getCurrencyLabel(locale, display)}`;
 }
 
 export type DateFormatOptions = {
   dateStyle?: 'short' | 'medium' | 'long';
+  digits?: DigitStyle;
 };
 
 const DATE_STRING_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -73,12 +108,10 @@ function toDate(value: Date | string): Date {
 }
 
 /**
- * Formats a date using the ledger's canonical `calendar` and the UI `locale`.
- * The calendar is never derived from the locale:
- * - `jalali` + `fa` → Persian labels and digits; `jalali` + `en` → Latin
- *   transliteration (`1405/08/29` style).
- * - `gregorian` + `en` → English labels and Latin digits; `gregorian` + `fa`
- *   → Persian labels/digits over the Gregorian date.
+ * Formats a date using the requested `calendar` (canonical ledger calendar by
+ * default) and digit preference. The calendar is never derived from locale:
+ * - `jalali` + `fa` → Persian labels; `jalali` + `en` → Latin transliteration.
+ * - `gregorian` + `en` → English labels; `gregorian` + `fa` → Persian labels.
  */
 export function formatDate(
   value: Date | string,
@@ -88,6 +121,9 @@ export function formatDate(
 ): string {
   const date = toDate(value);
   const dateStyle = options.dateStyle ?? 'medium';
-  const intlLocale = `${INTL_LOCALE[locale]}-u-ca-${CALENDAR_EXTENSION[calendar]}`;
+  const intlLocale = resolveIntlLocale(locale, {
+    calendar,
+    digits: options.digits,
+  });
   return new Intl.DateTimeFormat(intlLocale, { dateStyle }).format(date);
 }

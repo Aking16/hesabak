@@ -21,7 +21,7 @@ export type CalendarPickerProps = {
  * from the other.
  */
 export function CalendarPicker({ value, onChange }: CalendarPickerProps) {
-  const { t, locale } = useI18n();
+  const { t, locale, digits } = useI18n();
 
   const options: readonly SegmentedOption<OnboardingCalendar>[] = [
     {
@@ -56,7 +56,7 @@ export function CalendarPicker({ value, onChange }: CalendarPickerProps) {
           {t('onboarding.calendar.sampleLabel')}
         </AppText>
         <AppText role="label" testID="onboarding-calendar-sample">
-          {formatDate(SAMPLE_DATE, locale, value)}
+          {formatDate(SAMPLE_DATE, locale, value, { digits })}
         </AppText>
       </View>
     </View>

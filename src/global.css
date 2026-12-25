@@ -3,16 +3,21 @@
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
 
-/* ─── Typography, radius, elevation ────────────────────────────────
-   Vazirmatn UI is loaded through expo-font in the root layout; these
-   theme keys generate font-vazir*, text-<role>, rounded-<shape> and
-   shadow-<level> utilities. Line heights follow DESIGN_SYSTEM.md §2.3. */
+/* ─── Typography, radius, elevation ───────────────────────────────────────
+   Inter for Latin/English roles, Vazirmatn UI for Persian. Font families
+   are selected at runtime by `AppText` (and form controls) so mixed-script
+   content keeps the right face. */
 @theme {
   --font-vazir: 'VazirmatnUI-Regular';
   --font-vazir-medium: 'VazirmatnUI-Medium';
   --font-vazir-semibold: 'VazirmatnUI-SemiBold';
   --font-vazir-bold: 'VazirmatnUI-Bold';
-  --font-sans: 'VazirmatnUI-Regular';
+
+  --font-inter: 'Inter_400Regular';
+  --font-inter-medium: 'Inter_500Medium';
+  --font-inter-semibold: 'Inter_600SemiBold';
+  --font-inter-bold: 'Inter_700Bold';
+  --font-sans: 'Inter_400Regular';
 
   --text-display: 2.125rem;
   --text-display--line-height: 2.75rem;
@@ -31,71 +36,142 @@
 
   --radius-chip: 12px;
   --radius-control: 14px;
-  --radius-card: 20px;
-  --radius-hero: 24px;
-  --radius-sheet: 28px;
+  --radius-card: 16px;
+  --radius-hero: 16px;
+  --radius-sheet: 24px;
+  --radius-pill: 9999px;
 
-  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.06), 0 8px 24px rgb(28 25 23 / 0.05);
-  --shadow-raised: 0 12px 32px rgb(28 25 23 / 0.14);
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.04);
+  --shadow-raised: 0 2px 8px rgb(17 24 39 / 0.08);
 }
 
-/* ─── Theme: design tokens (light / dark) ─────────────────────────
-   Canonical source of truth for colour (DESIGN_SYSTEM.md §2.1).
-   1. :root              — light defaults (all platforms)
-   2. @media dark :root  — dark defaults; nativewind maps this to
-                           Appearance.getColorScheme() on native.
+/* ─── Theme: design tokens (light / dark) ─────────────────────────────────
+   1. :root                 — Warm Paper (light defaults, all platforms)
+   2. @media prefers dark   — Charcoal Ledger (native + system web)
+   3. :root[data-theme=dark] — explicit Charcoal Ledger on web when the user
+                               forces Dark (or avoids Light)
    Every value is an "R G B" channel triple. The TS mirror lives in
    src/theme/native-colors.ts and is checked for parity by Jest. */
 @layer theme {
   :root {
-    --background: 245 242 236;
+    --background: 247 247 245;
     --surface: 255 255 255;
     --surface-raised: 255 255 255;
-    --surface-sunken: 236 231 223;
-    --border: 226 218 205;
-    --border-strong: 133 123 110;
-    --text: 28 25 23;
-    --text-muted: 107 98 89;
-    --primary: 11 110 117;
+    --surface-sunken: 248 248 246;
+    --border: 231 229 224;
+    --border-strong: 133 126 115;
+    --text: 17 24 39;
+    --text-muted: 107 114 128;
+    --primary: 15 118 110;
     --primary-foreground: 255 255 255;
-    --income: 15 122 74;
-    --expense: 190 58 43;
-    --transfer: 43 91 181;
-    --warning: 154 91 5;
-    --over-budget: 168 42 28;
+    --income: 4 120 87;
+    --expense: 190 18 60;
+    --transfer: 29 78 216;
+    --warning: 180 83 9;
+    --over-budget: 220 38 38;
 
-    --chart-1: 11 110 117;
-    --chart-2: 194 116 12;
-    --chart-3: 59 91 219;
-    --chart-4: 181 71 91;
-    --chart-5: 94 127 46;
-    --chart-6: 138 90 60;
+    --income-accent: 16 185 129;
+    --expense-accent: 225 29 72;
+    --warning-accent: 217 119 6;
+
+    --chart-1: 15 118 110;
+    --chart-2: 180 83 9;
+    --chart-3: 29 78 216;
+    --chart-4: 190 18 60;
+    --chart-5: 77 124 15;
+    --chart-6: 124 58 237;
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --background: 17 17 16;
-      --surface: 27 26 24;
-      --surface-raised: 37 35 32;
-      --surface-sunken: 20 19 18;
-      --border: 51 47 42;
-      --border-strong: 117 108 96;
-      --text: 245 242 236;
-      --text-muted: 169 161 150;
-      --primary: 90 200 207;
-      --primary-foreground: 6 42 45;
-      --income: 70 200 134;
-      --expense: 247 126 112;
-      --transfer: 132 166 245;
-      --warning: 230 178 78;
-      --over-budget: 244 114 102;
+      --background: 15 18 22;
+      --surface: 23 27 33;
+      --surface-raised: 29 34 42;
+      --surface-sunken: 18 22 27;
+      --border: 38 44 54;
+      --border-strong: 139 149 163;
+      --text: 243 244 246;
+      --text-muted: 156 163 175;
+      --primary: 45 212 191;
+      --primary-foreground: 4 47 46;
+      --income: 52 211 153;
+      --expense: 251 113 133;
+      --transfer: 96 165 250;
+      --warning: 251 191 36;
+      --over-budget: 248 113 113;
 
-      --chart-1: 90 200 207;
-      --chart-2: 224 160 64;
-      --chart-3: 132 166 245;
-      --chart-4: 226 133 154;
-      --chart-5: 159 193 104;
-      --chart-6: 199 153 122;
+      --income-accent: 52 211 153;
+      --expense-accent: 251 113 133;
+      --warning-accent: 251 191 36;
+
+      --chart-1: 45 212 191;
+      --chart-2: 251 191 36;
+      --chart-3: 96 165 250;
+      --chart-4: 251 113 133;
+      --chart-5: 163 230 53;
+      --chart-6: 196 181 253;
+    }
+  }
+
+  /* Explicit user preference on web (system preference handled above). */
+  :root[data-theme="dark"] {
+    --background: 15 18 22;
+    --surface: 23 27 33;
+    --surface-raised: 29 34 42;
+    --surface-sunken: 18 22 27;
+    --border: 38 44 54;
+    --border-strong: 139 149 163;
+    --text: 243 244 246;
+    --text-muted: 156 163 175;
+    --primary: 45 212 191;
+    --primary-foreground: 4 47 46;
+    --income: 52 211 153;
+    --expense: 251 113 133;
+    --transfer: 96 165 250;
+    --warning: 251 191 36;
+    --over-budget: 248 113 113;
+
+    --income-accent: 52 211 153;
+    --expense-accent: 251 113 133;
+    --warning-accent: 251 191 36;
+
+    --chart-1: 45 212 191;
+    --chart-2: 251 191 36;
+    --chart-3: 96 165 250;
+    --chart-4: 251 113 133;
+    --chart-5: 163 230 53;
+    --chart-6: 196 181 253;
+  }
+
+  /* Forced light must beat a dark OS preference on web. */
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="light"] {
+      --background: 247 247 245;
+      --surface: 255 255 255;
+      --surface-raised: 255 255 255;
+      --surface-sunken: 248 248 246;
+      --border: 231 229 224;
+      --border-strong: 133 126 115;
+      --text: 17 24 39;
+      --text-muted: 107 114 128;
+      --primary: 15 118 110;
+      --primary-foreground: 255 255 255;
+      --income: 4 120 87;
+      --expense: 190 18 60;
+      --transfer: 29 78 216;
+      --warning: 180 83 9;
+      --over-budget: 220 38 38;
+
+      --income-accent: 16 185 129;
+      --expense-accent: 225 29 72;
+      --warning-accent: 217 119 6;
+
+      --chart-1: 15 118 110;
+      --chart-2: 180 83 9;
+      --chart-3: 29 78 216;
+      --chart-4: 190 18 60;
+      --chart-5: 77 124 15;
+      --chart-6: 124 58 237;
     }
   }
 }
@@ -116,6 +192,10 @@
   --color-transfer: rgb(var(--transfer));
   --color-warning: rgb(var(--warning));
   --color-over-budget: rgb(var(--over-budget));
+
+  --color-income-accent: rgb(var(--income-accent));
+  --color-expense-accent: rgb(var(--expense-accent));
+  --color-warning-accent: rgb(var(--warning-accent));
 
   --color-primary-soft: rgb(var(--primary) / 0.12);
   --color-income-soft: rgb(var(--income) / 0.12);

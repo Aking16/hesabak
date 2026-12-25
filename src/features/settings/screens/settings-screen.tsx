@@ -12,7 +12,7 @@ export function SettingsScreen() {
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerClassName="gap-6 p-4 pb-28">
+        contentContainerClassName="gap-6 p-4 pb-10">
         <AppearanceSection />
       </ScrollView>
     </View>

@@ -1,6 +1,9 @@
 import type {
   AccountInput,
   AccountUpdateInput,
+  BudgetInput,
+  BudgetUpdateInput,
+  Calendar,
   CategoryInput,
   CategoryUpdateInput,
   CreateTransactionInput,
@@ -26,6 +29,7 @@ export interface FinanceRepository {
   completeOnboarding(input: OnboardingInput): Promise<FinanceResult<LedgerData>>;
 
   updateSettings(patch: SettingsPatch): Promise<FinanceResult<LedgerData>>;
+  updateCalendar(calendar: Calendar): Promise<FinanceResult<LedgerData>>;
   updateProfileName(name: string): Promise<FinanceResult<LedgerData>>;
 
   saveAccount(input: AccountInput): Promise<FinanceResult<LedgerData>>;
@@ -57,4 +61,13 @@ export interface FinanceRepository {
     input: TransactionUpdateInput
   ): Promise<FinanceResult<LedgerData>>;
   deleteTransaction(id: string): Promise<FinanceResult<LedgerData>>;
+
+  saveBudget(input: BudgetInput): Promise<FinanceResult<LedgerData>>;
+  updateBudget(
+    id: string,
+    input: BudgetUpdateInput
+  ): Promise<FinanceResult<LedgerData>>;
+  archiveBudget(id: string): Promise<FinanceResult<LedgerData>>;
+  unarchiveBudget(id: string): Promise<FinanceResult<LedgerData>>;
+  deleteBudget(id: string): Promise<FinanceResult<LedgerData>>;
 }

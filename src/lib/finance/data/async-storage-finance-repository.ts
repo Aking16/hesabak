@@ -8,20 +8,26 @@ import type { FinanceRepository } from '../api/finance-repository';
 import { parseStoredLedger } from './migrations';
 import {
   archiveAccount,
+  archiveBudget,
   archiveCategory,
   createMutationContext,
   createOnboardingLedger,
   deleteAccount,
+  deleteBudget,
   deleteTransaction,
   saveAccount,
+  saveBudget,
   saveCategory,
   saveTransaction,
   unarchiveAccount,
+  unarchiveBudget,
   unarchiveCategory,
   updateAccount,
+  updateBudget,
   updateOpeningBalance,
   updateProfileName as applyProfileName,
   updateSettings as applySettingsPatch,
+  updateCalendar as applyCalendar,
   updateCategory,
   updateTransaction,
   type MutationContext,
@@ -32,6 +38,9 @@ import { LEDGER_STORAGE_KEY } from './storage-keys';
 import type {
   AccountInput,
   AccountUpdateInput,
+  BudgetInput,
+  BudgetUpdateInput,
+  Calendar,
   CategoryInput,
   CategoryUpdateInput,
   CreateTransactionInput,
@@ -132,6 +141,7 @@ export class AsyncStorageFinanceRepository implements FinanceRepository {
       theme: parsed.theme,
       fontScale: parsed.fontScale,
       currencyDisplay: parsed.currencyDisplay,
+      digits: parsed.digits,
     };
   }
 
@@ -195,6 +205,12 @@ export class AsyncStorageFinanceRepository implements FinanceRepository {
   updateSettings(patch: SettingsPatch): Promise<FinanceResult<LedgerData>> {
     return this.mutate((data, context) =>
       applySettingsPatch(data, patch, context)
+    );
+  }
+
+  updateCalendar(calendar: Calendar): Promise<FinanceResult<LedgerData>> {
+    return this.mutate((data, context) =>
+      applyCalendar(data, calendar, context)
     );
   }
 
@@ -284,6 +300,31 @@ export class AsyncStorageFinanceRepository implements FinanceRepository {
     return this.mutate((data, context) =>
       deleteTransaction(data, id, context)
     );
+  }
+
+  saveBudget(input: BudgetInput): Promise<FinanceResult<LedgerData>> {
+    return this.mutate((data, context) => saveBudget(data, input, context));
+  }
+
+  updateBudget(
+    id: string,
+    input: BudgetUpdateInput
+  ): Promise<FinanceResult<LedgerData>> {
+    return this.mutate((data, context) =>
+      updateBudget(data, id, input, context)
+    );
+  }
+
+  archiveBudget(id: string): Promise<FinanceResult<LedgerData>> {
+    return this.mutate((data, context) => archiveBudget(data, id, context));
+  }
+
+  unarchiveBudget(id: string): Promise<FinanceResult<LedgerData>> {
+    return this.mutate((data, context) => unarchiveBudget(data, id, context));
+  }
+
+  deleteBudget(id: string): Promise<FinanceResult<LedgerData>> {
+    return this.mutate((data, context) => deleteBudget(data, id, context));
   }
 }
 

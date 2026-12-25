@@ -57,6 +57,16 @@ export const FINANCE_ERROR_KEYS: Record<FinanceErrorCode, TranslationKey> = {
   onboarding_calendar_invalid: 'finance.error.onboarding_calendar_invalid',
   onboarding_profile_too_long: 'finance.error.onboarding_profile_too_long',
   onboarding_profile_invalid: 'finance.error.onboarding_profile_invalid',
+
+  budget_not_found: 'finance.error.budget_not_found',
+  budget_amount_invalid: 'finance.error.budget_amount_invalid',
+  budget_period_invalid: 'finance.error.budget_period_invalid',
+  budget_scope_invalid: 'finance.error.budget_scope_invalid',
+  budget_category_required: 'finance.error.budget_category_required',
+  budget_category_not_found: 'finance.error.budget_category_not_found',
+  budget_category_kind_mismatch: 'finance.error.budget_category_kind_mismatch',
+  budget_category_archived: 'finance.error.budget_category_archived',
+  budget_duplicate: 'finance.error.budget_duplicate',
 };
 
 export function getFinanceErrorKey(code: FinanceErrorCode): TranslationKey {

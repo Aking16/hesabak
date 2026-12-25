@@ -25,6 +25,11 @@ describe('formatCurrency', () => {
   it('keeps the sign for negative amounts', () => {
     expect(formatCurrency(-85000, 'en')).toBe('-85,000 Toman');
   });
+
+  it('rounds fractional display values to whole currency units', () => {
+    expect(formatCurrency(723076.923, 'en', 'toman')).toBe('723,077 Toman');
+    expect(formatCurrency(723076.923, 'en', 'rial')).toBe('7,230,769 Rial');
+  });
 });
 
 describe('Rial display (AC-7)', () => {

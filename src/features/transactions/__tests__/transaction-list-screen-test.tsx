@@ -781,6 +781,7 @@ describe('<TransactionListScreen />', () => {
           ...populatedLedgerData.settings,
           language: 'fa',
           currencyDisplay: 'rial',
+          digits: 'persian',
         },
       }
     );

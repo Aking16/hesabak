@@ -26,7 +26,7 @@ import { useAccountDetail } from '@/features/accounts/hooks/use-account-detail';
 import type { AccountFormValues } from '@/features/accounts/hooks/use-account-form';
 import { getFinanceErrorKey } from '@/lib/finance/errors';
 import type { FinanceResult } from '@/lib/finance/types';
-import { formatDate, useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 
 const ARCHIVED_BADGE_ICON = icon('archivebox.fill', 'inventory_2');
 const EMPTY_ICON = icon('list.bullet.rectangle', 'receipt_long');
@@ -36,7 +36,7 @@ export type AccountDetailScreenProps = {
 };
 
 export function AccountDetailScreen({ accountId }: AccountDetailScreenProps) {
-  const { t, locale } = useI18n();
+  const { t, formatDate } = useI18n();
   const { showToast } = useToast();
   const {
     status,
@@ -47,7 +47,6 @@ export function AccountDetailScreen({ accountId }: AccountDetailScreenProps) {
     historyGroups,
     boundRules,
     boundJobs,
-    calendar,
     canEditOpeningBalance,
     canArchive,
     canUnarchive,
@@ -291,7 +290,7 @@ export function AccountDetailScreen({ accountId }: AccountDetailScreenProps) {
                   role="label"
                   tone="muted"
                   testID={`account-history-date-${group.date}`}>
-                  {formatDate(group.date, locale, calendar)}
+                  {formatDate(group.date)}
                 </AppText>
                 <ListGroup>
                   {group.items.map((entry) => (

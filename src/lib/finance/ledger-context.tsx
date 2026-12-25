@@ -9,11 +9,16 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import { useOptionalAppearance } from '@/lib/appearance/appearance-context';
+
 import { financeRepository as defaultRepository } from './data/async-storage-finance-repository';
 import type { FinanceRepository } from './api/finance-repository';
 import type {
   AccountInput,
   AccountUpdateInput,
+  BudgetInput,
+  BudgetUpdateInput,
+  Calendar,
   CategoryInput,
   CategoryUpdateInput,
   CreateTransactionInput,
@@ -61,6 +66,15 @@ export type LedgerContextValue = {
     input: TransactionUpdateInput
   ): Promise<FinanceResult<LedgerData>>;
   deleteTransaction(id: string): Promise<FinanceResult<LedgerData>>;
+  updateCalendar(calendar: Calendar): Promise<FinanceResult<LedgerData>>;
+  saveBudget(input: BudgetInput): Promise<FinanceResult<LedgerData>>;
+  updateBudget(
+    id: string,
+    input: BudgetUpdateInput
+  ): Promise<FinanceResult<LedgerData>>;
+  archiveBudget(id: string): Promise<FinanceResult<LedgerData>>;
+  unarchiveBudget(id: string): Promise<FinanceResult<LedgerData>>;
+  deleteBudget(id: string): Promise<FinanceResult<LedgerData>>;
 };
 
 const LedgerContext = createContext<LedgerContextValue | null>(null);
@@ -92,6 +106,20 @@ export function LedgerProvider({
   const dataRef = useRef(data);
   const mountedRef = useRef(true);
   const completingRef = useRef<Promise<FinanceResult<LedgerData>> | null>(null);
+  const appearance = useOptionalAppearance();
+  const appearanceCalendar = appearance?.settings.calendar;
+
+  useEffect(() => {
+    const current = dataRef.current;
+    if (!current || !appearanceCalendar) return;
+    if (current.ledger.calendar === appearanceCalendar) return;
+    const next: LedgerData = {
+      ...current,
+      ledger: { ...current.ledger, calendar: appearanceCalendar },
+    };
+    dataRef.current = next;
+    setData(next);
+  }, [appearanceCalendar]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -238,6 +266,31 @@ export function LedgerProvider({
     (id: string) => mutate(() => repository.deleteTransaction(id)),
     [mutate, repository]
   );
+  const updateCalendar = useCallback(
+    (calendar: Calendar) => mutate(() => repository.updateCalendar(calendar)),
+    [mutate, repository]
+  );
+  const saveBudget = useCallback(
+    (input: BudgetInput) => mutate(() => repository.saveBudget(input)),
+    [mutate, repository]
+  );
+  const updateBudget = useCallback(
+    (id: string, input: BudgetUpdateInput) =>
+      mutate(() => repository.updateBudget(id, input)),
+    [mutate, repository]
+  );
+  const archiveBudget = useCallback(
+    (id: string) => mutate(() => repository.archiveBudget(id)),
+    [mutate, repository]
+  );
+  const unarchiveBudget = useCallback(
+    (id: string) => mutate(() => repository.unarchiveBudget(id)),
+    [mutate, repository]
+  );
+  const deleteBudget = useCallback(
+    (id: string) => mutate(() => repository.deleteBudget(id)),
+    [mutate, repository]
+  );
 
   const value = useMemo<LedgerContextValue>(
     () => ({
@@ -259,6 +312,12 @@ export function LedgerProvider({
       saveTransaction,
       updateTransaction,
       deleteTransaction,
+      updateCalendar,
+      saveBudget,
+      updateBudget,
+      archiveBudget,
+      unarchiveBudget,
+      deleteBudget,
     }),
     [
       data,
@@ -279,6 +338,12 @@ export function LedgerProvider({
       saveTransaction,
       updateTransaction,
       deleteTransaction,
+      updateCalendar,
+      saveBudget,
+      updateBudget,
+      archiveBudget,
+      unarchiveBudget,
+      deleteBudget,
     ]
   );
 

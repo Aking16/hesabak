@@ -5,6 +5,8 @@ export const defaultAppearance: AppearanceSettings = {
   theme: 'system',
   fontScale: 'medium',
   currencyDisplay: 'toman',
+  digits: 'latin',
+  calendar: 'gregorian',
 };
 
 export const persianDarkAppearance: AppearanceSettings = {
@@ -12,6 +14,8 @@ export const persianDarkAppearance: AppearanceSettings = {
   theme: 'dark',
   fontScale: 'large',
   currencyDisplay: 'rial',
+  digits: 'persian',
+  calendar: 'jalali',
 };
 
 export const englishLightAppearance: AppearanceSettings = {
@@ -19,6 +23,8 @@ export const englishLightAppearance: AppearanceSettings = {
   theme: 'light',
   fontScale: 'small',
   currencyDisplay: 'toman',
+  digits: 'persian',
+  calendar: 'jalali',
 };
 
 /** Covering combinations used by provider and screen tests. */

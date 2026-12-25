@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { ScreenHeader } from '@/components/shell/screen-header';
 import { AppIcon, icon } from '@/components/ui/app-icon';
 import { AppText } from '@/components/ui/app-text';
 import { AppBottomSheet } from '@/components/ui/bottom-sheet';
@@ -92,6 +93,7 @@ export function AccountsScreen() {
 
   return (
     <View testID="accounts-screen" className="flex-1 bg-background">
+      <ScreenHeader title={t('tabs.accounts')} />
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"

@@ -63,7 +63,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function DesignGalleryScreen() {
-  const { locale, isRtl, t } = useI18n();
+  const { locale, isRtl, digits, t } = useI18n();
   const scheme = resolveScheme(useColorScheme());
   const colors = nativeColors[scheme];
   const { showToast } = useToast();
@@ -126,8 +126,9 @@ export function DesignGalleryScreen() {
             ))}
             <View className="gap-1">
               <AppText role="caption" tone="muted">
-                {formatDate(dateValue, locale, locale === 'fa' ? 'jalali' : 'gregorian')} ·{' '}
-                {formatNumber(12500000, locale)}
+                {formatDate(dateValue, locale, locale === 'fa' ? 'jalali' : 'gregorian', { digits })}
+                {' · '}
+                {formatNumber(12500000, locale, digits)}
               </AppText>
               <AmountText amount={1250000} kind="income" showUnit />
             </View>
@@ -352,7 +353,7 @@ export function DesignGalleryScreen() {
             </View>
             <View className="flex-row items-center gap-2">
               <AppText role="caption" tone="muted">
-                {formatDate(dateValue, locale, locale === 'fa' ? 'jalali' : 'gregorian')}
+                {formatDate(dateValue, locale, locale === 'fa' ? 'jalali' : 'gregorian', { digits })}
               </AppText>
               <AppIcon name={icon('calendar', 'calendar_today')} size={16} tone="muted" />
               <AppText role="caption" tone="muted">

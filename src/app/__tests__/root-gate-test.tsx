@@ -370,16 +370,28 @@ function AccountsStub() {
   return <AppRouteStub testID="route-accounts" />;
 }
 
+function SettingsStub() {
+  return <AppRouteStub testID="route-settings" />;
+}
+
+function LegacyRedirectStub() {
+  return <AppRouteStub testID="route-legacy-redirect" />;
+}
+
+function BudgetsTabStub() {
+  return <AppRouteStub testID="route-budgets-tab" />;
+}
+
+function ActivityTabStub() {
+  return <AppRouteStub testID="route-activity-tab" />;
+}
+
 function AccountDetailStub() {
   return <AppRouteStub testID="route-account-detail" />;
 }
 
 function CategoriesStub() {
   return <AppRouteStub testID="route-categories" />;
-}
-
-function BudgetsStub() {
-  return <AppRouteStub testID="route-budgets" />;
 }
 
 function TransactionsNewStub() {
@@ -446,10 +458,15 @@ function createTestRoutes() {
       unstable_settings: { anchor: 'home' },
     },
     '(tabs)/home': HomeStub,
-    'accounts/index': AccountsStub,
+    '(tabs)/activity': ActivityTabStub,
+    '(tabs)/budgets': BudgetsTabStub,
+    '(tabs)/accounts': AccountsStub,
     'accounts/[id]': AccountDetailStub,
     categories: CategoriesStub,
-    budgets: BudgetsStub,
+    settings: SettingsStub,
+    expenses: LegacyRedirectStub,
+    incomes: LegacyRedirectStub,
+    analysis: LegacyRedirectStub,
     'transactions/new': TransactionsNewStub,
     'transactions/[id]': TransactionsEditStub,
     'recurring/index': RecurringStub,

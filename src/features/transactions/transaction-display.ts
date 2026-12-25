@@ -45,7 +45,7 @@ import type {
   TranslationKey,
   TranslationParams,
 } from '@/lib/i18n';
-import type { CurrencyDisplay } from '@/lib/settings/types';
+import type { CurrencyDisplay, DigitStyle } from '@/lib/settings/types';
 
 export type TransactionListPeriod = 'day' | 'week' | 'month';
 
@@ -78,6 +78,11 @@ const CALENDAR_EXTENSION: Record<Calendar, string> = {
   gregorian: 'gregory',
 };
 
+const DIGIT_EXTENSION: Record<DigitStyle, string> = {
+  latin: 'latn',
+  persian: 'arabext',
+};
+
 const ARCHIVED_ICON = icon('archivebox.fill', 'inventory_2');
 const SOURCE_ICON = icon('tag.fill', 'sell');
 
@@ -91,11 +96,17 @@ export function formatSignedAmount(
   amount: number,
   kind: 'income' | 'expense' | 'transfer' | 'neutral',
   locale: Locale,
-  currencyDisplay: CurrencyDisplay = 'toman'
+  currencyDisplay: CurrencyDisplay = 'toman',
+  digits?: DigitStyle
 ): string {
   const sign =
     kind === 'income' ? '+' : kind === 'expense' ? '−' : '';
-  return `${sign}${formatCurrency(Math.abs(amount), locale, currencyDisplay)}`;
+  return `${sign}${formatCurrency(
+    Math.abs(amount),
+    locale,
+    currencyDisplay,
+    digits
+  )}`;
 }
 
 /**
@@ -108,11 +119,15 @@ export function formatPeriodLabel(
   calendar: Calendar,
   locale: Locale,
   t: TranslateFn,
-  today: DateString
+  today: DateString,
+  digits?: DigitStyle
 ): string {
   if (period === 'day') {
     if (anchorDate === today) return t('common.today');
-    return formatDate(anchorDate, locale, calendar, { dateStyle: 'long' });
+    return formatDate(anchorDate, locale, calendar, {
+      dateStyle: 'long',
+      digits,
+    });
   }
 
   if (period === 'week') {
@@ -120,14 +135,19 @@ export function formatPeriodLabel(
     const end = endOfPeriod(anchorDate, period, calendar);
     const startLabel = formatDate(start, locale, calendar, {
       dateStyle: 'medium',
+      digits,
     });
     const endLabel = formatDate(end, locale, calendar, {
       dateStyle: 'medium',
+      digits,
     });
     return `${startLabel} – ${endLabel}`;
   }
 
-  const intlLocale = `${INTL_LOCALE[locale]}-u-ca-${CALENDAR_EXTENSION[calendar]}`;
+  const digitExtension = digits
+    ? `-nu-${DIGIT_EXTENSION[digits]}`
+    : '';
+  const intlLocale = `${INTL_LOCALE[locale]}-u-ca-${CALENDAR_EXTENSION[calendar]}${digitExtension}`;
   return new Intl.DateTimeFormat(intlLocale, {
     month: 'long',
     year: 'numeric',
@@ -140,12 +160,13 @@ export function formatDayLabel(
   calendar: Calendar,
   locale: Locale,
   t: TranslateFn,
-  today: DateString
+  today: DateString,
+  digits?: DigitStyle
 ): string {
   if (date === today) return t('common.today');
   const yesterday = addPeriods(today, 'day', -1, calendar);
   if (date === yesterday) return t('transactions.day.yesterday');
-  return formatDate(date, locale, calendar, { dateStyle: 'medium' });
+  return formatDate(date, locale, calendar, { dateStyle: 'medium', digits });
 }
 
 /** Merged spoken summary for a sticky day header. */
@@ -156,16 +177,18 @@ export function formatDayHeaderAccessibilityLabel(
   kind: TransactionListKind,
   locale: Locale,
   currencyDisplay: CurrencyDisplay,
-  t: TranslateFn
+  t: TranslateFn,
+  digits?: DigitStyle
 ): string {
-  return t('transactions.day.a11y', {
+  return t(count === 1 ? 'transactions.day.a11yOne' : 'transactions.day.a11y', {
     date: dayLabel,
-    count: formatNumber(count, locale),
+    count: formatNumber(count, locale, digits),
     total: formatSignedAmount(
       total,
       kind === 'income' ? 'income' : 'expense',
       locale,
-      currencyDisplay
+      currencyDisplay,
+      digits
     ),
   });
 }
@@ -249,7 +272,8 @@ export function getTransactionRowDisplay(
   kind: TransactionListKind,
   t: TranslateFn,
   locale: Locale,
-  currencyDisplay: CurrencyDisplay = 'toman'
+  currencyDisplay: CurrencyDisplay = 'toman',
+  digits?: DigitStyle
 ): TransactionRowDisplay {
   const { transaction } = item;
   const category = findCategory(
@@ -283,11 +307,13 @@ export function getTransactionRowDisplay(
       ? t('transactions.row.debtSplit', {
           principal: formatNumber(
             toDisplayAmount(transaction.principal, currencyDisplay),
-            locale
+            locale,
+            digits
           ),
           interest: formatNumber(
             toDisplayAmount(transaction.interest, currencyDisplay),
-            locale
+            locale,
+            digits
           ),
         })
       : note;
@@ -316,7 +342,8 @@ export function getTransactionRowDisplay(
     item.amount,
     rowAmountKind,
     locale,
-    currencyDisplay
+    currencyDisplay,
+    digits
   );
   const separator = locale === 'fa' ? '، ' : ', ';
   const accessibilityLabel = [

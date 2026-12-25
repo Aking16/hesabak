@@ -30,12 +30,16 @@ describe('appearance defaults and resolution', () => {
       theme: 'system',
       fontScale: 'medium',
       currencyDisplay: 'toman',
+      digits: 'persian',
+      calendar: 'jalali',
     });
     expect(resolveAppearanceSettings(undefined, 'en')).toEqual({
       language: 'en',
       theme: 'system',
       fontScale: 'medium',
       currencyDisplay: 'toman',
+      digits: 'latin',
+      calendar: 'gregorian',
     });
   });
 
@@ -48,6 +52,8 @@ describe('appearance defaults and resolution', () => {
       theme: 'light',
       fontScale: 'medium',
       currencyDisplay: 'toman',
+      digits: 'persian',
+      calendar: 'jalali',
     });
   });
 });

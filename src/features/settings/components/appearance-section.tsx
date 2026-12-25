@@ -11,10 +11,13 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useToast } from '@/components/ui/toast';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAppearance } from '@/lib/appearance/appearance-context';
+import type { Calendar } from '@/lib/finance/types';
+import { todayDateString } from '@/lib/finance/calendar';
 import { useI18n } from '@/lib/i18n';
 import type {
   AppearancePatch,
   CurrencyDisplay,
+  DigitStyle,
   FontScale,
   Language,
   ThemeMode,
@@ -38,6 +41,16 @@ const LANGUAGE_OPTIONS: readonly { value: Language; labelKey: 'settings.appearan
   { value: 'en', labelKey: 'settings.appearance.language.en' },
 ];
 
+const DIGIT_OPTIONS: readonly { value: DigitStyle; labelKey: 'settings.appearance.digits.latin' | 'settings.appearance.digits.persian' }[] = [
+  { value: 'latin', labelKey: 'settings.appearance.digits.latin' },
+  { value: 'persian', labelKey: 'settings.appearance.digits.persian' },
+];
+
+const CALENDAR_OPTIONS: readonly { value: Calendar; labelKey: 'settings.appearance.calendar.gregorian' | 'settings.appearance.calendar.jalali' }[] = [
+  { value: 'gregorian', labelKey: 'settings.appearance.calendar.gregorian' },
+  { value: 'jalali', labelKey: 'settings.appearance.calendar.jalali' },
+];
+
 const CURRENCY_SAMPLE_AMOUNT = 12500;
 
 /**
@@ -48,7 +61,7 @@ const CURRENCY_SAMPLE_AMOUNT = 12500;
 export function AppearanceSection() {
   const { settings, updateAppearance, reload, loadError } = useAppearance();
   const { showToast } = useToast();
-  const { t, isRtl } = useI18n();
+  const { t, isRtl, formatDate, formatNumber } = useI18n();
   const scheme = resolveScheme(useColorScheme());
   const colors = nativeColors[scheme];
   const layoutDirection = isRtl ? 'rightToLeft' : 'leftToRight';
@@ -152,12 +165,52 @@ export function AppearanceSection() {
               <Switch
                 value={settings.currencyDisplay === 'rial'}
                 onValueChange={handleRialChange}
-                label={t('settings.appearance.currency.label')}
                 testID="appearance-currency-switch"
               />
             </Host>
           }
         />
+
+        <View className="gap-2 px-4 py-4">
+          <AppText role="label">{t('settings.appearance.digits.label')}</AppText>
+          <SegmentedControl
+            testID="appearance-digits"
+            accessibilityLabel={t('settings.appearance.digits.label')}
+            value={settings.digits}
+            onChange={(digits) => {
+              void handleUpdate({ digits });
+            }}
+            options={DIGIT_OPTIONS.map((option) => ({
+              value: option.value,
+              label: t(option.labelKey),
+              testID: `appearance-digits-${option.value}`,
+            }))}
+          />
+          <AppText testID="appearance-digits-preview" role="body" tone="muted">
+            {t('settings.appearance.digits.preview')}: {formatNumber(1234567)}
+          </AppText>
+        </View>
+
+        <View className="gap-2 px-4 py-4">
+          <AppText role="label">{t('settings.appearance.calendar.label')}</AppText>
+          <SegmentedControl
+            testID="appearance-calendar"
+            accessibilityLabel={t('settings.appearance.calendar.label')}
+            value={settings.calendar}
+            onChange={(calendar) => {
+              void handleUpdate({ calendar });
+            }}
+            options={CALENDAR_OPTIONS.map((option) => ({
+              value: option.value,
+              label: t(option.labelKey),
+              testID: `appearance-calendar-${option.value}`,
+            }))}
+          />
+          <AppText testID="appearance-calendar-preview" role="body" tone="muted">
+            {t('settings.appearance.calendar.preview')}:{' '}
+            {formatDate(todayDateString(), { dateStyle: 'long' })}
+          </AppText>
+        </View>
       </ListGroup>
 
       <View

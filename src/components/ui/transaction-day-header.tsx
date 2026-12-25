@@ -3,13 +3,13 @@ import { View } from 'react-native';
 import { AmountText } from './amount-text';
 import { AppText } from './app-text';
 
-export type TransactionDayHeaderAmountKind = 'expense' | 'income';
+export type TransactionDayHeaderAmountKind = 'expense' | 'income' | 'neutral';
 
 export type TransactionDayHeaderProps = {
   /** Localized day label, e.g. a calendar-formatted date or "Today". */
   label: string;
   /** Daily total in the ledger's stored Toman amount; formatted by AmountText. */
-  total: number;
+  total?: number;
   amountKind: TransactionDayHeaderAmountKind;
   /** Optional helper line, e.g. a translated item count. */
   helperText?: string;
@@ -61,7 +61,9 @@ export function TransactionDayHeader({
           </AppText>
         ) : null}
       </View>
-      <AmountText amount={total} kind={amountKind} className="shrink-0" />
+      {total !== undefined ? (
+        <AmountText amount={total} kind={amountKind} className="shrink-0" />
+      ) : null}
     </View>
   );
 }

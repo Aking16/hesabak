@@ -702,7 +702,11 @@ describe('<TransactionForm /> create mode', () => {
     const faData: LedgerData = {
       ...populatedLedgerData,
       ledger: { ...populatedLedgerData.ledger, calendar: 'jalali' },
-      settings: { ...populatedLedgerData.settings, language: 'fa' },
+      settings: {
+        ...populatedLedgerData.settings,
+        language: 'fa',
+        digits: 'persian',
+      },
     };
     await renderCreateForm({ data: faData });
 

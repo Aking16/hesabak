@@ -14,6 +14,7 @@ export type CurrencyDisplay = 'toman' | 'rial';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type FontScale = 'small' | 'medium' | 'large';
 export type Language = 'fa' | 'en';
+export type DigitStyle = 'latin' | 'persian';
 
 /** Gregorian ISO day identifier, `YYYY-MM-DD`. */
 export type DateString = string;
@@ -40,6 +41,7 @@ export type Settings = {
   theme: ThemeMode;
   fontScale: FontScale;
   currencyDisplay: CurrencyDisplay;
+  digits: DigitStyle;
   appLockEnabled: boolean;
   updatedAt: ISODateTime;
 };
@@ -313,7 +315,10 @@ export type OnboardingInput = {
 };
 
 export type SettingsPatch = Partial<
-  Pick<Settings, 'language' | 'theme' | 'fontScale' | 'currencyDisplay' | 'appLockEnabled'>
+  Pick<
+    Settings,
+    'language' | 'theme' | 'fontScale' | 'currencyDisplay' | 'digits' | 'appLockEnabled'
+  >
 >;
 
 // ── Transaction inputs ─────────────────────────────────────────────────────
@@ -361,6 +366,24 @@ export type CreateTransactionInput =
 
 export type TransactionUpdateInput = CreateTransactionInput;
 
+// ── Budget inputs ──────────────────────────────────────────────────────────
+
+export type BudgetInput =
+  | {
+      scope: 'overall';
+      categoryId: null;
+      period: BudgetPeriod;
+      amount: number;
+    }
+  | {
+      scope: 'category';
+      categoryId: string;
+      period: BudgetPeriod;
+      amount: number;
+    };
+
+export type BudgetUpdateInput = BudgetInput;
+
 // ── Errors ─────────────────────────────────────────────────────────────────
 
 export type FinanceErrorCode =
@@ -405,6 +428,16 @@ export type FinanceErrorCode =
   | 'transaction_category_archived'
   | 'transaction_note_invalid'
   | 'transaction_note_too_long'
+  // Budgets
+  | 'budget_not_found'
+  | 'budget_amount_invalid'
+  | 'budget_period_invalid'
+  | 'budget_scope_invalid'
+  | 'budget_category_required'
+  | 'budget_category_not_found'
+  | 'budget_category_kind_mismatch'
+  | 'budget_category_archived'
+  | 'budget_duplicate'
   // Profile / settings / onboarding
   | 'profile_name_too_long'
   | 'profile_name_invalid'

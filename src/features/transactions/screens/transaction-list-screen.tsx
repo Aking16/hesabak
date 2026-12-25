@@ -32,10 +32,7 @@ import type {
   TransactionListItem,
   TransactionListKind,
 } from '@/lib/finance/selectors';
-import {
-  formatNumber,
-  useI18n,
-} from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 import { useTheme } from '@/hooks/use-theme';
 
 import { FilterSheet, type FilterSheetOption } from '../components/filter-sheet';
@@ -97,7 +94,7 @@ function LoadingSkeleton({ loadingLabel }: { loadingLabel: string }) {
  * pull-to-refresh, and platform quick-add (iOS header +, Android FAB).
  */
 export function TransactionListScreen({ kind }: TransactionListScreenProps) {
-  const { locale, t } = useI18n();
+  const { locale, digits, t, formatNumber } = useI18n();
   const currencyDisplay = useOptionalAppearance()?.currencyDisplay ?? 'toman';
   const colors = useTheme();
   const ledger = useTransactionList({ kind });
@@ -225,13 +222,14 @@ export function TransactionListScreen({ kind }: TransactionListScreenProps) {
     calendar,
     locale,
     t,
-    today
+    today,
+    digits
   );
 
   const filterButtonLabel =
     activeFilterCount > 0
       ? t('transactions.filters.openActive', {
-          count: formatNumber(activeFilterCount, locale),
+          count: formatNumber(activeFilterCount),
         })
       : t('transactions.filters.open');
 
@@ -344,7 +342,7 @@ export function TransactionListScreen({ kind }: TransactionListScreenProps) {
               {activeFilterCount > 0 ? (
                 <View testID="transaction-filter-count">
                   <Badge
-                    label={formatNumber(activeFilterCount, locale)}
+                    label={formatNumber(activeFilterCount)}
                     tone="primary"
                   />
                 </View>
@@ -438,11 +436,17 @@ export function TransactionListScreen({ kind }: TransactionListScreenProps) {
             calendar,
             locale,
             t,
-            today
+            today,
+            digits
           );
-          const countLabel = t('transactions.day.count', {
-            count: formatNumber(section.data.length, locale),
-          });
+          const countLabel = t(
+            section.data.length === 1
+              ? 'transactions.day.countOne'
+              : 'transactions.day.count',
+            {
+              count: formatNumber(section.data.length),
+            }
+          );
           const accessibilityLabel = formatDayHeaderAccessibilityLabel(
             dayLabel,
             section.data.length,
@@ -450,7 +454,8 @@ export function TransactionListScreen({ kind }: TransactionListScreenProps) {
             kind,
             locale,
             currencyDisplay,
-            t
+            t,
+            digits
           );
 
           return (
@@ -471,7 +476,8 @@ export function TransactionListScreen({ kind }: TransactionListScreenProps) {
             kind,
             t,
             locale,
-            currencyDisplay
+            currencyDisplay,
+            digits
           );
           return (
             <TransactionRow

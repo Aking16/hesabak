@@ -1,3 +1,9 @@
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from '@expo-google-fonts/inter';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -30,6 +36,10 @@ const FONT_MAP = {
   [Fonts.medium]: require('../../assets/fonts/Vazirmatn-UI-Medium.ttf'),
   [Fonts.semibold]: require('../../assets/fonts/Vazirmatn-UI-SemiBold.ttf'),
   [Fonts.bold]: require('../../assets/fonts/Vazirmatn-UI-Bold.ttf'),
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
 };
 
 void SplashScreen.preventAutoHideAsync().catch(() => {
@@ -110,14 +120,18 @@ export default function RootLayout() {
 }
 
 function RootProviders() {
-  const { language } = useAppearance();
+  const { settings } = useAppearance();
 
   return (
-    <I18nProvider locale={language}>
+    <I18nProvider
+      locale={settings.language}
+      digits={settings.digits}
+      calendar={settings.calendar}
+      currencyDisplay={settings.currencyDisplay}>
       <DirectionRoot>
         <ToastProvider>
           <LedgerProvider>
-            <OnboardingDraftProvider initialLanguage={language}>
+            <OnboardingDraftProvider initialLanguage={settings.language}>
               <RootNavigator />
             </OnboardingDraftProvider>
           </LedgerProvider>
@@ -197,10 +211,6 @@ function RootNavigator() {
               options={{ ...formScreenOptions, title: t('routes.transactionsEdit') }}
             />
             <Stack.Screen
-              name="accounts/index"
-              options={{ ...detailScreenOptions, title: t('routes.accounts') }}
-            />
-            <Stack.Screen
               name="accounts/[id]"
               options={{ ...detailScreenOptions, title: t('routes.accountDetail') }}
             />
@@ -209,9 +219,12 @@ function RootNavigator() {
               options={{ ...detailScreenOptions, title: t('routes.categories') }}
             />
             <Stack.Screen
-              name="budgets"
-              options={{ ...detailScreenOptions, title: t('routes.budgets') }}
+              name="settings"
+              options={{ ...detailScreenOptions, title: t('routes.settings') }}
             />
+            <Stack.Screen name="expenses" options={{ headerShown: false }} />
+            <Stack.Screen name="incomes" options={{ headerShown: false }} />
+            <Stack.Screen name="analysis" options={{ headerShown: false }} />
             <Stack.Screen
               name="recurring/index"
               options={{ ...detailScreenOptions, title: t('routes.recurring') }}

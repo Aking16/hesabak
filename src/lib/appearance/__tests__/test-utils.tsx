@@ -21,8 +21,16 @@ export type AppearanceWrapperOptions = {
 };
 
 function LocaleBridge({ children }: PropsWithChildren) {
-  const { language } = useAppearance();
-  return <I18nProvider locale={language}>{children}</I18nProvider>;
+  const { language, digits, calendar, currencyDisplay } = useAppearance();
+  return (
+    <I18nProvider
+      locale={language}
+      digits={digits}
+      calendar={calendar}
+      currencyDisplay={currencyDisplay}>
+      {children}
+    </I18nProvider>
+  );
 }
 
 /**
